@@ -43,5 +43,8 @@
     "test": "jest",
     "build:web": "expo export -p web"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@opentelemetry/core": "2.12.2"
+  }
 }
