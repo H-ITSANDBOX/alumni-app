@@ -1,0 +1,20 @@
+# プルリクエストのたびに、自動でテストを動かす（結果はプルリクエストの「Checks」に緑か赤で出る）
+name: テスト
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # npm ci は、AWS の部品が中に持つ部品のせいで「lock ファイルと合わない」と止まるため npm install を使う
+      - run: npm install --no-audit --no-fund
+      - run: npm test -- --ci
