@@ -15,5 +15,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # npm ci は、AWS の部品が中に持つ部品のせいで「lock ファイルと合わない」と止まるため npm install を使う
+      - run: npm install --no-audit --no-fund
       - run: npm test -- --ci
