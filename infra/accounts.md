@@ -55,3 +55,12 @@
 ## コスト配分タグ
 
 - 管理アカウントで `Owner`・`Project` を有効化済み（2026-12-19）。Cost Explorer で参加者ごと・プロジェクトごとの費用を見られる（反映まで最大24時間）。
+
+## 本番の公開（Amplify Hosting）
+
+- alumni-prod の ap-northeast-1 に、**今までの Amplify Hosting** のアプリ `alumni-app`（アプリ ID `d3fq3f0emc8ff5`）を置く。GitHub の `H-ITSANDBOX/alumni-app` の `main` を自動で組み立てる（2026-12-19）。
+- 本番の URL：https://main.d3fq3f0emc8ff5.amplifyapp.com
+- **新しい「Amplify Gen 3」（2026-11-30 公開の別の製品）は使わない。** Gen 3 はリポジトリの `amplify.yml` を読まず、ログインとデータの裏側（Amplify Gen 2）も組み立てない。Amplify の画面が Gen 3 になっていたら、https://ap-northeast-1.console.aws.amazon.com/amplify/apps から入る。
+- サービスロール：`AmplifySSRLoggingRole-…`（AmplifyBackendDeployFullAccess 付き。画面が作成）。
+- ページの振り分け：拡張子のないアドレスはすべて `/index.html` を返す（200）。`/notices` などを直接開いても正常に表示される。
+- 本番の管理者：会長の1人（admins グループ）。増やすときは Cognito の画面でユーザーを作り、admins に入れる。
