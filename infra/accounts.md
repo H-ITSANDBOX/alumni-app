@@ -10,7 +10,7 @@
 | alumni-prod | 080272959228 | 本番。Amplify Hosting と本番の裏側。参加者は入れない |
 | alumni-sandbox | 455968674137 | 参加者の試し場所（Amplify sandbox） |
 
-- 新しい2つのアカウントのメールアドレスは、管理アカウントの Gmail に「+alumni-prod」「+alumni-sandbox」を付けた別名。
+- 新しい2つのアカウントのメールアドレスは、会長が管理する受信箱の別名（アカウントごとに別）。公開リポジトリなので具体的なアドレスは書かない。引き継ぎのときに直接伝える。
 - 作成時のタグ：`Project=alumni-hub`、`ManagedBy=claude-code`。
 - アカウントの削除は、作成から90日たたないとできない。
 
