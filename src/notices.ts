@@ -1,3 +1,4 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../amplify/data/resource';
 
@@ -26,13 +27,29 @@ export function sortNewestFirst(notices: Notice[]): Notice[] {
   return [...notices].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
+// 読み方を選ぶ。admins の人はログインすると別の役割になり、ゲスト用の読み方では読めないため、
+// ログイン中はログインの証明（userPool）で読む
+export function readAuthMode(signedIn: boolean): 'userPool' | 'identityPool' {
+  return signedIn ? 'userPool' : 'identityPool';
+}
+
+async function currentReadAuthMode() {
+  try {
+    const { tokens } = await fetchAuthSession();
+    return readAuthMode(Boolean(tokens?.accessToken));
+  } catch {
+    return readAuthMode(false);
+  }
+}
+
 // 誰でも読める（ログイン不要）
 export async function listNotices(): Promise<Notice[]> {
+  const authMode = await currentReadAuthMode();
   const all: Notice[] = [];
   let nextToken: string | null | undefined = undefined;
   do {
     const res: Awaited<ReturnType<ReturnType<typeof getClient>['models']['Notice']['list']>> =
-      await getClient().models.Notice.list({ nextToken });
+      await getClient().models.Notice.list({ nextToken, authMode });
     throwIfErrors(res.errors);
     all.push(...res.data.map(toNotice));
     nextToken = res.nextToken;
@@ -41,7 +58,7 @@ export async function listNotices(): Promise<Notice[]> {
 }
 
 export async function getNotice(id: string): Promise<Notice | null> {
-  const res = await getClient().models.Notice.get({ id });
+  const res = await getClient().models.Notice.get({ id }, { authMode: await currentReadAuthMode() });
   throwIfErrors(res.errors);
   return res.data ? toNotice(res.data) : null;
 }
