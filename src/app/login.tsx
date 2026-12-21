@@ -17,6 +17,7 @@ export default function Login() {
   return (
     <Page>
       <LoginForm onDone={goNext} />
+      <TextLink href="/forgot" label="パスワードを忘れた方" />
       <TextLink href="/register" label="まだ登録していない方はこちら" />
     </Page>
   );

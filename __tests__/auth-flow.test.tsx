@@ -49,7 +49,6 @@ it('登録：メール → 確認コード → 自分の情報 → 承認待ち'
   expect(await screen.findByText('登録しました。会長の承認をお待ちください')).toBeTruthy();
   expect(saveMyMember).toHaveBeenCalledWith(
     { name: '山田 太郎', gradYear: '2008', seminar: '品質管理', isPublic: true, shareContacts: 'LINE:yamada' },
-    'a@example.com',
   );
 });
 

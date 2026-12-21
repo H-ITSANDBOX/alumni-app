@@ -4,10 +4,10 @@ import { saveMyMember, type MyMember } from '../members';
 import { validateProfile, type ProfileInput } from '../validation';
 import { Button, Checkbox, Field, ui } from './ui';
 
-type Props = { email: string; member: MyMember | null; onSaved: (saved: MyMember) => void };
+type Props = { member: MyMember | null; onSaved: (saved: MyMember) => void };
 
 // 自分の情報の欄。初めての登録（member が null）と、あとから直すときの両方で使う
-export function ProfileForm({ email, member, onSaved }: Props) {
+export function ProfileForm({ member, onSaved }: Props) {
   const [form, setForm] = useState<ProfileInput>({
     name: member?.name ?? '',
     gradYear: member ? String(member.gradYear) : '',
@@ -24,7 +24,7 @@ export function ProfileForm({ email, member, onSaved }: Props) {
     if (problem) return;
     setBusy(true);
     try {
-      const saved = await saveMyMember(form, email);
+      const saved = await saveMyMember(form);
       setMessage('保存しました');
       onSaved(saved);
     } catch {
@@ -36,6 +36,9 @@ export function ProfileForm({ email, member, onSaved }: Props) {
 
   return (
     <View style={ui.section}>
+      {member?.status === 'approved' ? (
+        <Text style={ui.hint}>名前・卒業年・ゼミを変えると、もう一度会長の承認が必要になります</Text>
+      ) : null}
       <Field label="名前" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       <Field
         label="卒業年（西暦）"

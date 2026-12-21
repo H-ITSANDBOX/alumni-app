@@ -19,6 +19,7 @@ export function parseGradYear(text: string): number | null {
 
 export function validateProfile(input: ProfileInput, thisYear: number): string | null {
   if (!input.name.trim()) return '名前を入れてください';
+  if (input.name.length > 100) return '名前は100文字までにしてください';
   const year = parseGradYear(input.gradYear);
   if (year === null) return '卒業年は西暦の数字で入れてください（例：2008）';
   if (year < FIRST_YEAR || year > thisYear) {
@@ -27,6 +28,7 @@ export function validateProfile(input: ProfileInput, thisYear: number): string |
   if (!input.seminar.trim()) {
     return '卒業研究室（ゼミ）を入れてください。分からなければ「不明」と入れてください';
   }
+  if (input.seminar.length > 100) return '卒業研究室（ゼミ）は100文字までにしてください';
   if (input.shareContacts.length > 200) return '知らせてもよい連絡先は200文字までにしてください';
   return null;
 }

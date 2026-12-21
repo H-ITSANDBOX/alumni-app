@@ -26,3 +26,18 @@ export function usernameFromOwner(owner: string): string {
 export function canDeleteRegistration(groups: string[]): boolean {
   return !groups.includes('admins');
 }
+
+// グループに残っていても、いま承認済みでなければ見せない
+export function canSeeMemberList(groups: string[], status: string | null | undefined): boolean {
+  return groups.includes('admins') || (groups.includes('members') && status === 'approved');
+}
+
+type Identity = { name: string; gradYear: number; seminar: string };
+
+// 会長が確かめたのは名前・卒業年・ゼミ。承認のあとで変わったら、承認待ちに戻す
+export function needsReapproval(before: Identity & { status?: string | null }, after: Identity): boolean {
+  return (
+    before.status === 'approved' &&
+    (before.name !== after.name || before.gradYear !== after.gradYear || before.seminar !== after.seminar)
+  );
+}

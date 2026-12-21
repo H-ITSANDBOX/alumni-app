@@ -1,8 +1,10 @@
 import {
+  confirmResetPassword,
   confirmSignIn,
   confirmSignUp,
   fetchAuthSession,
   resendSignUpCode,
+  resetPassword,
   signIn,
   signOut,
   signUp,
@@ -70,6 +72,19 @@ export async function setNewPassword(newPassword: string): Promise<void> {
   if (!res.isSignedIn) {
     throw new Error(`ログインを続けられません（${res.nextStep.signInStep}）`);
   }
+}
+
+// パスワードを忘れたとき：確認コードをメールで送り、そのコードで新しいパスワードに変える
+export async function requestPasswordReset(email: string): Promise<void> {
+  await resetPassword({ username: email.trim() });
+}
+
+export async function confirmPasswordReset(email: string, code: string, newPassword: string): Promise<void> {
+  await confirmResetPassword({
+    username: email.trim(),
+    confirmationCode: code.normalize('NFKC').trim(),
+    newPassword,
+  });
 }
 
 export async function logout(): Promise<void> {

@@ -65,8 +65,8 @@ const userPool = { authMode: 'userPool' } as const;
 // 第1段階：登録・会員の一覧・問い合わせ・HP の文章
 async function checkMembers(stamp: number, password: string) {
   const mail = (who: string) => `check-auth-${who}-${stamp}@example.com`;
-  const [admin, open, hidden, waiting] = ['admin', 'open', 'hidden', 'waiting'].map(mail);
-  const users = [admin, open, hidden, waiting];
+  const [admin, open, hidden, waiting, unverified] = ['admin', 'open', 'hidden', 'waiting', 'unverified'].map(mail);
+  const users = [admin, open, hidden, waiting, unverified];
   const as = async <T>(email: string, action: () => Promise<T>): Promise<T> => {
     await signIn({ username: email, password });
     try {
@@ -87,7 +87,9 @@ async function checkMembers(stamp: number, password: string) {
 
   try {
     for (const u of users) {
-      aws(['cognito-idp', 'admin-create-user', '--user-pool-id', poolId, '--username', u, '--message-action', 'SUPPRESS']);
+      const verified = `Name=email_verified,Value=${u !== unverified}`;
+      aws(['cognito-idp', 'admin-create-user', '--user-pool-id', poolId, '--username', u, '--message-action', 'SUPPRESS',
+        '--user-attributes', `Name=email,Value=${u}`, verified]);
       aws(['cognito-idp', 'admin-set-user-password', '--user-pool-id', poolId, '--username', u, '--password', password, '--permanent']);
     }
     aws(['cognito-idp', 'admin-add-user-to-group', '--user-pool-id', poolId, '--username', admin, '--group-name', 'admins']);
@@ -95,7 +97,7 @@ async function checkMembers(stamp: number, password: string) {
     // ゲスト
     await recordDenied('ゲストは登録の情報を読めない', () => client.models.Member.list());
     await recordDenied('ゲストは登録の情報を作れない', () =>
-      client.models.Member.create({ name: 'x', gradYear: 2008, seminar: 'x', email: admin, isPublic: true }),
+      client.models.Member.create({ name: 'x', gradYear: 2008, seminar: 'x', email: admin, isPublic: true, owner: 'x' }),
     );
     await recordDenied('ゲストは会員の一覧を見られない', () => client.queries.listPublicMembers());
     await sendInquiry({ name: '試験', email: waiting, body: `権限確認 ${stamp}` });
@@ -108,23 +110,27 @@ async function checkMembers(stamp: number, password: string) {
     await recordDenied('ゲストは HP の文章を書けない', () => client.models.SiteText.create({ key: `check-${stamp}`, body: 'x' }));
 
     // 登録した人（承認待ち）
-    await as(hidden, () => saveMyMember(profile('hidden', false), hidden));
-    const waitingId = await as(waiting, async () => (await saveMyMember(profile('waiting', true), waiting)).id);
+    await as(hidden, () => saveMyMember(profile('hidden', false)));
+    const waitingId = await as(waiting, async () => (await saveMyMember(profile('waiting', true))).id);
     const openId = await as(open, async () => {
-      const first = await saveMyMember(profile('open', true), open);
-      await saveMyMember(profile('open', true), open);
+      const first = await saveMyMember(profile('open', true));
+      await saveMyMember(profile('open', true));
       const rows = await client.models.Member.list(userPool);
       record('2回送っても、登録の情報は1人1件のまま', rows.data.length === 1 && rows.data[0].id === first.id);
       record('登録した直後は承認待ちになる', first.status === 'pending');
       await recordDenied('本人は、自分を承認済みに書き換えられない', () =>
         client.models.Member.update({ id: first.id, status: 'approved' }, userPool),
       );
-      await recordDenied('本人は、承認済みの状態で登録できない', () =>
+      await recordDenied('本人は、裏側の処理を通さずに登録を作れない（メールや状態を偽れない）', () =>
         client.models.Member.create(
-          { name: 'x', gradYear: 2008, seminar: 'x', email: open, isPublic: true, status: 'approved' },
+          { name: 'x', gradYear: 2008, seminar: 'x', email: 'other@example.com', isPublic: true, owner: 'x', status: 'approved' },
           userPool,
         ),
       );
+      await recordDenied('本人は、メールを別のものに書き換えられない', () =>
+        client.models.Member.update({ id: first.id, email: 'other@example.com' }, userPool),
+      );
+      record('登録のメールは、ログインのメールになる', rows.data[0].email === open);
       await recordDenied('本人は、登録を他人のものに付け替えられない', () =>
         client.models.Member.update({ id: first.id, owner: 'someone::someone' }, userPool),
       );
@@ -140,6 +146,19 @@ async function checkMembers(stamp: number, password: string) {
         client.models.SiteText.create({ key: `check-${stamp}`, body: 'x' }, userPool),
       );
       return first.id;
+    });
+
+    await as(unverified, async () => {
+      const res = await client.mutations.saveMyRegistration(
+        { name: 'x', gradYear: 2008, seminar: 'x', isPublic: true },
+        userPool,
+      );
+      record('確認していないメールでは登録できない', res.data?.ok === false && res.data.reason === 'emailNotVerified');
+      const bad = await client.mutations.saveMyRegistration(
+        { name: '', gradYear: 1000, seminar: 'x', isPublic: true },
+        userPool,
+      );
+      record('正しくない内容は裏側でも断る', bad.data?.ok === false && bad.data.reason === 'invalid');
     });
 
     // 会長
@@ -173,6 +192,30 @@ async function checkMembers(stamp: number, password: string) {
         client.mutations.reviewMember({ memberId: waitingId, decision: 'approve' }, userPool),
       );
     });
+
+    // 承認のあとの変更と、承認の取り消し
+    await as(open, async () => {
+      const kept = await saveMyMember({ ...profile('open', true), shareContacts: '変えた連絡先' });
+      record('連絡先だけを変えても、承認済みのまま', kept.status === 'approved');
+      const changed = await saveMyMember(profile('renamed', true));
+      record('承認のあとで名前を変えると、承認待ちに戻る', changed.status === 'pending');
+      // このときのログイン情報には、まだ会員のグループが入っている
+      await recordDenied('承認待ちに戻った人は、ログインし直す前でも一覧を見られない', () =>
+        client.queries.listPublicMembers(userPool),
+      );
+    });
+    record('承認待ちに戻った人は、会員のグループから外れる', !groupsOf(open).includes('"members"'));
+    await as(admin, async () => {
+      const all = await listAllMembers();
+      const hiddenId = all.find((m) => m.email === hidden)?.id ?? '';
+      await reviewMember(hiddenId, 'reject');
+      record('会長が承認を取り消すと、会員のグループから外れる', !groupsOf(hidden).includes('"members"'));
+      await reviewMember(waitingId, 'reject');
+      record('承認待ちの人も却下できる', (await listAllMembers()).find((m) => m.id === waitingId)?.status === 'rejected');
+    });
+    await as(hidden, () =>
+      recordDenied('承認を取り消された人は、会員の一覧を見られない', () => client.queries.listPublicMembers(userPool)),
+    );
 
     // 登録の取り消し
     await signIn({ username: waiting, password });

@@ -27,15 +27,14 @@ type MemberPage = {
   errors?: readonly { errorType?: string }[];
 };
 
-// 条件に合う会員の情報を、ページ送りしながら最後まで読む
-export async function listAllMembers(client: DataClient, owner?: string) {
+// 会員の情報を、ページ送りしながら最後まで読む
+export async function listAllMembers(client: DataClient) {
   const all: Schema['Member']['type'][] = [];
   let nextToken: string | null | undefined;
   do {
     const page: MemberPage = await client.models.Member.list({
       nextToken,
       limit: 500,
-      filter: owner ? { owner: { eq: owner } } : undefined,
     });
     throwIfErrors(page.errors, '会員の情報を読めませんでした');
     all.push(...page.data);

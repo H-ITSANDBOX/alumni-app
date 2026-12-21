@@ -115,7 +115,7 @@ export default function Me() {
       {isAdmin ? <TextLink href="/admin" label="管理画面" /> : null}
       <Text style={ui.heading}>{member ? '登録した内容' : '同窓会に知らせる内容'}</Text>
       <Text>メールアドレス：{email}</Text>
-      <ProfileForm email={email} member={member} onSaved={(saved) => setState({ ...state, member: saved })} />
+      <ProfileForm member={member} onSaved={(saved) => setState({ ...state, member: saved })} />
       <Button label="ログアウト" onPress={() => logout().finally(() => router.replace('/'))} />
       <DeleteRegistration />
     </Page>

@@ -2,6 +2,7 @@ import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
 import { deleteMyRegistration } from '../functions/delete-my-registration/resource';
 import { listPublicMembers } from '../functions/list-public-members/resource';
 import { reviewMember } from '../functions/review-member/resource';
+import { saveMyRegistration } from '../functions/save-my-registration/resource';
 
 const schema = a
   .schema({
@@ -18,24 +19,24 @@ const schema = a
         allow.group('admins'),
       ]),
 
-    // 卒業生の登録（個人情報）。本人と会長だけが読める。ほかの会員に見せるのは listPublicMembers だけ
+    // 卒業生の登録（個人情報）。本人と会長だけが読める。ほかの会員に見せるのは listPublicMembers だけ。
+    // 書くのは saveMyRegistration・reviewMember・deleteMyRegistration だけ（メールや承認の状態を本人が偽れないように）
     Member: a
       .model({
-        // 本人の番号（sub）を id にして、1人1件にする。書いておかないと、作るときに id を渡せない
+        // 本人の番号（sub）。1人1件にする
         id: a.id().required(),
+        owner: a.string().required(),
         name: a.string().required(),
         gradYear: a.integer().required(),
         seminar: a.string().required(),
+        // 確認済みのログインのメール
         email: a.string().required(),
         isPublic: a.boolean().required(),
         shareContacts: a.string(),
-        // approved・rejected。空は「承認待ち」。本人は読めるだけで、書けるのは会長だけ
-        // （項目ごとの認可は enum に付けられないので string にしている）
-        status: a.string().authorization((allow) => [allow.owner().to(['read']), allow.group('admins')]),
-        // 登録した本人。あとから他人に付け替えられないようにする
-        owner: a.string().authorization((allow) => [allow.owner().to(['create', 'read']), allow.group('admins')]),
+        // approved・rejected。空は「承認待ち」
+        status: a.string(),
       })
-      .authorization((allow) => [allow.owner().to(['create', 'read', 'update']), allow.group('admins')]),
+      .authorization((allow) => [allow.owner().to(['read']), allow.group('admins').to(['read', 'delete'])]),
 
     // HP の文章。誰でも読める。直せるのは admins だけ
     SiteText: a
@@ -68,10 +69,30 @@ const schema = a
       gradYear: a.integer().required(),
       seminar: a.string().required(),
     }),
+    SaveResult: a.customType({
+      ok: a.boolean().required(),
+      reason: a.string(),
+      email: a.string(),
+      status: a.string(),
+    }),
     ReviewResult: a.customType({ ok: a.boolean().required(), status: a.string().required() }),
     DeleteResult: a.customType({ ok: a.boolean().required(), reason: a.string() }),
 
-    // 登録の承認・却下（会長だけ）
+    // 自分の登録を作る・直す（ログインした本人）
+    saveMyRegistration: a
+      .mutation()
+      .arguments({
+        name: a.string().required(),
+        gradYear: a.integer().required(),
+        seminar: a.string().required(),
+        isPublic: a.boolean().required(),
+        shareContacts: a.string(),
+      })
+      .returns(a.ref('SaveResult').required())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(saveMyRegistration)),
+
+    // 登録の承認・却下・承認の取り消し（会長だけ）
     reviewMember: a
       .mutation()
       .arguments({ memberId: a.id().required(), decision: a.string().required() })
@@ -94,8 +115,9 @@ const schema = a
       .handler(a.handler.function(deleteMyRegistration)),
   })
   .authorization((allow) => [
+    allow.resource(saveMyRegistration),
     allow.resource(reviewMember),
-    allow.resource(listPublicMembers),
+    allow.resource(listPublicMembers).to(['query']),
     allow.resource(deleteMyRegistration),
   ]);
 

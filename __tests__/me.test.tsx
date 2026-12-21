@@ -62,7 +62,7 @@ it('今の内容が入った欄で直して保存できる', async () => {
   await fireEvent.changeText(screen.getByLabelText('卒業研究室（ゼミ）'), 'OR');
   await press('保存する');
   expect(await screen.findByText('保存しました')).toBeTruthy();
-  expect(saveMyMember).toHaveBeenCalledWith(expect.objectContaining({ gradYear: '2008', seminar: 'OR' }), 'a@example.com');
+  expect(saveMyMember).toHaveBeenCalledWith(expect.objectContaining({ gradYear: '2008', seminar: 'OR' }));
 });
 
 it('登録を消すのは、確認を経てから。消したらトップへ戻る', async () => {
@@ -85,4 +85,13 @@ it('会長のアカウントは消せない', async () => {
   await press('消す');
   expect(await screen.findByText('会長のアカウントは消せません')).toBeTruthy();
   expect(router.replace).not.toHaveBeenCalled();
+});
+
+it('承認済みの人には、名前などを変えると承認し直しになると知らせ、保存後は承認待ちに変わる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue({ ...me, status: 'approved' });
+  jest.mocked(saveMyMember).mockResolvedValue({ ...me, name: '鈴木', status: 'pending' });
+  await render(<Me />);
+  expect(await screen.findByText('名前・卒業年・ゼミを変えると、もう一度会長の承認が必要になります')).toBeTruthy();
+  await press('保存する');
+  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
 });

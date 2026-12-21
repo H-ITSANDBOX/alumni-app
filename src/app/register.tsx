@@ -53,7 +53,7 @@ export default function Register() {
     return (
       <Page>
         <Text style={ui.body}>あと少しです。同窓会に知らせる内容を入れてください。</Text>
-        <ProfileForm email={email.trim()} member={null} onSaved={() => setStep('done')} />
+        <ProfileForm member={null} onSaved={() => setStep('done')} />
       </Page>
     );
   }

@@ -1,4 +1,4 @@
-import { canDeleteRegistration, toPublicMembers, usernameFromOwner } from '../amplify/functions/shared/member-logic';
+import { canDeleteRegistration, canSeeMemberList, needsReapproval, toPublicMembers, usernameFromOwner } from '../amplify/functions/shared/member-logic';
 
 it('公開を選んだ承認済みの会員だけを、名前・卒業年・ゼミだけで返す', () => {
   const rows = [
@@ -25,4 +25,23 @@ it('admins は登録を消せない', () => {
   expect(canDeleteRegistration(['admins'])).toBe(false);
   expect(canDeleteRegistration(['members'])).toBe(true);
   expect(canDeleteRegistration([])).toBe(true);
+});
+
+it('承認済みの人が名前・卒業年・ゼミを変えたら、もう一度承認が要る', () => {
+  const before = { name: '山田', gradYear: 2008, seminar: 'IE', status: 'approved' };
+  const same = { name: '山田', gradYear: 2008, seminar: 'IE' };
+  expect(needsReapproval(before, same)).toBe(false);
+  expect(needsReapproval(before, { ...same, name: '鈴木' })).toBe(true);
+  expect(needsReapproval(before, { ...same, gradYear: 2009 })).toBe(true);
+  expect(needsReapproval(before, { ...same, seminar: 'OR' })).toBe(true);
+  expect(needsReapproval({ ...before, status: null }, { ...same, name: '鈴木' })).toBe(false);
+  expect(needsReapproval({ ...before, status: 'rejected' }, { ...same, name: '鈴木' })).toBe(false);
+});
+
+it('一覧を見られるのは、会長と、いま承認済みの人だけ（グループに残っていても、取り消されたら見られない）', () => {
+  expect(canSeeMemberList(['admins'], null)).toBe(true);
+  expect(canSeeMemberList(['members'], 'approved')).toBe(true);
+  expect(canSeeMemberList(['members'], 'rejected')).toBe(false);
+  expect(canSeeMemberList(['members'], null)).toBe(false);
+  expect(canSeeMemberList([], 'approved')).toBe(false);
 });

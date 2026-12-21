@@ -62,6 +62,17 @@ it('承認待ちがいなければそう出て、却下した人はあとから�
   expect(screen.queryByRole('button', { name: '佐藤 次郎 を却下する' })).toBeNull();
 });
 
+it('間違えて承認した人は、確認を経て承認を取り消せる', async () => {
+  jest.mocked(listAllMembers).mockResolvedValue([member({ status: 'approved' })]);
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  await press('山田 太郎 の承認を取り消す');
+  expect(screen.getByText('本当に承認を取り消しますか？')).toBeTruthy();
+  await press('承認を取り消す');
+  expect(await screen.findByText('承認を取り消しました')).toBeTruthy();
+  expect(reviewMember).toHaveBeenCalledWith('m1', 'reject');
+});
+
 it('承認に失敗したら、案内が出る', async () => {
   jest.mocked(reviewMember).mockRejectedValue(new Error('x'));
   await render(<ApprovalSection />);
