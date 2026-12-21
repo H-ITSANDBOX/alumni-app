@@ -67,7 +67,7 @@ export default function Register() {
   return (
     <Page>
       <Text style={ui.body}>
-        連絡先を同窓会に知らせるための登録です。卒業生は全員が会員なので、費用はかかりません。会長が卒業生であることを確かめて、承認します。
+        連絡先を同窓会に知らせるための登録です。卒業生は全員が会員です。会長が卒業生であることを確かめて、承認します。
       </Text>
       <Field label="メールアドレス" value={email} onChangeText={setEmail} keyboardType="email-address" />
       <Field

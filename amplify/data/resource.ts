@@ -21,6 +21,8 @@ const schema = a
     // 卒業生の登録（個人情報）。本人と会長だけが読める。ほかの会員に見せるのは listPublicMembers だけ
     Member: a
       .model({
+        // 本人の番号（sub）を id にして、1人1件にする。書いておかないと、作るときに id を渡せない
+        id: a.id().required(),
         name: a.string().required(),
         gradYear: a.integer().required(),
         seminar: a.string().required(),
