@@ -1,45 +1,16 @@
-import { fetchAuthSession } from 'aws-amplify/auth';
-import { generateClient } from 'aws-amplify/data';
-import type { Schema } from '../amplify/data/resource';
+import { currentReadAuthMode, getClient, throwIfErrors } from './api';
 
 // 画面からお知らせを読み書きするときは、必ずこのファイルの関数を使う
 export type Notice = { id: string; title: string; body: string; publishedAt: string };
 
 export type NoticeInput = { id?: string; title: string; body: string; publishedAt: string };
 
-let client: ReturnType<typeof generateClient<Schema>> | null = null;
-function getClient() {
-  client ??= generateClient<Schema>();
-  return client;
-}
-
 function toNotice(n: { id: string; title: string; body: string; publishedAt: string }): Notice {
   return { id: n.id, title: n.title, body: n.body, publishedAt: n.publishedAt };
 }
 
-function throwIfErrors(errors: unknown[] | undefined) {
-  if (errors && errors.length > 0) {
-    throw new Error(JSON.stringify(errors));
-  }
-}
-
 export function sortNewestFirst(notices: Notice[]): Notice[] {
   return [...notices].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-}
-
-// 読み方を選ぶ。admins の人はログインすると別の役割になり、ゲスト用の読み方では読めないため、
-// ログイン中はログインの証明（userPool）で読む
-export function readAuthMode(signedIn: boolean): 'userPool' | 'identityPool' {
-  return signedIn ? 'userPool' : 'identityPool';
-}
-
-async function currentReadAuthMode() {
-  try {
-    const { tokens } = await fetchAuthSession();
-    return readAuthMode(Boolean(tokens?.accessToken));
-  } catch {
-    return readAuthMode(false);
-  }
 }
 
 // 誰でも読める（ログイン不要）

@@ -1,4 +1,4 @@
-import { readAuthMode } from '../src/notices';
+import { readAuthMode } from '../src/api';
 
 // admins の人はログインすると別の役割（adminsGroupRole）になり、ゲスト用の読み方では読めない。
 // ログイン中はログインの証明（userPool）で読む。
