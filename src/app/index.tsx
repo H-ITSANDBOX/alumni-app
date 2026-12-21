@@ -1,51 +1,59 @@
 import { Link } from 'expo-router';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SiteTextView } from '../components/SiteTextView';
+import { LinkButton, Page, TextLink, ui } from '../components/ui';
+import { formatDate } from '../format';
+import { listNotices, type Notice } from '../notices';
 import { SITE } from '../site';
 
-function ExternalLink({ url, label }: { url: string; label: string }) {
-  return (
-    <Text role="link" style={styles.link} onPress={() => Linking.openURL(url)}>
-      {label}
-    </Text>
-  );
+function LatestNotices() {
+  const [notices, setNotices] = useState<Notice[] | 'loading' | 'error'>('loading');
+  useEffect(() => {
+    listNotices()
+      .then((all) => setNotices(all.slice(0, 3)))
+      .catch(() => setNotices('error'));
+  }, []);
+
+  if (notices === 'loading') return <Text>読み込み中…</Text>;
+  if (notices === 'error') return <Text>いまはお知らせを読み込めません</Text>;
+  if (notices.length === 0) return <Text>まだお知らせはありません</Text>;
+  return notices.map((n) => (
+    <Link key={n.id} href={`/notices/${n.id}`}>
+      <View style={styles.notice}>
+        <Text style={ui.date}>{formatDate(n.publishedAt)}</Text>
+        <Text style={ui.link}>{n.title}</Text>
+      </View>
+    </Link>
+  ));
 }
 
 export default function Home() {
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{SITE.name}</Text>
-      <Text style={styles.tagline}>{SITE.tagline}</Text>
+    <Page>
+      <Text style={ui.title}>{SITE.name}</Text>
+      <SiteTextView textKey="intro" />
+      <LinkButton href="/register" label="登録する" />
 
-      <View style={styles.menu}>
-        <Link href="/notices" style={styles.button}>
-          お知らせ
-        </Link>
-        <Link href="/join" style={styles.button}>
-          一緒に作りませんか
-        </Link>
+      <Text style={ui.heading}>新しいお知らせ</Text>
+      <LatestNotices />
+
+      <View style={ui.section}>
+        <LinkButton href="/about" label="同窓会について" />
+        <LinkButton href="/subsidy" label="集まりへの補助" />
+        <LinkButton href="/notices" label="お知らせ" />
+        <LinkButton href="/login" label="ログイン" />
       </View>
 
-      <View style={styles.sns}>
-        <ExternalLink url={SITE.facebookUrl} label="Facebook" />
-        {SITE.instagramUrl ? <ExternalLink url={SITE.instagramUrl} label="Instagram" /> : null}
+      <View style={styles.footer}>
+        <TextLink href="/contact" label="問い合わせ" />
+        <TextLink href="/privacy" label="個人情報の扱い" />
       </View>
-    </ScrollView>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 22, fontWeight: 'bold' },
-  tagline: { fontSize: 16, lineHeight: 24 },
-  menu: { gap: 12 },
-  button: {
-    padding: 14,
-    borderRadius: 8,
-    backgroundColor: '#1F3A93',
-    color: '#fff',
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  sns: { flexDirection: 'row', gap: 16 },
-  link: { color: '#1F3A93', textDecorationLine: 'underline', fontSize: 16 },
+  notice: { gap: 2 },
+  footer: { flexDirection: 'row', gap: 20, marginTop: 12 },
 });
