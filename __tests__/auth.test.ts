@@ -1,0 +1,51 @@
+import { confirmSignUp, fetchAuthSession, resendSignUpCode, signIn, signUp } from 'aws-amplify/auth';
+import { authErrorMessage, confirmRegistration, getSession, login, resendCode, startRegistration } from '../src/auth';
+
+jest.mock('aws-amplify/auth', () => ({
+  confirmSignIn: jest.fn(), confirmSignUp: jest.fn(), fetchAuthSession: jest.fn(),
+  resendSignUpCode: jest.fn(), signIn: jest.fn(), signOut: jest.fn(), signUp: jest.fn(),
+}));
+beforeEach(() => jest.resetAllMocks());
+const named = (name: string) => Object.assign(new Error('x'), { name });
+
+it('登録を始めると、確認コードの段階に進む', async () => {
+  jest.mocked(signUp).mockResolvedValue({ isSignUpComplete: false, nextStep: { signUpStep: 'CONFIRM_SIGN_UP' } } as never);
+  expect(await startRegistration(' a@example.com ', 'Pw1!aaaa')).toBe('needCode');
+  expect(signUp).toHaveBeenCalledWith({
+    username: 'a@example.com', password: 'Pw1!aaaa', options: { userAttributes: { email: 'a@example.com' } },
+  });
+});
+
+it('確認コードは、全角や空白が混ざっていても送れる', async () => {
+  await confirmRegistration(' a@example.com', ' １２３４５６ ');
+  expect(confirmSignUp).toHaveBeenCalledWith({ username: 'a@example.com', confirmationCode: '123456' });
+  await resendCode('a@example.com ');
+  expect(resendSignUpCode).toHaveBeenCalledWith({ username: 'a@example.com' });
+});
+
+it('確認コードがまだの人のログインは needCode になる', async () => {
+  jest.mocked(signIn).mockResolvedValueOnce({ isSignedIn: false, nextStep: { signInStep: 'CONFIRM_SIGN_UP' } } as never);
+  expect(await login('a@example.com', 'p')).toBe('needCode');
+  jest.mocked(signIn).mockRejectedValueOnce(named('UserNotConfirmedException'));
+  expect(await login('a@example.com', 'p')).toBe('needCode');
+});
+
+it('ログイン情報から、メールとグループを取り出す', async () => {
+  jest.mocked(fetchAuthSession).mockResolvedValue({
+    tokens: { accessToken: { payload: { 'cognito:groups': ['members'] } }, idToken: { payload: { email: 'a@example.com' } } },
+  } as never);
+  expect(await getSession(true)).toEqual({ signedIn: true, email: 'a@example.com', groups: ['members'] });
+  expect(fetchAuthSession).toHaveBeenCalledWith({ forceRefresh: true });
+  jest.mocked(fetchAuthSession).mockResolvedValue({} as never);
+  expect(await getSession()).toEqual({ signedIn: false, email: null, groups: [] });
+});
+
+it.each([
+  ['UsernameExistsException', 'このメールアドレスは登録済みです。ログインしてください'],
+  ['InvalidPasswordException', 'パスワードは8文字以上で、大文字・小文字・数字・記号を入れてください'],
+  ['CodeMismatchException', '確認コードが違います'],
+  ['ExpiredCodeException', '確認コードの期限が切れています。「確認コードを送り直す」を押してください'],
+  ['NotAuthorizedException', 'メールアドレスかパスワードが違います'],
+  ['UserNotFoundException', 'メールアドレスかパスワードが違います'],
+  ['Whatever', 'うまくいきませんでした。時間をおいてもう一度お試しください'],
+])('%s を日本語にする', (name, message) => expect(authErrorMessage(named(name))).toBe(message));

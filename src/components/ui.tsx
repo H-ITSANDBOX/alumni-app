@@ -54,6 +54,22 @@ export function Field(props: FieldProps) {
   );
 }
 
+type CheckboxProps = { label: string; checked: boolean; onChange: (v: boolean) => void };
+export function Checkbox({ label, checked, onChange }: CheckboxProps) {
+  return (
+    <Pressable
+      role="checkbox"
+      accessibilityLabel={label}
+      aria-checked={checked}
+      onPress={() => onChange(!checked)}
+      style={ui.checkRow}
+    >
+      <Text style={ui.checkMark}>{checked ? '☑' : '☐'}</Text>
+      <Text style={ui.checkLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function LinkButton({ href, label }: { href: Href; label: string }) {
   return (
     <Link href={href} style={ui.linkButton}>
@@ -89,6 +105,9 @@ export const ui = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 6, padding: 10, fontSize: 16 },
   multiline: { minHeight: 140, textAlignVertical: 'top' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  checkRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 6 },
+  checkMark: { fontSize: 24, color: '#1F3A93' },
+  checkLabel: { fontSize: 16, flexShrink: 1 },
   button: { backgroundColor: '#1F3A93', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 6 },
   danger: { backgroundColor: '#B03A2E' },
   disabled: { opacity: 0.5 },
@@ -104,6 +123,7 @@ export const ui = StyleSheet.create({
   },
   link: { color: '#1F3A93', textDecorationLine: 'underline', fontSize: 16 },
   item: { paddingVertical: 10, borderBottomWidth: 1, borderColor: '#ddd', gap: 6 },
+  itemTitle: { fontSize: 16, fontWeight: 'bold' },
   date: { color: '#666', fontSize: 13 },
   message: { color: '#1F3A93' },
   error: { color: '#B03A2E' },

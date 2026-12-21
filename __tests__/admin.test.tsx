@@ -4,6 +4,7 @@ import { getAdminStatus, login, setNewPassword } from '../src/auth';
 import { deleteNotice, listNotices, saveNotice, type Notice } from '../src/notices';
 
 jest.mock('../src/auth', () => ({
+  authErrorMessage: jest.fn(),
   getAdminStatus: jest.fn(),
   login: jest.fn(),
   setNewPassword: jest.fn(),

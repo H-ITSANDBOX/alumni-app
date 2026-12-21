@@ -9,6 +9,9 @@ export default function RootLayout() {
       <Stack.Screen name="subsidy" options={{ title: '集まりへの補助' }} />
       <Stack.Screen name="privacy" options={{ title: '個人情報の扱い' }} />
       <Stack.Screen name="contact" options={{ title: '問い合わせ' }} />
+      <Stack.Screen name="register" options={{ title: '登録する' }} />
+      <Stack.Screen name="login" options={{ title: 'ログイン' }} />
+      <Stack.Screen name="me" options={{ title: '自分の情報' }} />
       <Stack.Screen name="notices/index" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="notices/[id]" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="join" options={{ title: '一緒に作りませんか' }} />
