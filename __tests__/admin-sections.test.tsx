@@ -1,0 +1,109 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ApprovalSection } from '../src/admin/ApprovalSection';
+import { InquirySection } from '../src/admin/InquirySection';
+import { SiteTextSection } from '../src/admin/SiteTextSection';
+import { deleteInquiry, listInquiries } from '../src/inquiries';
+import { listAllMembers, reviewMember, type MyMember } from '../src/members';
+import { loadSiteTextForEdit, saveSiteText } from '../src/siteText';
+
+jest.mock('../src/members', () => ({ listAllMembers: jest.fn(), reviewMember: jest.fn() }));
+jest.mock('../src/inquiries', () => ({ listInquiries: jest.fn(), deleteInquiry: jest.fn() }));
+jest.mock('../src/siteText', () => ({ loadSiteTextForEdit: jest.fn(), saveSiteText: jest.fn() }));
+
+const member = (over: Partial<MyMember>): MyMember => ({
+  id: 'm1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理', email: 'yamada@example.com',
+  isPublic: false, shareContacts: '', status: 'pending', ...over,
+});
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  jest.mocked(listAllMembers).mockResolvedValue([member({})]);
+});
+
+it('承認待ちの人が、名前・卒業年・ゼミ・メールで出る', async () => {
+  await render(<ApprovalSection />);
+  expect(await screen.findByText('山田 太郎')).toBeTruthy();
+  expect(screen.getByText('2008年卒 ／ 品質管理 ／ yamada@example.com')).toBeTruthy();
+});
+
+it('承認は、確認を経てから', async () => {
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  await press('山田 太郎 を承認する');
+  expect(screen.getByText('本当に承認しますか？')).toBeTruthy();
+  expect(reviewMember).not.toHaveBeenCalled();
+  await press('承認する');
+  expect(await screen.findByText('承認しました')).toBeTruthy();
+  expect(reviewMember).toHaveBeenCalledWith('m1', 'approve');
+  expect(listAllMembers).toHaveBeenCalledTimes(2);
+});
+
+it('却下も、確認を経てから', async () => {
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  await press('山田 太郎 を却下する');
+  expect(screen.getByText('本当に却下しますか？')).toBeTruthy();
+  await press('却下する');
+  expect(await screen.findByText('却下しました')).toBeTruthy();
+  expect(reviewMember).toHaveBeenCalledWith('m1', 'reject');
+});
+
+it('承認待ちがいなければそう出て、却下した人はあとから承認できる', async () => {
+  jest.mocked(listAllMembers).mockResolvedValue([
+    member({ id: 'm2', name: '佐藤 次郎', status: 'rejected' }),
+    member({ id: 'm3', name: '鈴木 花子', status: 'approved' }),
+  ]);
+  await render(<ApprovalSection />);
+  expect(await screen.findByText('承認待ちの人はいません')).toBeTruthy();
+  expect(screen.getByText('鈴木 花子')).toBeTruthy();
+  expect(screen.getByRole('button', { name: '佐藤 次郎 を承認する' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '鈴木 花子 を承認する' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '佐藤 次郎 を却下する' })).toBeNull();
+});
+
+it('承認に失敗したら、案内が出る', async () => {
+  jest.mocked(reviewMember).mockRejectedValue(new Error('x'));
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  await press('山田 太郎 を承認する');
+  await press('承認する');
+  expect(await screen.findByText('できませんでした。もう一度押してください')).toBeTruthy();
+});
+
+it('問い合わせを読んで、確認を経てから消せる', async () => {
+  jest.mocked(listInquiries).mockResolvedValue([
+    { id: 'q1', name: '佐藤', email: 'sato@example.com', body: '質問です', createdAt: '2026-12-20T00:00:00.000Z' },
+  ]);
+  await render(<InquirySection />);
+  expect(await screen.findByText('質問です')).toBeTruthy();
+  expect(screen.getByText('佐藤 ／ sato@example.com')).toBeTruthy();
+  await press('佐藤 の問い合わせを消す');
+  expect(deleteInquiry).not.toHaveBeenCalled();
+  await press('消す');
+  expect(await screen.findByText('消しました')).toBeTruthy();
+  expect(deleteInquiry).toHaveBeenCalledWith('q1');
+});
+
+it('HP の文章を選んで直し、保存できる', async () => {
+  jest.mocked(loadSiteTextForEdit).mockImplementation(async (key) => `${key} の今の文章`);
+  await render(<SiteTextSection />);
+  await press('集まりへの補助');
+  expect((await screen.findByLabelText('集まりへの補助 の文章')).props.value).toBe('subsidy の今の文章');
+  await fireEvent.changeText(screen.getByLabelText('集まりへの補助 の文章'), ' ');
+  await press('文章を保存する');
+  expect(await screen.findByText('文章を入れてください')).toBeTruthy();
+  expect(saveSiteText).not.toHaveBeenCalled();
+  await fireEvent.changeText(screen.getByLabelText('集まりへの補助 の文章'), '新しい文章');
+  await press('文章を保存する');
+  expect(await screen.findByText('保存しました')).toBeTruthy();
+  expect(saveSiteText).toHaveBeenCalledWith('subsidy', '新しい文章');
+});
+
+it('今の文章を読めないときは、書き換えの欄を出さない', async () => {
+  jest.mocked(loadSiteTextForEdit).mockRejectedValue(new Error('x'));
+  await render(<SiteTextSection />);
+  await press('トップの紹介');
+  expect(await screen.findByText('今の文章を読み込めませんでした。もう一度選んでください')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '文章を保存する' })).toBeNull();
+});

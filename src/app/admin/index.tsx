@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { ApprovalSection } from '../../admin/ApprovalSection';
+import { InquirySection } from '../../admin/InquirySection';
+import { SiteTextSection } from '../../admin/SiteTextSection';
 import { getAdminStatus, logout, type AdminStatus } from '../../auth';
 import { LoginForm } from '../../components/LoginForm';
 import { Button, Field, Page, ui } from '../../components/ui';
@@ -101,7 +104,14 @@ export default function Admin() {
       {status === 'checking' ? <Text>確認しています…</Text> : null}
       {status === 'signedOut' ? <LoginForm onDone={refresh} /> : null}
       {status === 'notAdmin' ? <Text style={ui.error}>このアカウントには管理の権限がありません</Text> : null}
-      {status === 'admin' ? <Editor /> : null}
+      {status === 'admin' ? (
+        <>
+          <ApprovalSection />
+          <InquirySection />
+          <Editor />
+          <SiteTextSection />
+        </>
+      ) : null}
       {status === 'admin' || status === 'notAdmin' ? (
         <Button label="ログアウト" onPress={() => logout().then(refresh)} />
       ) : null}
