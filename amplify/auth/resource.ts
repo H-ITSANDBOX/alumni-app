@@ -1,7 +1,8 @@
 import { defineAuth } from '@aws-amplify/backend';
 
-// 管理画面に入れるのは admins グループの人だけ。新規登録は backend.ts で止めている
+// 登録は誰でも自分でできる（メールの確認コードつき）。
+// admins は会長、members は会長が登録を承認した卒業生。どちらにもいない人は「承認待ち」
 export const auth = defineAuth({
   loginWith: { email: true },
-  groups: ['admins'],
+  groups: ['admins', 'members'],
 });
