@@ -12,6 +12,7 @@ export default function RootLayout() {
       <Stack.Screen name="register" options={{ title: '登録する' }} />
       <Stack.Screen name="login" options={{ title: 'ログイン' }} />
       <Stack.Screen name="me" options={{ title: '自分の情報' }} />
+      <Stack.Screen name="members" options={{ title: '会員の一覧' }} />
       <Stack.Screen name="notices/index" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="notices/[id]" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="join" options={{ title: '一緒に作りませんか' }} />
