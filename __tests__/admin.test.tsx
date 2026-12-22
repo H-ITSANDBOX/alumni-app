@@ -4,6 +4,7 @@ import { getAdminStatus, login, setNewPassword } from '../src/auth';
 import { deleteNotice, listNotices, saveNotice, type Notice } from '../src/notices';
 
 jest.mock('../src/auth', () => ({
+  authErrorMessage: jest.fn(),
   getAdminStatus: jest.fn(),
   login: jest.fn(),
   setNewPassword: jest.fn(),
@@ -15,6 +16,10 @@ jest.mock('../src/notices', () => ({
   saveNotice: jest.fn(),
   deleteNotice: jest.fn(),
 }));
+// ほかの3つの部品は admin-sections.test.tsx で確かめる
+jest.mock('../src/admin/ApprovalSection', () => ({ ApprovalSection: () => null }));
+jest.mock('../src/admin/InquirySection', () => ({ InquirySection: () => null }));
+jest.mock('../src/admin/SiteTextSection', () => ({ SiteTextSection: () => null }));
 
 const notice: Notice = { id: 'n1', title: '総会のお知らせ', body: '本文', publishedAt: '2026-12-01T00:00:00.000Z' };
 

@@ -13,8 +13,9 @@
 ## 構成
 
 - 画面：Expo（React Native）＋ expo-router。画面は `src/app/`、それ以外は `src/`。Expo の詳しい作法は `AGENTS.md` を読む。
-- 裏側：Amplify Gen 2（`amplify/`）。お知らせのデータは `Notice`（誰でも読める、書けるのは admins だけ）。
-- お知らせの読み書きは `src/notices.ts`、ログインは `src/auth.ts` の関数だけを使う。
+- 裏側：Amplify Gen 2（`amplify/`）。お知らせのデータは `Notice`（誰でも読める、書けるのは admins だけ）。卒業生の登録は `Member`（個人情報。本人と admins だけが読める。ほかの会員には `listPublicMembers` で名前・卒業年・ゼミだけを出す）。
+- 読み書きは、お知らせ `src/notices.ts`・会員 `src/members.ts`・HP の文章 `src/siteText.ts`・問い合わせ `src/inquiries.ts`、登録とログインは `src/auth.ts` の関数だけを使う。
+- 裏側の権限を変えたら、`scripts/check-auth.ts` に確かめる項目を足す。
 - テスト：`npm test`（Jest）。画面の確認：`npm run web`（パソコンのブラウザ）または `npx expo start`（スマホの Expo Go で QR を読む）。
 - 設計：`docs/superpowers/specs/`。参加の手順：`docs/参加の手順.md`。
 
