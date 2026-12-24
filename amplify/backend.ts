@@ -40,3 +40,13 @@ for (const { fn, actions } of cognitoActions) {
   fn.addEnvironment('USER_POOL_ID', userPool.userPoolId);
   fn.resources.lambda.addToRolePolicy(new PolicyStatement({ actions, resources: [userPool.userPoolArn] }));
 }
+
+// 本番の個人情報を守る：過去35日の好きな時点に戻せる（PITR）ようにし、表とユーザーを誤って消せないようにする。
+// 練習環境（sandbox）は片付けられるように、本番（Amplify Hosting の branch）だけに入れる
+if (backend.stack.node.tryGetContext('amplify-backend-type') === 'branch') {
+  for (const table of Object.values(backend.data.resources.cfnResources.amplifyDynamoDbTables)) {
+    table.pointInTimeRecoveryEnabled = true;
+    table.deletionProtectionEnabled = true;
+  }
+  backend.auth.resources.cfnResources.cfnUserPool.deletionProtection = 'ACTIVE';
+}
