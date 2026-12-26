@@ -1,4 +1,4 @@
-import { homeSections, photoSrc, showRegisterBar } from '../src/hp/homeSections';
+import { homeSections, photoSrc, showStickyBar } from '../src/hp/homeSections';
 
 const photo = { src: 'a.jpg', caption: '桜の小金井' };
 
@@ -14,10 +14,10 @@ it('中身がある欄は出す', () =>
     homeSections({ timeline: [{ year: '1965', event: 'できる' }], seasonPhotos: [photo], instagramUrl: 'https://instagram.com/x' }),
   ).toEqual({ timeline: true, seasonPhotos: true, instagram: true }));
 
-it('下の登録の帯は、下へ進んでいて、ログインしていないときだけ出す', () => {
-  expect(showRegisterBar(500, false)).toBe(true);
-  expect(showRegisterBar(500, true)).toBe(false);
-  expect(showRegisterBar(100, false)).toBe(false);
+it('下の登録の帯は、一番上の登録ボタンが見えなくなっていて、ログインしていないときだけ出す', () => {
+  expect(showStickyBar(false, false)).toBe(true);
+  expect(showStickyBar(false, true)).toBe(false);
+  expect(showStickyBar(true, false)).toBe(false);
 });
 
 it('写真の置き場所を、埋め込みの部品に渡せる文字にする', () => {

@@ -2,6 +2,7 @@
 // v0 で作ったトップページ（会長が v0 で作成、2026-12-26 取り込み）。データはアプリ側（src/app/index.tsx）から受け取る
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import './global.css'
+import { homeSections, showStickyBar } from '../hp/homeSections'
 import type { HomePageProps } from './types'
 
 type Props = HomePageProps & { dom?: import('expo/dom').DOMProps }
@@ -318,7 +319,8 @@ export default function HomePage(props: Props) {
     return () => observer.disconnect()
   }, [])
 
-  const showStickyBar = !signedIn && !heroButtonVisible
+  const show = homeSections(props)
+  const stickyBar = showStickyBar(heroButtonVisible, signedIn)
 
   return (
     <div className="hp-root min-h-screen text-[16px] leading-relaxed text-[#1F3A93]">
@@ -406,7 +408,7 @@ export default function HomePage(props: Props) {
           </div>
         </Section>
 
-        {seasonPhotos.length > 0 ? (
+        {show.seasonPhotos ? (
           <Section id="season" title="キャンパスの季節" note="小金井の正門、なじみの店、同窓会の旗">
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
               {seasonPhotos.slice(0, 6).map((p) => (
@@ -438,13 +440,13 @@ export default function HomePage(props: Props) {
         <Section id="sns" title="SNS でつながる">
           <div className="flex flex-col gap-3 sm:flex-row">
             <LineButton onClick={() => void openUrl(facebookUrl)}>Facebook を開く</LineButton>
-            {instagramUrl ? (
+            {show.instagram && instagramUrl ? (
               <LineButton onClick={() => void openUrl(instagramUrl)}>Instagram を開く</LineButton>
             ) : null}
           </div>
         </Section>
 
-        {timeline.length > 0 ? (
+        {show.timeline ? (
           <Section id="history" title="学科の50年" note="横に動かして読めます">
             {timelinePhotos.length > 0 ? (
               <ul className="mb-6 grid grid-cols-3 gap-3 md:max-w-[720px] md:gap-4">
@@ -495,7 +497,7 @@ export default function HomePage(props: Props) {
         </Section>
       </main>
 
-      <footer className={`bg-[#1F3A93] text-[#FFFFFF] ${showStickyBar ? 'pb-24' : ''}`}>
+      <footer className={`bg-[#1F3A93] text-[#FFFFFF] ${stickyBar ? 'pb-24' : ''}`}>
         <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
           <p className="hp-head text-[18px]">{siteName}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
@@ -521,7 +523,7 @@ export default function HomePage(props: Props) {
         </div>
       </footer>
 
-      {showStickyBar ? (
+      {stickyBar ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#1F3A93] bg-[#FFFFFF]">
           <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-2 md:px-8">
             <p className="text-[14px] font-bold leading-snug md:text-[16px]">無料・1分で終わります</p>

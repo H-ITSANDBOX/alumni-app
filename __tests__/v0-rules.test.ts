@@ -60,4 +60,10 @@ describe('v0 の部品の決まり', () => {
       expect(src).toMatch(new RegExp('whitespace-pre-line[^>]*>\\{' + key + '\\}'));
     }
   });
+
+  it('欄を出すか・下の帯を出すかは、テストした関数（src/hp/homeSections.ts）で決める', () => {
+    expect(src).toMatch(/homeSections\(props\)/);
+    expect(src).toMatch(/showStickyBar\(heroButtonVisible, signedIn\)/);
+    expect(src).not.toMatch(/\{(seasonPhotos|timeline)\.length > 0 \?/);
+  });
 });

@@ -49,7 +49,7 @@ it('topic=join なら本文の初めに【仲間になりたい】が入る', as
   expect(screen.getByLabelText('問い合わせの内容').props.value).toBe('【仲間になりたい】\n');
 });
 
-it.each([undefined, 'x'])('topic が %s なら本文は空', async (topic) => {
+it.each([undefined, 'x', 'constructor', '__proto__', 'toString'])('topic が %s なら本文は空', async (topic) => {
   mockTopic = topic;
   await render(<Contact />);
   expect(screen.getByLabelText('問い合わせの内容').props.value).toBe('');

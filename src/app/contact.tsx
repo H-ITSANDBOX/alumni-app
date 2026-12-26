@@ -5,12 +5,12 @@ import { Button, Field, Page, TextLink, ui } from '../components/ui';
 import { sendInquiry } from '../inquiries';
 import { validateInquiry } from '../validation';
 
-// 仲間の募集（/join）から来たときは、本文の初めに前置きを入れておく（初期値だけなので2回は入らない）
+// 仲間の募集（/join）から来たときは、本文の初めに前置きを入れておく（初期値だけなので2回は入らない。constructor など、PREFIX 自身に無い名前は無視する）
 const PREFIX: Record<string, string> = { join: '【仲間になりたい】\n' };
 
 export default function Contact() {
   const { topic } = useLocalSearchParams<{ topic?: string }>();
-  const [form, setForm] = useState({ name: '', email: '', body: (topic && PREFIX[topic]) || '' });
+  const [form, setForm] = useState({ name: '', email: '', body: topic && Object.hasOwn(PREFIX, topic) ? PREFIX[topic] : '' });
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
 

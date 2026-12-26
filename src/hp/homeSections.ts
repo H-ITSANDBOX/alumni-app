@@ -6,12 +6,13 @@ export function homeSections(p: Pick<HomePageProps, 'timeline' | 'seasonPhotos' 
   return { timeline: p.timeline.length > 0, seasonPhotos: p.seasonPhotos.length > 0, instagram: p.instagramUrl !== null };
 }
 
-// 迎えの登録ボタンが見えなくなるあたり（y が 360 を超えた）から、ログインしていない人にだけ下の帯を出す
-export function showRegisterBar(scrollY: number, signedIn: boolean): boolean {
-  return scrollY > 360 && !signedIn;
+// 一番上の登録ボタンが画面から外れたら、ログインしていない人にだけ下の登録の帯を出す
+export function showStickyBar(heroButtonVisible: boolean, signedIn: boolean): boolean {
+  return !heroButtonVisible && !signedIn;
 }
 
 // 写真の置き場所を、埋め込みの部品（DOM）に渡せる文字にする
+// 未確認：ストアに出すアプリ（特に Android の配布版）では uri が URL にならず、webview で出ないかもしれない
 export function photoSrc(source: ImageSourcePropType | string): string {
   if (typeof source === 'string') return source;
   if (source && typeof source === 'object' && 'uri' in source && typeof source.uri === 'string') return source.uri;
