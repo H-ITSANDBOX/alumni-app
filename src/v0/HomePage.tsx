@@ -323,7 +323,7 @@ export default function HomePage(props: Props) {
   const stickyBar = showStickyBar(heroButtonVisible, signedIn)
 
   return (
-    <div className="hp-root min-h-screen text-[16px] leading-relaxed text-[#1F3A93]">
+    <div className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-[#1F3A93]">
       <style>{FONT_CSS}</style>
 
       <header className="relative">

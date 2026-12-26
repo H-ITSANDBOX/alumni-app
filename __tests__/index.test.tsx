@@ -89,7 +89,8 @@ it('リンク先と写真を渡す', async () => {
   expect(props().facebookUrl).toBe(SITE.facebookUrl);
   expect(props().instagramUrl).toBe(SITE.instagramUrl);
   expect(props().githubUrl).toBe(SITE.githubUrl);
-  expect(props().heroPhoto?.caption).toBe('卒業式の朝、袴姿で小金井キャンパスの正門へ');
+  expect(props().heroPhoto?.caption).toBe('冬の夕方の校舎');
+  expect(props().seasonPhotos.map((p) => p.caption)).toContain('卒業式の朝、袴姿で小金井キャンパスの正門へ');
   expect(props().seasonPhotos).toHaveLength(5);
   expect(props().timelinePhotos).toEqual([]);
 });

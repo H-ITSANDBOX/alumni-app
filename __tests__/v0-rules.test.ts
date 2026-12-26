@@ -66,4 +66,10 @@ describe('v0 の部品の決まり', () => {
     expect(src).toMatch(/showStickyBar\(heroButtonVisible, signedIn\)/);
     expect(src).not.toMatch(/\{(seasonPhotos|timeline)\.length > 0 \?/);
   });
+
+  it("ページの外側の箱でスクロールする（body が overflow: hidden のため。指で動かせないのを直した）", () => {
+    expect(src).toMatch(/className="hp-root[^"]*\bh-dvh\b/);
+    expect(src).toMatch(/className="hp-root[^"]*\boverflow-y-auto\b/);
+    expect(src).not.toMatch(/className="hp-root[^"]*min-h-screen/);
+  });
 });
