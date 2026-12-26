@@ -83,14 +83,15 @@ it('ログイン状態を調べられなければ signedIn は false', async () 
   expect(props().signedIn).toBe(false);
 });
 
-it('リンク先と写真を渡す（写真が届くまでは空）', async () => {
+it('リンク先と写真を渡す', async () => {
   await render(<Home />);
   await settle();
   expect(props().facebookUrl).toBe(SITE.facebookUrl);
   expect(props().instagramUrl).toBe(SITE.instagramUrl);
   expect(props().githubUrl).toBe(SITE.githubUrl);
-  expect(props().heroPhoto).toBeNull();
-  expect(props().seasonPhotos).toEqual([]);
+  expect(props().heroPhoto?.caption).toBe('卒業式の朝、袴姿で小金井キャンパスの正門へ');
+  expect(props().seasonPhotos).toHaveLength(5);
+  expect(props().timelinePhotos).toEqual([]);
 });
 
 it('go は画面の移動、openUrl は外のページを開く', async () => {

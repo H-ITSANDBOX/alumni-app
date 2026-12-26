@@ -22,11 +22,15 @@ it('出来事の中の2つ目の区切りは出来事に残す', () =>
 
 it('空の文章は空の一覧', () => expect(parseTimeline('')).toEqual([]));
 
-it('写真の一覧は、届くまで空', () => {
+it('会長の写真が入っている（一番上の1枚と、季節の5枚）', () => {
   const photos = require('../src/hp/photos');
-  expect(photos.HERO_PHOTO).toBeNull();
-  expect(photos.SEASON_PHOTOS).toEqual([]);
-  expect(photos.TIMELINE_PHOTOS).toEqual([]);
+  expect(photos.HERO_PHOTO).not.toBeNull();
+  expect(photos.SEASON_PHOTOS).toHaveLength(5);
+  for (const p of [photos.HERO_PHOTO, ...photos.SEASON_PHOTOS]) expect(p.caption.length).toBeGreaterThan(0);
+});
+
+it('年表の写真は、本物の写真が届くまで空（v0 の作り物の画像は使わない）', () => {
+  expect(require('../src/hp/photos').TIMELINE_PHOTOS).toEqual([]);
 });
 
 it('コードの置き場所のアドレスがある', () => {
