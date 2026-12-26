@@ -16,6 +16,7 @@
 - 裏側：Amplify Gen 2（`amplify/`）。お知らせのデータは `Notice`（誰でも読める、書けるのは admins だけ）。卒業生の登録は `Member`（個人情報。本人と admins だけが読める。ほかの会員には `listPublicMembers` で名前・卒業年・ゼミだけを出す）。
 - 読み書きは、お知らせ `src/notices.ts`・会員 `src/members.ts`・HP の文章 `src/siteText.ts`・問い合わせ `src/inquiries.ts`、登録とログインは `src/auth.ts` の関数だけを使う。
 - 裏側の権限を変えたら、`scripts/check-auth.ts` に確かめる項目を足す。
+- HP のトップ：見た目は v0 で作った DOM の部品 `src/v0/HomePage.tsx`（1行目 `'use dom'`、決まりは `__tests__/v0-rules.test.ts`）。データは `src/app/index.tsx` が読んで渡す（約束は `src/v0/types.ts`）。色・年表の読み取り・写真の一覧は `src/hp/`。画面の撮影は `scripts/screenshots.sh`。
 - テスト：`npm test`（Jest）。画面の確認：`npm run web`（パソコンのブラウザ）または `npx expo start`（スマホの Expo Go で QR を読む）。
 - 設計：`docs/superpowers/specs/`。参加の手順：`docs/参加の手順.md`。
 

@@ -25,7 +25,7 @@ export default function Install() {
         <Text style={ui.body}>4. 「追加」を押すと、ホーム画面にアイコンが出ます</Text>
       </View>
 
-      <Text style={ui.hint}>LINE や Facebook の中で開いた場合は、右上のメニューから「ブラウザで開く」を選んでから進めてください。</Text>
+      <Text style={ui.body}>LINE や Facebook の中で開いた場合は、右上のメニューから「ブラウザで開く」を選んでから進めてください。</Text>
     </Page>
   );
 }

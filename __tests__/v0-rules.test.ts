@@ -36,4 +36,28 @@ describe('v0 の部品の決まり', () => {
   it('v0 の見本の画像を使わない', () => {
     expect(src).not.toMatch(/\/images\/|placeholder/);
   });
+
+  // 2026-12-26 別の目での確認（50代の卒業生・アートディレクター）を受けて
+  it('作り物のデータの図（管理図）を出さない', () => {
+    expect(src).not.toMatch(/UCL|管理図/);
+  });
+
+  it('流れ図の記号の名前の注釈を出さない', () => {
+    expect(src).not.toMatch(/端子：|定義済み処理：|処理：集まり/);
+  });
+
+  it('表の欄は「改訂」ではなく、登録で入れるものを書く', () => {
+    expect(src).not.toMatch(/改訂/);
+    expect(src).toMatch(/メール・名前・卒業年/);
+  });
+
+  it('流れ図の「登録する」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {
+    expect(src.match(/go\('\/register'\)/g)).toHaveLength(3);
+  });
+
+  it('管理画面で書いた改行を、紹介・いまの動き・AI の文章でそのまま出す', () => {
+    for (const key of ['intro', 'now', 'aiStory']) {
+      expect(src).toMatch(new RegExp('whitespace-pre-line[^>]*>\\{' + key + '\\}'));
+    }
+  });
 });

@@ -137,21 +137,20 @@ function FlowArrow() {
   )
 }
 
-function ShapeLabel({ children }: { children: ReactNode }) {
-  return <span className="mt-2 block text-center text-[14px]">{children}</span>
-}
-
 function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
   return (
     <div>
       <ol className="flex flex-col items-stretch md:flex-row md:items-center">
         <li className="flex flex-col md:flex-1">
-          <div className="flex min-h-[96px] items-center justify-center rounded-full border-2 border-[#1F3A93] bg-[#FFFFFF] px-6 py-5 text-center">
+          <button
+            type="button"
+            onClick={() => void go('/register')}
+            className="hp-focus flex min-h-[96px] items-center justify-center rounded-full border-2 border-[#1F3A93] bg-[#FFFFFF] px-6 py-5 text-center transition-colors hover:bg-[#EEF1F9]"
+          >
             <span className="hp-head text-[20px] md:text-[22px]">登録する</span>
-          </div>
-          <ShapeLabel>端子：はじまり</ShapeLabel>
+          </button>
         </li>
-        <li aria-hidden="true" className="md:pb-7">
+        <li aria-hidden="true">
           <FlowArrow />
         </li>
         <li className="flex flex-col md:flex-1">
@@ -164,9 +163,8 @@ function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
             </div>
             <div className="w-3 shrink-0 border-l-2 border-[#1F3A93]" aria-hidden="true" />
           </div>
-          <ShapeLabel>定義済み処理：声を上げる</ShapeLabel>
         </li>
-        <li aria-hidden="true" className="md:pb-7">
+        <li aria-hidden="true">
           <FlowArrow />
         </li>
         <li className="flex flex-col md:flex-1">
@@ -184,51 +182,9 @@ function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
             </span>
             <span className="text-[14px] underline underline-offset-4">補助の詳しい条件を見る</span>
           </button>
-          <ShapeLabel>処理：集まりの開催</ShapeLabel>
         </li>
       </ol>
     </div>
-  )
-}
-
-function ControlChart() {
-  const pts = [62, 66, 64, 67, 65, 63, 66, 64, 58, 50, 41, 34, 28]
-  const w = 520
-  const h = 160
-  const step = (w - 40) / (pts.length - 1)
-  const path = pts.map((y, i) => `${20 + i * step},${y + 20}`).join(' ')
-  return (
-    <figure className="w-full">
-      <svg
-        viewBox={`0 0 ${w} ${h + 20}`}
-        role="img"
-        aria-label="同窓会の動きを表す管理図。長く横ばいだった線が、最近になって上向きに動き出している"
-        className="h-auto w-full"
-      >
-        <line x1="20" y1="30" x2={w - 20} y2="30" stroke={NAVY} strokeWidth="1" strokeDasharray="6 4" />
-        <line x1="20" y1="84" x2={w - 20} y2="84" stroke={NAVY} strokeWidth="1" />
-        <line x1="20" y1="138" x2={w - 20} y2="138" stroke={NAVY} strokeWidth="1" strokeDasharray="6 4" />
-        <text x={w - 20} y="24" textAnchor="end" className="hp-mono" fontSize="13" fill={NAVY}>UCL</text>
-        <text x={w - 20} y="78" textAnchor="end" className="hp-mono" fontSize="13" fill={NAVY}>CL</text>
-        <text x={w - 20} y="156" textAnchor="end" className="hp-mono" fontSize="13" fill={NAVY}>LCL</text>
-        <polyline points={path} fill="none" stroke={NAVY} strokeWidth="2.5" strokeLinejoin="round" />
-        {pts.map((y, i) => (
-          <rect
-            key={i}
-            x={20 + i * step - 4}
-            y={y + 20 - 4}
-            width="8"
-            height="8"
-            fill={i >= pts.length - 4 ? NAVY : '#FFFFFF'}
-            stroke={NAVY}
-            strokeWidth="2"
-          />
-        ))}
-      </svg>
-      <figcaption className="mt-2 text-[14px] leading-relaxed">
-        管理図：長い横ばいのあと、点が上へ動き出した
-      </figcaption>
-    </figure>
   )
 }
 
@@ -416,8 +372,8 @@ export default function HomePage(props: Props) {
                 <dd>無料</dd>
               </div>
               <div className="border-t border-[#1F3A93] px-3 py-2 md:border-t-0">
-                <dt className="font-bold">改訂</dt>
-                <dd className="hp-mono">2026</dd>
+                <dt className="font-bold">入力</dt>
+                <dd>メール・名前・卒業年</dd>
               </div>
             </dl>
           </div>
@@ -429,7 +385,7 @@ export default function HomePage(props: Props) {
 
       <main>
         <div className="mx-auto max-w-[1240px] px-5 py-12 md:px-8 md:py-16">
-          <p className="max-w-[42em] text-pretty text-[18px] leading-[1.9] md:text-[20px]">{intro}</p>
+          <p className="max-w-[42em] text-pretty text-[18px] leading-[1.9] md:text-[20px] whitespace-pre-line">{intro}</p>
         </div>
 
         <Section id="steps" title="参加は3ステップ" note="流れ図で読む、参加のしかた">
@@ -437,10 +393,7 @@ export default function HomePage(props: Props) {
         </Section>
 
         <Section id="now" title="いまの動き">
-          <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
-            <p className="max-w-[42em] text-pretty text-[17px] leading-[1.9]">{now}</p>
-            <ControlChart />
-          </div>
+          <p className="max-w-[42em] text-pretty text-[17px] leading-[1.9] whitespace-pre-line">{now}</p>
         </Section>
 
         <Section id="notices" title="新しいお知らせ">
@@ -473,7 +426,7 @@ export default function HomePage(props: Props) {
         ) : null}
 
         <Section id="ai" title="AIと一緒に作る同窓会">
-          <p className="max-w-[42em] text-pretty text-[17px] leading-[1.9]">{aiStory}</p>
+          <p className="max-w-[42em] text-pretty text-[17px] leading-[1.9] whitespace-pre-line">{aiStory}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <LineButton filled onClick={() => void go('/join')}>
               仲間になる（学生も歓迎）

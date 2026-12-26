@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { ui } from '../src/components/ui';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import About from '../src/app/about';
@@ -72,4 +74,11 @@ describe('ホーム画面に置くための設定', () => {
     expect(html).toContain('name="theme-color" content="#1F3A93"');
     expect(html).toContain('<html lang="ja">');
   });
+});
+
+it('LINE・Facebook の中で開いた場合の案内は、本文と同じ大きさで読める', async () => {
+  await render(<Install />);
+  const style = StyleSheet.flatten(screen.getByText(/ブラウザで開く/).props.style);
+  expect(style.fontSize).toBe(ui.body.fontSize);
+  expect(style.color).toBeUndefined();
 });
