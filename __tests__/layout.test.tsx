@@ -1,0 +1,32 @@
+import { render } from '@testing-library/react-native';
+
+// 画面ごとの設定（題・帯の有無）を読み取るため、Stack を置き換える
+const screens: Record<string, Record<string, unknown>> = {};
+jest.mock('expo-router', () => {
+  const Stack = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+  Stack.Screen = ({ name, options }: { name: string; options: Record<string, unknown> }) => {
+    screens[name] = options;
+    return null;
+  };
+  return { Stack };
+});
+jest.mock('../src/amplify', () => ({}));
+
+import RootLayout from '../src/app/_layout';
+
+beforeAll(async () => {
+  await render(<RootLayout />);
+});
+
+it('トップは画面の題の帯を出さない（写真から始める）', () => {
+  expect(screens.index.headerShown).toBe(false);
+});
+
+it('トップのブラウザのタブの題は残す', () => {
+  expect(screens.index.title).toBe('同窓会アプリ');
+});
+
+it('ほかの画面は帯を出したまま', () => {
+  expect(screens.about.headerShown).toBeUndefined();
+});
+
