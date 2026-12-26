@@ -9,6 +9,7 @@ import {
   signOut,
   signUp,
 } from 'aws-amplify/auth';
+import { LOGIN_OPTIONS } from './loginOptions';
 
 // 登録とログインは、必ずこのファイルの関数を使う
 export type AdminStatus = 'signedOut' | 'notAdmin' | 'admin';
@@ -53,7 +54,9 @@ export async function resendCode(email: string): Promise<void> {
 // 'needCode' は「登録の途中で、メールの確認コードをまだ入れていない」
 export async function login(email: string, password: string): Promise<'done' | 'newPassword' | 'needCode'> {
   try {
-    const res = await signIn({ username: email.trim(), password });
+    // ログインの方式は、スマホのアプリと Web で違う（loginOptions.ts と loginOptions.native.ts）
+    const options = LOGIN_OPTIONS;
+    const res = await signIn({ username: email.trim(), password, ...(options ? { options } : {}) });
     const step = res.nextStep.signInStep;
     if (step === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') return 'newPassword';
     if (step === 'CONFIRM_SIGN_UP') return 'needCode';

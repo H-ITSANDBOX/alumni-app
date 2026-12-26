@@ -3,7 +3,7 @@ import { SITE } from '../site';
 
 export default function Join() {
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView testID="page" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Text style={styles.title}>同窓会アプリを、一緒に作りませんか</Text>
       <Text style={styles.body}>
         このアプリは、同窓生が自分たちで作っています。プログラムが書けなくても大丈夫です。AI（Claude

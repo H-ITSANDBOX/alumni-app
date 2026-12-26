@@ -325,7 +325,9 @@ async function main() {
     }
 
     // 6. admins でない会員は書けない
-    await signIn({ username: memberEmail, password });
+    // スマホのアプリと同じ方式（パスワードをそのまま送る）でもログインできる（src/loginOptions.native.ts）
+    const phone = await signIn({ username: memberEmail, password, options: { authFlowType: 'USER_PASSWORD_AUTH' } });
+    record('スマホのアプリの方式でもログインできる', phone.isSignedIn);
     const mc = await client.models.Notice.create(
       { title: '権限確認（消してよい）', body: '会員が書けてしまった場合だけ残る', publishedAt: new Date().toISOString() },
       { authMode: 'userPool' },

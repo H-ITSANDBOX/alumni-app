@@ -49,3 +49,19 @@ it.each([
   ['UserNotFoundException', 'メールアドレスかパスワードが違います'],
   ['Whatever', 'うまくいきませんでした。時間をおいてもう一度お試しください'],
 ])('%s を日本語にする', (name, message) => expect(authErrorMessage(named(name))).toBe(message));
+
+it('スマホのアプリでは、専用の部品が要らない方式でログインする（Expo Go に部品が無いため）', async () => {
+  jest.mocked(signIn).mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } } as never);
+  await login('a@example.com', 'p');
+  expect(signIn).toHaveBeenCalledWith({
+    username: 'a@example.com',
+    password: 'p',
+    options: { authFlowType: 'USER_PASSWORD_AUTH' },
+  });
+});
+
+it('Web とパソコンの確認では、今までどおりパスワードを送らない方式を使う', () => {
+  // テストはスマホとして動くので、Web 用のファイルを直接読む
+  expect(jest.requireActual('../src/loginOptions.ts').LOGIN_OPTIONS).toBeUndefined();
+  expect(jest.requireActual('../src/loginOptions.native.ts').LOGIN_OPTIONS).toEqual({ authFlowType: 'USER_PASSWORD_AUTH' });
+});
