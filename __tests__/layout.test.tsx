@@ -30,3 +30,7 @@ it('ほかの画面は帯を出したまま', () => {
   expect(screens.about.headerShown).toBeUndefined();
 });
 
+
+it('ホーム画面に置く案内の題', () => {
+  expect(screens.install.title).toBe('ホーム画面に置く');
+});
