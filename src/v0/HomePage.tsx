@@ -332,7 +332,7 @@ export default function HomePage(props: Props) {
             <img
               src={heroPhoto.src}
               alt={heroPhoto.caption}
-              className="h-full w-full object-cover object-[center_78%]"
+              className="h-full w-full object-cover object-[center_30%]"
             />
           ) : null}
         </div>
