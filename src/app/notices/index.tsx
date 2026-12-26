@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Page } from '../../components/ui';
 import { formatDate } from '../../format';
 import { listNotices, type Notice } from '../../notices';
 
@@ -16,16 +17,28 @@ export default function NoticeList() {
   }, []);
 
   if (state.kind === 'loading') {
-    return <Text style={styles.message}>読み込み中です…</Text>;
+    return (
+      <Page>
+        <Text style={styles.message}>読み込み中です…</Text>
+      </Page>
+    );
   }
   if (state.kind === 'error') {
-    return <Text style={styles.message}>読み込めませんでした。時間をおいて開き直してください</Text>;
+    return (
+      <Page>
+        <Text style={styles.message}>読み込めませんでした。時間をおいて開き直してください</Text>
+      </Page>
+    );
   }
   if (state.notices.length === 0) {
-    return <Text style={styles.message}>まだお知らせはありません</Text>;
+    return (
+      <Page>
+        <Text style={styles.message}>まだお知らせはありません</Text>
+      </Page>
+    );
   }
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView testID="page" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       {state.notices.map((n) => (
         <Link key={n.id} href={`/notices/${n.id}`}>
           <View style={styles.item}>
@@ -40,7 +53,7 @@ export default function NoticeList() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 12, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  message: { padding: 24, fontSize: 16 },
+  message: { fontSize: 16 },
   item: { padding: 12, borderBottomWidth: 1, borderColor: '#ddd' },
   date: { color: '#666', fontSize: 13 },
   title: { fontSize: 17, fontWeight: 'bold', flexShrink: 1 },

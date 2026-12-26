@@ -41,6 +41,15 @@ for (const { fn, actions } of cognitoActions) {
   fn.resources.lambda.addToRolePolicy(new PolicyStatement({ actions, resources: [userPool.userPoolArn] }));
 }
 
+// スマホのアプリ（Expo Go）では、パスワードをそのまま送る方式でログインする（src/auth.ts の login）。
+// Cognito の既定に、その方式（ALLOW_USER_PASSWORD_AUTH）を1つ足す
+backend.auth.resources.cfnResources.cfnUserPoolClient.explicitAuthFlows = [
+  'ALLOW_CUSTOM_AUTH',
+  'ALLOW_REFRESH_TOKEN_AUTH',
+  'ALLOW_USER_SRP_AUTH',
+  'ALLOW_USER_PASSWORD_AUTH',
+];
+
 // 本番の個人情報を守る：過去35日の好きな時点に戻せる（PITR）ようにし、表とユーザーを誤って消せないようにする。
 // 練習環境（sandbox）は片付けられるように、本番（Amplify Hosting の branch）だけに入れる
 if (backend.stack.node.tryGetContext('amplify-backend-type') === 'branch') {

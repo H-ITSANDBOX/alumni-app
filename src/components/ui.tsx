@@ -5,7 +5,12 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fro
 // どの画面でも使う部品と見た目
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <ScrollView contentContainerStyle={ui.container} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      testID="page"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={ui.container}
+      keyboardShouldPersistTaps="handled"
+    >
       {children}
     </ScrollView>
   );
