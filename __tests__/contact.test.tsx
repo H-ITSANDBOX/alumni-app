@@ -3,7 +3,15 @@ import Contact from '../src/app/contact';
 import { sendInquiry } from '../src/inquiries';
 
 jest.mock('../src/inquiries', () => ({ sendInquiry: jest.fn() }));
-beforeEach(() => jest.mocked(sendInquiry).mockReset());
+let mockTopic: string | undefined;
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useLocalSearchParams: () => (mockTopic === undefined ? {} : { topic: mockTopic }),
+}));
+beforeEach(() => {
+  jest.mocked(sendInquiry).mockReset();
+  mockTopic = undefined;
+});
 
 async function fill(body: string) {
   await render(<Contact />);
@@ -33,4 +41,16 @@ it('送れなかったら、書いた内容を残して案内が出る', async (
   await fill('質問です');
   expect(await screen.findByText('送れませんでした。時間をおいてもう一度お試しください')).toBeTruthy();
   expect(screen.getByLabelText('問い合わせの内容').props.value).toBe('質問です');
+});
+
+it('topic=join なら本文の初めに【仲間になりたい】が入る', async () => {
+  mockTopic = 'join';
+  await render(<Contact />);
+  expect(screen.getByLabelText('問い合わせの内容').props.value).toBe('【仲間になりたい】\n');
+});
+
+it.each([undefined, 'x'])('topic が %s なら本文は空', async (topic) => {
+  mockTopic = topic;
+  await render(<Contact />);
+  expect(screen.getByLabelText('問い合わせの内容').props.value).toBe('');
 });

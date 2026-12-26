@@ -1,11 +1,16 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Button, Field, Page, TextLink, ui } from '../components/ui';
 import { sendInquiry } from '../inquiries';
 import { validateInquiry } from '../validation';
 
+// 仲間の募集（/join）から来たときは、本文の初めに前置きを入れておく（初期値だけなので2回は入らない）
+const PREFIX: Record<string, string> = { join: '【仲間になりたい】\n' };
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', body: '' });
+  const { topic } = useLocalSearchParams<{ topic?: string }>();
+  const [form, setForm] = useState({ name: '', email: '', body: (topic && PREFIX[topic]) || '' });
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [error, setError] = useState('');
 
