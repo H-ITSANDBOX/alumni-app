@@ -4,9 +4,9 @@
 
 **Goal:** トップを「写真で迎えて、動きで誘う」作りに変え、法政のオレンジと紺、AIと一緒に作る欄と仲間の募集、学科の50年、ホーム画面に置ける HP（PWA）を入れる。
 
-**Architecture:** 今の Expo アプリ（`src/app/`）の中で作る。トップの各欄は `src/hp/` の部品に分け、`src/app/index.tsx` で並べる。文章は今の SiteText（キーは自由な文字列）に 3 つ足し、写真はコードの一覧（`src/hp/photos.ts`）に入れる。
+**Architecture:** 今の Expo アプリ（`src/app/`）の中で作る。トップページの見た目は v0 が作った React + Tailwind の部品（`src/v0/HomePage.tsx`、`'use dom'`）を Expo の DOM components で埋め込み、`src/app/index.tsx` がデータを読んで props で渡す。どの欄を出すかの判断は `src/hp/` の普通の関数にする。文章は今の SiteText（キーは自由な文字列）に 3 つ足し、写真はコードの一覧（`src/hp/photos.ts`）に入れる。
 
-**Tech Stack:** Expo SDK 58 / expo-router / React Native 0.88 / react-native-web、Jest 30 + jest-expo + @testing-library/react-native 14（`await render`）、TypeScript ~6.0。
+**Tech Stack:** Expo SDK 58 / DOM components（react-native-webview 14）/ Tailwind CSS 4（@tailwindcss/postcss）/ / expo-router / React Native 0.88 / react-native-web、Jest 30 + jest-expo + @testing-library/react-native 14（`await render`）、TypeScript ~6.0。
 
 **Spec:** `docs/superpowers/specs/2026-12-26-hp-redesign-design.md`
 
@@ -20,17 +20,19 @@
 - 文字は 16px 以上（小さな説明も 14px 以上）。押せるものは高さ 44px 以上。明るさの差は WCAG AA（普通の文字 4.5 以上、大きな文字 3 以上）。
 - 1 つの欄に、オレンジのボタンは 1 つまで。ボタン・写真に `accessibilityLabel`。
 - 中身は最大 720px の中央寄せ。迎えの写真だけ横幅いっぱい。
-- 新しい npm パッケージは入れない（例外：グラデーションに要るなら `npx expo install expo-linear-gradient` のみ可。その場合は Ruling に書く）。
+- 新しく入れてよいのは `react-native-webview`（`npx expo install`）、`tailwindcss`・`@tailwindcss/postcss`・`postcss`（devDependencies）だけ。試しのブランチ `spike/v0-dom`（d3f81bf）に動いた設定がある。
+- v0 の部品と約束した props（`HomePageProps`）は `docs/v0-prompts/top-page.md` と設計書 12 章のとおり。名前を変えない。
+- v0 の部品の中では、Next.js 専用のもの・shadcn/ui・アイコンのライブラリを使わない。
 - リポジトリは公開。紙の資料の画像は入れない。
 - テストは `npx jest`、型は `npx tsc --noEmit`。
 
 ## Review Focus
 
 1. 年表の文章の書き方の揺れ（全角「｜」と半角「|」、前後の空白、空行、区切りの無い行）→ 読める行だけ出し、壊れない（Task 2 のテスト）。
-2. ログイン状態を調べられない（通信できない）とき → ログインしていない扱いで、トップは普通に出る（Task 3 のテスト）。
+2. ログイン状態を調べられない（通信できない）とき → ログインしていない扱いで、トップは普通に出る（Task 3 のテスト）。v0 の部品が Next.js 専用のものや絵文字を持ち込む → 取り込み時に落とす（Task 4 のテスト）。
 3. 新しい 3 つの文章を読めないとき → 初期の文章が出る。`timeline` は空なので年表は出ない（Task 3 のテスト）。
-4. 幅 320px の狭いスマホ → 3 ステップは縦並びで、文字が切れない（Task 3 のテストと Task 6 の撮影）。
-5. 問い合わせに `topic` が無い・`join` 以外 → 本文は空。`join` のときだけ「【仲間になりたい】」が 1 回だけ入る（Task 4 のテスト）。
+4. 幅 320px の狭いスマホ → 3 ステップは縦並びで、文字が切れない（Task 7 の撮影）。
+5. 問い合わせに `topic` が無い・`join` 以外 → 本文は空。`join` のときだけ「【仲間になりたい】」が 1 回だけ入る（Task 5 のテスト）。
 
 ---
 
@@ -121,49 +123,54 @@ it('空の文章は空の一覧', () => expect(parseTimeline('')).toEqual([]));
 - [ ] **Step 4: 通ることを確かめる** — Run: `npx jest` / Expected: すべて PASS（管理画面の文章の一覧のテストが数で確かめていれば、3 つ増えた数に直す）
 - [ ] **Step 5: コミット** — `git commit -m "年表の読み取り・写真の一覧・HP の文章のキーを追加"`
 
-### Task 3: トップページの作り直し
+### Task 3: トップページの入れ物（アプリ側）と、仮の部品
 
 **Files:**
-- Create: `src/hp/Hero.tsx`, `src/hp/Steps.tsx`, `src/hp/NowSection.tsx`, `src/hp/SeasonPhotos.tsx`, `src/hp/AiSection.tsx`, `src/hp/SnsSection.tsx`, `src/hp/Timeline.tsx`, `src/hp/RegisterBar.tsx`
-- Modify: `src/app/index.tsx`
-- Test: `__tests__/index.test.tsx`（書き直し）
+- Create: `src/hp/homeSections.ts`, `src/v0/types.ts`, `src/v0/global.css`, `src/v0/HomePage.tsx`（仮。Task 4 で v0 のものに替える）, `src/css.d.ts`, `postcss.config.mjs`
+- Modify: `src/app/index.tsx`, `package.json`
+- Test: `__tests__/home-sections.test.ts`, `__tests__/index.test.tsx`（書き直し）
 
 **Interfaces:**
-- Consumes: Task 1 の `COLORS`・`PrimaryLinkButton`・`Page({ onScroll, footer })`、Task 2 の `parseTimeline`・`HERO_PHOTO`・`SEASON_PHOTOS`・`TIMELINE_PHOTOS`・SiteText キー・`SITE.githubUrl`、既存の `getSession()`（`src/auth.ts`）・`listNotices()`・`getSiteText()`
-- Produces: トップの並び（設計書 4 章）。各部品は props なしで、自分で必要なものを読む（`SeasonPhotos`・`Timeline` は一覧を props で受けてもよい：テストしやすい方で）
+- Consumes: Task 2 の `parseTimeline`・写真の一覧・SiteText キー・`SITE.githubUrl`、既存の `getSession()`・`listNotices()`・`getSiteText()`・`formatDate()`
+- Produces:
+  - `HomePageProps`（`src/v0/types.ts`、v0 への指示文の型をそのまま）
+  - `homeSections(p: Pick<HomePageProps, 'timeline' | 'seasonPhotos' | 'instagramUrl'>): { timeline: boolean; seasonPhotos: boolean; instagram: boolean }`
+  - `showRegisterBar(scrollY: number, signedIn: boolean): boolean`（y が 360 を超え、signedIn でないとき true）
+  - `src/app/index.tsx`：文章 4 つ・お知らせ・ログイン状態を読み、`HomePage` に props を渡す。`go` は `router.push`、`openUrl` は `Linking.openURL`
 
-並び：Hero → `intro` → Steps → NowSection（`now`）→ 新しいお知らせ（今の `LatestNotices`）→ SeasonPhotos → AiSection（`aiStory`）→ SnsSection → Timeline → そのほか（同窓会について・集まりへの補助・ログイン・スマホのホーム画面に置く `/install`、紺のボタン）→ 下の帯（問い合わせ・個人情報の扱い）。
+- [ ] **Step 1: 失敗するテストを書く**
+  - `home-sections.test.ts`：timeline 空 → false、写真 0 枚 → false、instagramUrl null → false、それぞれ中身があれば true。`showRegisterBar(500,false)` true、`(500,true)` false、`(100,false)` false
+  - `index.test.tsx`（`../src/v0/HomePage` を jest.mock し、受け取った props を記録する）：
+    - `it('文章4つを読んで渡す')`：getSiteText が intro・now・aiStory・timeline で呼ばれ、props.intro などに入る。timeline は parseTimeline 済みの一覧
+    - `it('お知らせは新しい3件を日付つきで渡す')`
+    - `it('お知らせを読めなければ error を渡す')`
+    - `it('ログイン状態を調べられなければ signedIn は false')`
+    - `it('go は画面の移動、openUrl は外のページを開く')`
+- [ ] **Step 2: 落ちることを確かめる** — Run: `npx jest __tests__/home-sections.test.ts __tests__/index.test.tsx` / Expected: FAIL
+- [ ] **Step 3: 実装する** — 部品と設定を入れる（`spike/v0-dom` を見てよい）。`src/css.d.ts` に `declare module '*.css';`。仮の `HomePage.tsx` は `'use dom'` で、props を素直に並べるだけ（見た目は凝らない。Task 4 で替える）。`homeSections` と `showRegisterBar` を使う。
+- [ ] **Step 4: 通ることを確かめる** — Run: `npx jest`・`npx tsc --noEmit`・`npm run build:web` / Expected: すべて PASS、型のエラー 0、build 成功
+- [ ] **Step 5: コミット** — `git commit -m "トップページを v0 の部品を埋め込める形にする（データの受け渡しと欄の判断）"`
 
-- [ ] **Step 1: 失敗するテストを書く**（`getSession`・`getSiteText`・`listNotices` は jest.mock。`getSiteText` はキーごとに返す値を変える）
+### Task 4: v0 の部品の取り込み（v0 のコードが届いてから）
 
-```tsx
-it('迎えの見出しとオレンジの登録ボタンが出る') // 「おかえり、経営工学の仲間へ」、SITE.name、link「無料・1分で登録」が /register
-it('3ステップが出て、3つ目は補助のページへ') // 「登録する」「やりたい」「1人1,000円」の文字、/subsidy へのリンク
-it('いまの動きは呼びかけの文章で、件数を出さない') // getSiteText('now') の文章が出る、/[0-9]+件/ が無い
-it('AIの欄に仲間募集とコードへの入り口が出る') // link「仲間になる（学生も歓迎）」→ /join、「コードを見る（GitHub）」
-it('Instagram のアドレスが無いときは Facebook だけ') // SITE.instagramUrl null → 「Instagram」が無い
-it('年表の文章が空なら、学科の50年の欄を出さない') // timeline '' → 「学科の50年」が無い
-it('年表の文章があれば、年と出来事が出る') // timeline '1965｜できる' → 「1965」「できる」
-it('写真が無いあいだは、キャンパスの季節の欄を出さない')
-it('下へ進むと、ログインしていなければ下に登録の帯が出る') // scroll y=500 → link「登録する」が増える
-it('ログイン中は下の登録の帯を出さない') // getSession → signedIn true
-it('ログイン状態を調べられなくても、トップは出て帯も出る') // getSession reject
-it('幅が狭いときは3ステップを縦に並べる') // useWindowDimensions を 320 に → Steps の並びの style が column
-```
+**前提：** 会長が v0 で作ったコードが、`C:\Users\hozak\Desktop\v0-export\` の zip か、リポジトリ `H-ITSANDBOX/alumni-v0` にある。無ければこの作業は止めて、会長に伝える。
 
-今のテストの「お知らせは新しい3件だけ」「お知らせを読めなくても、ほかの入り口は出る」「『入会』を使わない」は残す。入り口の名前の一覧は、`登録する` を `無料・1分で登録` に読み替え、`スマホのホーム画面に置く` を足す。
+**Files:**
+- Modify: `src/v0/HomePage.tsx`（v0 の `components/home-page.tsx` に替える）、`src/v0/global.css`（書体の @import と、v0 が使う Tailwind の設定）
+- Test: `__tests__/v0-rules.test.ts`
 
-- [ ] **Step 2: 落ちることを確かめる** — Run: `npx jest __tests__/index.test.tsx` / Expected: FAIL
-- [ ] **Step 3: 実装する**
-  - Hero：`HERO_PHOTO` があれば `ImageBackground`、無ければ紺→`#3F63C9`→オレンジのグラデーション。文字の下に `rgba(0,0,0,0.45)` 以上の暗い重ねを敷き、白い文字の明るさの差を 4.5 以上にする。横幅いっぱい（`Page` の 720px の外に出す方法は任せる）。
-  - Steps：`useWindowDimensions().width >= 600` で横 3 列、それ未満は縦。
-  - Timeline：横の `ScrollView`。1 項目の幅は表示幅より狭くし（目安 150px）、右端で次の項目が少し見えるようにする。`TIMELINE_PHOTOS` は帯の上に飾りとして並べる。
-  - RegisterBar：`onScroll` の y が 360 を超え、`getSession()` が signedIn でないときだけ `Page` の `footer` に出す。`getSession` が失敗したら signedIn でない扱い。
-  - 写真には `accessibilityLabel={photo.caption}`。
-- [ ] **Step 4: 通ることを確かめる** — Run: `npx jest` と `npx tsc --noEmit` / Expected: すべて PASS、型のエラー 0
-- [ ] **Step 5: コミット** — `git commit -m "トップページを作り直す（迎えの写真・3ステップ・いまの動き・AIと一緒に作る・SNS・年表）"`
+- [ ] **Step 1: 失敗するテストを書く** — `v0-rules.test.ts`：`src/v0/HomePage.tsx` の中身を文字列で読み、
+  - 1 行目が `'use dom'`
+  - `next/`・`@/components/ui`・`lucide-react` を含まない
+  - 絵文字（`/\p{Extended_Pictographic}/u`）を含まない
+  - `bg-gradient`・`linear-gradient` を含まない
+  - `export default function HomePage` を含む
+- [ ] **Step 2: 落ちることを確かめる** — 仮の部品のうちは通ってしまう場合は、v0 のコードをそのまま置いた状態で走らせ、落ちる所を確かめる
+- [ ] **Step 3: 取り込む** — v0 のコードを読み、`'use dom'` を足し、Next.js 専用の書き方・使えない部品を直す。props は `HomePageProps` に合わせる（v0 が名前を変えていたら直す）。v0 の仮の画像は使わない
+- [ ] **Step 4: 通ることを確かめる** — Run: `npx jest`・`npx tsc --noEmit`・`npm run build:web` / Expected: すべて PASS、build 成功
+- [ ] **Step 5: コミット** — `git commit -m "v0 で作ったトップページを取り込む"`
 
-### Task 4: 仲間の募集のページと、問い合わせへの引き継ぎ
+### Task 5: 仲間の募集のページと、問い合わせへの引き継ぎ
 
 **Files:**
 - Modify: `src/app/join.tsx`, `src/app/contact.tsx`
@@ -192,7 +199,7 @@ it('topic が無い・ほかの値なら本文は空') // undefined と 'x' の2
 - [ ] **Step 4: 通ることを確かめる** — Run: `npx jest` / Expected: すべて PASS
 - [ ] **Step 5: コミット** — `git commit -m "仲間の募集を学生にも開き、申し込みを問い合わせに引き継ぐ"`
 
-### Task 5: ホーム画面に置く（PWA）と、置き方の案内
+### Task 6: ホーム画面に置く（PWA）と、置き方の案内
 
 **Files:**
 - Create: `src/app/install.tsx`, `public/manifest.json`, `public/icon-192.png`, `public/icon-512.png`, `public/apple-touch-icon.png`（180px）, `scripts/make-icon.html`
@@ -209,15 +216,15 @@ it('topic が無い・ほかの値なら本文は空') // undefined と 'x' の2
 - [ ] **Step 4: 通ることを確かめる** — Run: `npx jest` のあと `npm run build:web` / Expected: テストはすべて PASS、`dist/manifest.json` と 3 つのアイコンがあり、`dist/index.html` に `rel="manifest"` と `apple-touch-icon` が入っている（`grep -c 'rel="manifest"' dist/index.html` が 1）
 - [ ] **Step 5: コミット** — `git commit -m "HP をホーム画面に置けるようにし、置き方の案内を追加"`（`dist/` はコミットしない）
 
-### Task 6: 画面の撮影、別の目での確認、手順書
+### Task 7: 画面の撮影、別の目での確認、手順書
 
 **Files:**
 - Create: `scripts/screenshots.sh`
 - Modify: `docs/運用の手順.md`（年表の書き方「年｜出来事」、写真の足し方＝`src/hp/photos.ts` に足して公開し直す、写真のルール）、`CLAUDE.md`（`src/hp/` の説明を 1〜2 行）
 
-- [ ] **Step 1: 撮影の仕組みを作る** — `scripts/screenshots.sh`：`npx expo start --web --port 8082` を裏で動かし、Edge の画面なし撮影で、幅 320・390・1280（高さ 2400）× ページ（`/`・`/join`・`/install`）を `.superpowers/screens/` に撮る（git の対象外）。終わったら expo を止める。
+- [ ] **Step 1: 撮影の仕組みを作る** — `scripts/screenshots.sh`：`npx expo start --web --port 8082` を裏で動かし、Edge の画面なし撮影で、幅 320・390・1280（Edge の画面なしは窓の幅に下限があるため、狭い幅は `--window-size` ではなく DevTools の機器の真似か、幅を決めた iframe の入れ物で撮る）（高さ 2400）× ページ（`/`・`/join`・`/install`）を `.superpowers/screens/` に撮る（git の対象外）。終わったら expo を止める。
 - [ ] **Step 2: 撮って見る** — Run: `bash scripts/screenshots.sh` / Expected: 9 枚の PNG。Read で全部見て、Global Constraints の大きさ・並び・切れ・重なりに合わない所を直す。直したら撮り直す。
-- [ ] **Step 3: 別の目での確認** — 前提を知らない subagent に 9 枚を渡し、「50 代の卒業生で、初めてこの HP に来た」つもりで、迷う所・読みにくい所・押しにくい所を挙げてもらう。直すものは直し（振る舞いを変えるならテストを先に）、直さないものは理由を ledger に書く。
+- [ ] **Step 3: 別の目での確認** — 前提を知らない subagent 2 つに 9 枚を渡す。1 つは「50 代の卒業生で、初めてこの HP に来た」つもり、もう 1 つは「デザイン事務所のアートディレクター」として AI っぽさ・書体・余白・写真の使い方を見る。、迷う所・読みにくい所・押しにくい所を挙げてもらう。直すものは直し（振る舞いを変えるならテストを先に）、直さないものは理由を ledger に書く。
 - [ ] **Step 4: 全部を確かめる** — Run: `npx jest`・`npx tsc --noEmit`・`npm run build:web` / Expected: すべて PASS、エラー 0、build 成功
 - [ ] **Step 5: コミット** — `git commit -m "HP の撮影の仕組みと手順書を追加"`
 
