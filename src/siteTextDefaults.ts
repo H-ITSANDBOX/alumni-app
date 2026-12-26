@@ -1,11 +1,14 @@
 // HP の文章の初期の内容。会長が管理画面で直すと、そちらが優先される
-export type SiteTextKey = 'intro' | 'about' | 'subsidy' | 'privacy';
+export type SiteTextKey = 'intro' | 'about' | 'subsidy' | 'privacy' | 'now' | 'aiStory' | 'timeline';
 
 export const SITE_TEXT_LABELS: Record<SiteTextKey, string> = {
   intro: 'トップの紹介',
   about: '同窓会について',
   subsidy: '集まりへの補助',
   privacy: '個人情報の扱い',
+  now: 'いまの動き',
+  aiStory: 'AIと一緒に作る同窓会',
+  timeline: '学科の50年（1行に「年｜出来事」）',
 };
 
 export const SITE_TEXT_DEFAULTS: Record<SiteTextKey, string> = {
@@ -52,4 +55,16 @@ export const SITE_TEXT_DEFAULTS: Record<SiteTextKey, string> = {
 
 【消したいとき】
 ログインして「自分の情報」の「登録を消す」を押すと、登録した情報はすべて消えます。問い合わせの内容を消したいときは、問い合わせからご連絡ください。`,
+
+  now: '最初の言い出しっぺを待っています。同期やゼミで集まりたくなったら、登録して声をかけてください。',
+
+  aiStory: `この HP とアプリは、会長と AI が一緒に作り、運用しています。
+
+【最近 AI と作ったもの】
+・登録と承認の仕組み
+・スマホでのログイン
+・この HP`,
+
+  // 空のあいだは、トップに年表の欄を出さない
+  timeline: '',
 };

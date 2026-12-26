@@ -1,6 +1,7 @@
 import { Link, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { COLORS } from '../hp/theme';
 
 // どの画面でも使う部品と見た目
 export function Page({ children }: { children: ReactNode }) {
@@ -83,6 +84,15 @@ export function LinkButton({ href, label }: { href: Href; label: string }) {
   );
 }
 
+// 大事な入り口だけに使うオレンジのボタン（1つの欄に1つまで）
+export function PrimaryLinkButton({ href, label }: { href: Href; label: string }) {
+  return (
+    <Link href={href} style={[ui.linkButton, ui.primary]}>
+      {label}
+    </Link>
+  );
+}
+
 export function TextLink({ href, label }: { href: Href; label: string }) {
   return (
     <Link href={href} style={ui.link}>
@@ -106,30 +116,32 @@ export const ui = StyleSheet.create({
   heading: { fontSize: 18, fontWeight: 'bold', marginTop: 8 },
   body: { fontSize: 16, lineHeight: 26 },
   field: { gap: 4 },
-  hint: { color: '#666', fontSize: 13, lineHeight: 19 },
+  hint: { color: COLORS.muted, fontSize: 14, lineHeight: 20 },
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 6, padding: 10, fontSize: 16 },
   multiline: { minHeight: 140, textAlignVertical: 'top' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   checkRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 6 },
-  checkMark: { fontSize: 24, color: '#1F3A93' },
+  checkMark: { fontSize: 24, color: COLORS.navy },
   checkLabel: { fontSize: 16, flexShrink: 1 },
-  button: { backgroundColor: '#1F3A93', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 6 },
+  button: { backgroundColor: COLORS.navy, minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999 },
   danger: { backgroundColor: '#B03A2E' },
   disabled: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontSize: 15, textAlign: 'center' },
+  buttonText: { color: '#fff', fontSize: 16, textAlign: 'center' },
   linkButton: {
     padding: 14,
-    borderRadius: 8,
-    backgroundColor: '#1F3A93',
+    minHeight: 44,
+    borderRadius: 999,
+    backgroundColor: COLORS.navy,
     color: '#fff',
     fontSize: 16,
     textAlign: 'center',
     overflow: 'hidden',
   },
-  link: { color: '#1F3A93', textDecorationLine: 'underline', fontSize: 16 },
+  primary: { backgroundColor: COLORS.orange, color: COLORS.onOrange, fontWeight: 'bold' },
+  link: { color: COLORS.navy, textDecorationLine: 'underline', fontSize: 16 },
   item: { paddingVertical: 10, borderBottomWidth: 1, borderColor: '#ddd', gap: 6 },
   itemTitle: { fontSize: 16, fontWeight: 'bold' },
-  date: { color: '#666', fontSize: 13 },
-  message: { color: '#1F3A93' },
+  date: { color: COLORS.muted, fontSize: 14 },
+  message: { color: COLORS.navy },
   error: { color: '#B03A2E' },
 });

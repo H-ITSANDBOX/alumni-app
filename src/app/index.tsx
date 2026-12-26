@@ -1,59 +1,57 @@
-import { Link } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { SiteTextView } from '../components/SiteTextView';
-import { LinkButton, Page, TextLink, ui } from '../components/ui';
+import { Linking } from 'react-native';
+import { getSession } from '../auth';
 import { formatDate } from '../format';
-import { listNotices, type Notice } from '../notices';
+import { photoSrc } from '../hp/homeSections';
+import { HERO_PHOTO, SEASON_PHOTOS, TIMELINE_PHOTOS, type Photo } from '../hp/photos';
+import { parseTimeline } from '../hp/timeline';
+import { listNotices } from '../notices';
 import { SITE } from '../site';
+import { getSiteText } from '../siteText';
+import HomePage from '../v0/HomePage';
+import type { HomePageProps, HomePhoto } from '../v0/types';
 
-function LatestNotices() {
-  const [notices, setNotices] = useState<Notice[] | 'loading' | 'error'>('loading');
+const toHomePhoto = (p: Photo): HomePhoto => ({ src: photoSrc(p.source), caption: p.caption });
+
+// トップページ。データを読んで、見た目の部品（v0 で作るもの）に渡す
+export default function Home() {
+  const [texts, setTexts] = useState({ intro: '', now: '', aiStory: '', timeline: '' });
+  const [notices, setNotices] = useState<HomePageProps['notices']>('loading');
+  const [signedIn, setSignedIn] = useState(false);
+
   useEffect(() => {
+    Promise.all([getSiteText('intro'), getSiteText('now'), getSiteText('aiStory'), getSiteText('timeline')]).then(
+      ([intro, now, aiStory, timeline]) => setTexts({ intro, now, aiStory, timeline }),
+    );
     listNotices()
-      .then((all) => setNotices(all.slice(0, 3)))
+      .then((all) => setNotices(all.slice(0, 3).map((n) => ({ id: n.id, title: n.title, date: formatDate(n.publishedAt) }))))
       .catch(() => setNotices('error'));
+    getSession()
+      .then((s) => setSignedIn(s.signedIn))
+      .catch(() => setSignedIn(false));
   }, []);
 
-  if (notices === 'loading') return <Text>読み込み中…</Text>;
-  if (notices === 'error') return <Text>いまはお知らせを読み込めません</Text>;
-  if (notices.length === 0) return <Text>まだお知らせはありません</Text>;
-  return notices.map((n) => (
-    <Link key={n.id} href={`/notices/${n.id}`}>
-      <View style={styles.notice}>
-        <Text style={ui.date}>{formatDate(n.publishedAt)}</Text>
-        <Text style={ui.link}>{n.title}</Text>
-      </View>
-    </Link>
-  ));
-}
-
-export default function Home() {
   return (
-    <Page>
-      <Text style={ui.title}>{SITE.name}</Text>
-      <SiteTextView textKey="intro" />
-      <LinkButton href="/register" label="登録する" />
-
-      <Text style={ui.heading}>新しいお知らせ</Text>
-      <LatestNotices />
-
-      <View style={ui.section}>
-        <LinkButton href="/about" label="同窓会について" />
-        <LinkButton href="/subsidy" label="集まりへの補助" />
-        <LinkButton href="/notices" label="お知らせ" />
-        <LinkButton href="/login" label="ログイン" />
-      </View>
-
-      <View style={styles.footer}>
-        <TextLink href="/contact" label="問い合わせ" />
-        <TextLink href="/privacy" label="個人情報の扱い" />
-      </View>
-    </Page>
+    <HomePage
+      siteName={SITE.name}
+      intro={texts.intro}
+      now={texts.now}
+      aiStory={texts.aiStory}
+      notices={notices}
+      timeline={parseTimeline(texts.timeline)}
+      heroPhoto={HERO_PHOTO ? toHomePhoto(HERO_PHOTO) : null}
+      seasonPhotos={SEASON_PHOTOS.map(toHomePhoto)}
+      timelinePhotos={TIMELINE_PHOTOS.map(toHomePhoto)}
+      facebookUrl={SITE.facebookUrl}
+      instagramUrl={SITE.instagramUrl}
+      githubUrl={SITE.githubUrl}
+      signedIn={signedIn}
+      go={async (path) => router.push(path as Href)}
+      openUrl={async (url) => {
+        await Linking.openURL(url);
+      }}
+      dom={{ style: { flex: 1 } }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  notice: { gap: 2 },
-  footer: { flexDirection: 'row', gap: 20, marginTop: 12 },
-});

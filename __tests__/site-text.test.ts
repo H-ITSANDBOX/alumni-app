@@ -32,3 +32,12 @@ it('初期の文章に、決まったことが書いてある', () => {
   expect(SITE_TEXT_DEFAULTS.privacy).toContain('登録を消す');
   expect(Object.values(SITE_TEXT_DEFAULTS).join('')).not.toMatch(/入会|会費/);
 });
+
+describe('HP の作り直しで足した文章', () => {
+  it('年表の初期の内容は空（年表の欄を出さない）', () => expect(SITE_TEXT_DEFAULTS.timeline).toBe(''));
+  it('いまの動きは呼びかけ', () => expect(SITE_TEXT_DEFAULTS.now).toContain('言い出しっぺ'));
+  it('AIの欄は会長と AI で作っていることを伝える', () => expect(SITE_TEXT_DEFAULTS.aiStory).toContain('会長と AI'));
+  it('件数を出さない', () => {
+    for (const key of ['now', 'aiStory', 'timeline'] as const) expect(SITE_TEXT_DEFAULTS[key]).not.toMatch(/[0-9０-９]+件/);
+  });
+});

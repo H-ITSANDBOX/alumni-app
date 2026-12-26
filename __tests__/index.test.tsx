@@ -1,45 +1,107 @@
-import { render, screen } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { Linking } from 'react-native';
 import Home from '../src/app/index';
+import { getSession } from '../src/auth';
 import { listNotices } from '../src/notices';
 import { SITE } from '../src/site';
 import { getSiteText } from '../src/siteText';
+import type { HomePageProps } from '../src/v0/types';
 
+let last: HomePageProps | undefined;
+jest.mock('../src/v0/HomePage', () => (props: HomePageProps) => {
+  last = props;
+  return null;
+});
 jest.mock('../src/notices', () => ({ ...jest.requireActual('../src/notices'), listNotices: jest.fn() }));
 jest.mock('../src/siteText', () => ({ getSiteText: jest.fn() }));
+jest.mock('../src/auth', () => ({ getSession: jest.fn() }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
+const texts: Record<string, string> = {
+  intro: '卒業生は全員が会員です',
+  now: '最初の言い出しっぺを待っています',
+  aiStory: '会長と AI で作っています',
+  timeline: '1965｜経営工学科ができる\n2008｜理工学部ができる',
+};
 const notice = (n: number) => ({ id: `n${n}`, title: `お知らせ${n}番`, body: '本文', publishedAt: `2026-12-0${n}T00:00:00.000Z` });
+const props = () => {
+  if (!last) throw new Error('HomePage が出ていない');
+  return last;
+};
 
 beforeEach(() => {
+  last = undefined;
+  jest.mocked(getSiteText).mockImplementation(async (key) => texts[key]);
   jest.mocked(listNotices).mockResolvedValue([4, 3, 2, 1].map(notice));
-  jest.mocked(getSiteText).mockResolvedValue('卒業生は全員が会員です');
+  jest.mocked(getSession).mockResolvedValue({ signedIn: false, email: null, groups: [] });
 });
 
-it('トップに同窓会名・紹介・各ページへの入り口が出る', async () => {
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+it('文章4つを読んで渡し、年表は読み取った一覧にする', async () => {
   await render(<Home />);
-  expect(screen.getByText(SITE.name)).toBeTruthy();
-  expect(await screen.findByText('卒業生は全員が会員です')).toBeTruthy();
-  expect(getSiteText).toHaveBeenCalledWith('intro');
-  for (const name of ['登録する', '同窓会について', '集まりへの補助', 'お知らせ', 'ログイン', '問い合わせ', '個人情報の扱い']) {
-    expect(screen.getByRole('link', { name })).toBeTruthy();
-  }
+  await settle();
+  expect(props().siteName).toBe(SITE.name);
+  expect(props().intro).toBe(texts.intro);
+  expect(props().now).toBe(texts.now);
+  expect(props().aiStory).toBe(texts.aiStory);
+  expect(props().timeline).toEqual([
+    { year: '1965', event: '経営工学科ができる' },
+    { year: '2008', event: '理工学部ができる' },
+  ]);
 });
 
-it('お知らせは新しい3件だけ出る', async () => {
+it('お知らせは新しい3件を日付つきで渡す', async () => {
   await render(<Home />);
-  expect(await screen.findByText('お知らせ4番')).toBeTruthy();
-  expect(screen.getByText('お知らせ2番')).toBeTruthy();
-  expect(screen.queryByText('お知らせ1番')).toBeNull();
+  await settle();
+  expect(props().notices).toEqual([
+    { id: 'n4', title: 'お知らせ4番', date: '2026年12月4日' },
+    { id: 'n3', title: 'お知らせ3番', date: '2026年12月3日' },
+    { id: 'n2', title: 'お知らせ2番', date: '2026年12月2日' },
+  ]);
 });
 
-it('お知らせを読めなくても、ほかの入り口は出る', async () => {
+it('お知らせを読めなければ error を渡す', async () => {
   jest.mocked(listNotices).mockRejectedValue(new Error('通信できない'));
   await render(<Home />);
-  expect(await screen.findByText('いまはお知らせを読み込めません')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '登録する' })).toBeTruthy();
+  await settle();
+  expect(props().notices).toBe('error');
 });
 
-it('「入会」という言葉を使わない', async () => {
+it('ログイン中なら signedIn は true', async () => {
+  jest.mocked(getSession).mockResolvedValue({ signedIn: true, email: 'a@example.com', groups: [] });
   await render(<Home />);
-  await screen.findByText('お知らせ4番');
-  expect(screen.queryByText(/入会/)).toBeNull();
+  await settle();
+  expect(props().signedIn).toBe(true);
+});
+
+it('ログイン状態を調べられなければ signedIn は false', async () => {
+  jest.mocked(getSession).mockRejectedValue(new Error('通信できない'));
+  await render(<Home />);
+  await settle();
+  expect(props().signedIn).toBe(false);
+});
+
+it('リンク先と写真を渡す', async () => {
+  await render(<Home />);
+  await settle();
+  expect(props().facebookUrl).toBe(SITE.facebookUrl);
+  expect(props().instagramUrl).toBe(SITE.instagramUrl);
+  expect(props().githubUrl).toBe(SITE.githubUrl);
+  expect(props().heroPhoto?.caption).toBe('桜の季節の小金井キャンパス正門');
+  expect(props().seasonPhotos.map((p) => p.caption)).toContain('卒業式の朝、袴姿で小金井キャンパスの正門へ');
+  expect(props().seasonPhotos.map((p) => p.caption)).toContain('冬の夕方の校舎');
+  expect(props().seasonPhotos).toHaveLength(6);
+  expect(props().timelinePhotos).toEqual([]);
+});
+
+it('go は画面の移動、openUrl は外のページを開く', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  await render(<Home />);
+  await settle();
+  await props().go('/register');
+  expect(router.push).toHaveBeenCalledWith('/register');
+  await props().openUrl(SITE.facebookUrl);
+  expect(open).toHaveBeenCalledWith(SITE.facebookUrl);
 });

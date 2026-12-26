@@ -1,0 +1,13 @@
+{
+  "name": "法政大学理工学部経営システム工学科&法政大学工学部経営工学科同窓会",
+  "short_name": "経営工学 同窓会",
+  "lang": "ja",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#1F3A93",
+  "background_color": "#FFFFFF",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
