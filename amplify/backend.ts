@@ -3,6 +3,7 @@ import { Tags } from 'aws-cdk-lib';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
+import { boardApi } from './functions/board-api/resource';
 import { deleteMyRegistration } from './functions/delete-my-registration/resource';
 import { listPublicMembers } from './functions/list-public-members/resource';
 import { reviewMember } from './functions/review-member/resource';
@@ -15,6 +16,7 @@ const backend = defineBackend({
   reviewMember,
   listPublicMembers,
   deleteMyRegistration,
+  boardApi,
 });
 
 // すべてのリソースに付けるタグ。参加者の試し場所では ALUMNI_OWNER（SSO のユーザー名）を Owner に入れる
