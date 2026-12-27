@@ -10,7 +10,7 @@ jest.mock('../src/members', () => ({ getMyMember: jest.fn(), saveMyMember: jest.
 
 const me: MyMember = {
   id: 'm1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理', email: 'a@example.com',
-  isPublic: true, shareContacts: '', status: 'pending',
+  isPublic: true, shareContacts: '', status: 'pending', note: '', noteUpdatedAt: null, boardMail: true,
 };
 beforeEach(() => {
   jest.resetAllMocks();

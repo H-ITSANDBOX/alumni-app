@@ -14,8 +14,20 @@ export type MyMember = {
   isPublic: boolean;
   shareContacts: string;
   status: MemberStatus;
+  note: string;
+  noteUpdatedAt: string | null;
+  // 掲示板の週1回のメールを受け取るか
+  boardMail: boolean;
 };
-export type PublicMember = { name: string; gradYear: number; seminar: string };
+export type PublicMember = {
+  name: string;
+  gradYear: number;
+  seminar: string;
+  note?: string | null;
+  noteUpdatedAt?: string | null;
+};
+// 登録の保存で分かる分。近況とメールの設定は、保存しても変わらないので入らない
+export type SavedMember = Omit<MyMember, 'note' | 'noteUpdatedAt' | 'boardMail'>;
 
 type Row = Schema['Member']['type'];
 const userPool = { authMode: 'userPool' } as const;
@@ -34,6 +46,9 @@ function toMyMember(m: Row): MyMember {
     isPublic: m.isPublic,
     shareContacts: m.shareContacts ?? '',
     status: toStatus(m.status),
+    note: m.note ?? '',
+    noteUpdatedAt: m.noteUpdatedAt ?? null,
+    boardMail: m.boardMail !== false,
   };
 }
 
@@ -45,7 +60,7 @@ export async function getMyMember(): Promise<MyMember | null> {
 }
 
 // 自分の登録を作る・直す。1人1件にすることと、確認済みのメールを入れることは、裏側の処理が受け持つ
-export async function saveMyMember(input: ProfileInput): Promise<MyMember> {
+export async function saveMyMember(input: ProfileInput): Promise<SavedMember> {
   const fields = {
     name: input.name.trim(),
     gradYear: parseGradYear(input.gradYear) ?? 0,
@@ -71,11 +86,34 @@ export async function deleteMyRegistration(): Promise<'done' | 'admin'> {
   throw new Error('登録を消せませんでした');
 }
 
+// 空の文字は「近況を消す」
+export async function saveMyNote(note: string): Promise<void> {
+  const res = await getClient().mutations.saveMyNote({ note: note.trim() }, userPool);
+  throwIfErrors(res.errors);
+  if (!res.data?.ok) {
+    throw new Error(res.data?.reason ?? '不明');
+  }
+}
+
+export async function setBoardMail(on: boolean): Promise<void> {
+  const res = await getClient().mutations.setBoardMail({ on }, userPool);
+  throwIfErrors(res.errors);
+  if (!res.data?.ok) {
+    throw new Error(res.data?.reason ?? '不明');
+  }
+}
+
 // 承認された会員と会長だけが使える
 export async function listPublicMembers(): Promise<PublicMember[]> {
   const res = await getClient().queries.listPublicMembers(userPool);
   throwIfErrors(res.errors);
-  return (res.data ?? []).map(({ name, gradYear, seminar }) => ({ name, gradYear, seminar }));
+  return (res.data ?? []).map(({ name, gradYear, seminar, note, noteUpdatedAt }) => ({
+    name,
+    gradYear,
+    seminar,
+    note,
+    noteUpdatedAt,
+  }));
 }
 
 // ここから下は admins だけが使える

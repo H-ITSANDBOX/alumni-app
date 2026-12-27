@@ -12,7 +12,7 @@ jest.mock('../src/siteText', () => ({ loadSiteTextForEdit: jest.fn(), saveSiteTe
 
 const member = (over: Partial<MyMember>): MyMember => ({
   id: 'm1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理', email: 'yamada@example.com',
-  isPublic: false, shareContacts: '', status: 'pending', ...over,
+  isPublic: false, shareContacts: '', status: 'pending', note: '', noteUpdatedAt: null, boardMail: true, ...over,
 });
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
