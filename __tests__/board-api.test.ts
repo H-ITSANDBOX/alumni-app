@@ -18,6 +18,8 @@ jest.mock('../amplify/functions/shared/data-client', () => ({
 jest.mock('@aws-amplify/backend/function/runtime', () => ({ getAmplifyDataClientConfig: jest.fn() }));
 jest.mock('aws-amplify', () => ({ Amplify: { configure: jest.fn() } }));
 jest.mock('aws-amplify/data', () => ({ generateClient: jest.fn() }));
+// メールの部品は board-mail.test.ts で確かめる（SES の SDK は jest で読み込めない）
+jest.mock('../amplify/functions/shared/mail', () => ({ sendMail: jest.fn() }));
 
 const member = (id: string, over: object = {}) => ({
   id,

@@ -21,6 +21,7 @@ import {
   throwIfErrors,
   type DataClient,
 } from '../shared/data-client';
+import { sendMail } from '../shared/mail';
 
 const dataClient = createDataClient();
 
@@ -126,7 +127,20 @@ async function reportPost(client: DataClient, caller: Caller, args: Schema['repo
   if (!post || post.deleted || post.gradYear !== caller.me?.gradYear) return refuse('notFound');
   const created = await client.models.BoardReport.create({ postId: post.id, reporterId: caller.sub });
   throwIfErrors(created.errors, '通報できませんでした');
+  await notifyAdmin();
   return ok;
+}
+
+// 会長に通報を知らせる。書き込みの本文と通報した人は入れない。
+// 通報は保存できているので、メールを送れなくても失敗にしない
+async function notifyAdmin() {
+  const to = process.env.ADMIN_NOTIFY_EMAIL;
+  if (!to) return;
+  try {
+    await sendMail(to, '【同窓会アプリ】掲示板の書き込みが通報されました', '管理画面の「通報」で確かめてください');
+  } catch (e) {
+    console.error('通報の知らせを送れませんでした', e instanceof Error ? e.name : '不明');
+  }
 }
 
 async function saveNote(client: DataClient, caller: Caller, args: Schema['saveMyNote']['args']) {

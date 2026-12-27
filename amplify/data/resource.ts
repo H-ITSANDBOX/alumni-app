@@ -1,5 +1,6 @@
 import { a, defineData, type ClientSchema } from '@aws-amplify/backend';
 import { boardApi } from '../functions/board-api/resource';
+import { boardWeeklyMail } from '../functions/board-weekly-mail/resource';
 import { deleteMyRegistration } from '../functions/delete-my-registration/resource';
 import { listPublicMembers } from '../functions/list-public-members/resource';
 import { reviewMember } from '../functions/review-member/resource';
@@ -238,6 +239,7 @@ const schema = a
     allow.resource(listPublicMembers).to(['query']),
     allow.resource(deleteMyRegistration),
     allow.resource(boardApi),
+    allow.resource(boardWeeklyMail).to(['query']),
   ]);
 
 export type Schema = ClientSchema<typeof schema>;

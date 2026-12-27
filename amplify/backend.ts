@@ -1,9 +1,11 @@
-import { defineBackend } from '@aws-amplify/backend';
-import { Tags } from 'aws-cdk-lib';
+import { defineBackend, secret } from '@aws-amplify/backend';
+import { Stack, Tags } from 'aws-cdk-lib';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { boardApi } from './functions/board-api/resource';
+import { boardWeeklyMail } from './functions/board-weekly-mail/resource';
 import { deleteMyRegistration } from './functions/delete-my-registration/resource';
 import { listPublicMembers } from './functions/list-public-members/resource';
 import { reviewMember } from './functions/review-member/resource';
@@ -17,6 +19,7 @@ const backend = defineBackend({
   listPublicMembers,
   deleteMyRegistration,
   boardApi,
+  boardWeeklyMail,
 });
 
 // すべてのリソースに付けるタグ。参加者の試し場所では ALUMNI_OWNER（SSO のユーザー名）を Owner に入れる
@@ -41,6 +44,25 @@ const cognitoActions = [
 for (const { fn, actions } of cognitoActions) {
   fn.addEnvironment('USER_POOL_ID', userPool.userPoolId);
   fn.resources.lambda.addToRolePolicy(new PolicyStatement({ actions, resources: [userPool.userPoolArn] }));
+}
+
+// メール（週1回の掲示板の知らせと、会長への通報の知らせ）。送り主のドメインが決まるまでは MAIL_DOMAIN を入れない。
+// 入れないあいだは MAIL_FROM が空なので送られず、通知先の秘密の値も要らない
+const mailDomain = process.env.MAIL_DOMAIN;
+if (mailDomain) {
+  const mailStack = Stack.of(backend.boardApi.resources.lambda);
+  new EmailIdentity(mailStack, 'MailDomain', { identity: Identity.domain(mailDomain) });
+  const identityArn = mailStack.formatArn({ service: 'ses', resource: 'identity', resourceName: mailDomain });
+  // メールに書くアプリのアドレス。Amplify Hosting では、公開するブランチの URL になる
+  const { APP_URL, AWS_BRANCH, AWS_APP_ID } = process.env;
+  const appUrl = APP_URL ?? (AWS_BRANCH && AWS_APP_ID ? `https://${AWS_BRANCH}.${AWS_APP_ID}.amplifyapp.com` : '');
+  for (const fn of [backend.boardApi, backend.boardWeeklyMail]) {
+    fn.addEnvironment('MAIL_FROM', `info@${mailDomain}`);
+    fn.addEnvironment('APP_URL', appUrl);
+    fn.resources.lambda.addToRolePolicy(new PolicyStatement({ actions: ['ses:SendEmail'], resources: [identityArn] }));
+  }
+  // 会長の通知先は、リポジトリに書かない
+  backend.boardApi.addEnvironment('ADMIN_NOTIFY_EMAIL', secret('ADMIN_NOTIFY_EMAIL'));
 }
 
 // スマホのアプリ（Expo Go）では、パスワードをそのまま送る方式でログインする（src/auth.ts の login）。
