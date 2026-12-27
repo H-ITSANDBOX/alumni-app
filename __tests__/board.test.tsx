@@ -207,3 +207,106 @@ it('続きがあるときだけ「続きを読む」が出て、後ろに足す'
   expect(screen.getByText('来春に集まりませんか？')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '続きを読む' })).toBeNull();
 });
+
+const yearLabel = 'ほかの卒業年を見る（会長だけ）';
+const other = {
+  year: 2010,
+  threads: [{ ...post('z', { authorGradYear: 2010, body: '2010年の話' }), replies: [post('y', { body: '返事です' })] }],
+  nextToken: null as string | null,
+};
+const showYear = async (year: string) => {
+  await fireEvent.changeText(screen.getByLabelText(yearLabel), year);
+  await press('表示');
+};
+
+it('会員には、ほかの卒業年を見る欄が出ない', async () => {
+  await open();
+  expect(screen.queryByLabelText(yearLabel)).toBeNull();
+  expect(screen.queryByRole('button', { name: '表示' })).toBeNull();
+});
+
+it('会長には、自分の卒業年が入った欄が出る', async () => {
+  as(['admins']);
+  await open();
+  expect(screen.getByLabelText(yearLabel).props.value).toBe('2008');
+  expect(screen.getByRole('button', { name: '書き込む' })).toBeTruthy();
+  // 自分の a と、他人の返事 b の両方を消せる
+  expect(screen.getAllByRole('button', { name: '消す' })).toHaveLength(2);
+});
+
+it('会長がほかの年を見るときは読むだけ。戻るとまた書ける', async () => {
+  as(['admins']);
+  await open();
+  jest.mocked(loadBoard).mockResolvedValueOnce(other);
+  await showYear('２０１０');
+  expect(loadBoard).toHaveBeenLastCalledWith(2010);
+  expect(await screen.findByText('2010年卒の掲示板')).toBeTruthy();
+  expect(screen.getByText('ほかの年の掲示板は読むだけです')).toBeTruthy();
+  expect(screen.queryByLabelText('書き込み')).toBeNull();
+  expect(screen.queryByRole('button', { name: '書き込む' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '返事を書く' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '通報する' })).toBeNull();
+  await showYear('2008');
+  expect(await screen.findByText('2008年卒の掲示板')).toBeTruthy();
+  expect(screen.getByRole('button', { name: '書き込む' })).toBeTruthy();
+  expect(screen.queryByText('ほかの年の掲示板は読むだけです')).toBeNull();
+});
+
+it('会長は、ほかの年の他人の書き込みも消せる', async () => {
+  as(['admins']);
+  jest.mocked(deleteFromBoard).mockResolvedValue();
+  await open();
+  jest.mocked(loadBoard).mockResolvedValueOnce(other);
+  await showYear('2010');
+  await screen.findByText('2010年の話');
+  expect(screen.getAllByRole('button', { name: '消す' })).toHaveLength(2);
+  await fireEvent.press(screen.getAllByRole('button', { name: '消す' })[0]);
+  // 確かめの「消す」は先頭。返事の「消す」はその後ろ
+  await fireEvent.press(screen.getAllByRole('button', { name: '消す' })[0]);
+  expect(deleteFromBoard).toHaveBeenCalledWith('z');
+  expect(screen.queryByText('2010年の話')).toBeNull();
+});
+
+it('会長がほかの年の続きを読むときは、同じ年を読む', async () => {
+  as(['admins']);
+  await open();
+  jest.mocked(loadBoard)
+    .mockResolvedValueOnce({ ...other, nextToken: 't2' })
+    .mockResolvedValueOnce({ year: 2010, threads: [], nextToken: null });
+  await showYear('2010');
+  await screen.findByText('2010年の話');
+  await press('続きを読む');
+  expect(loadBoard).toHaveBeenLastCalledWith(2010, 't2');
+});
+
+it('書き込みが無い年は、そう出る', async () => {
+  as(['admins']);
+  await open();
+  jest.mocked(loadBoard).mockResolvedValueOnce({ year: 1999, threads: [], nextToken: null });
+  await showYear('1999');
+  expect(await screen.findByText('この年の書き込みはまだありません')).toBeTruthy();
+});
+
+it('卒業年の登録が無い会長も、年を入れれば読める', async () => {
+  as(['admins']);
+  jest.mocked(loadBoard)
+    .mockResolvedValueOnce({ year: null, threads: [], nextToken: null })
+    .mockResolvedValueOnce(other);
+  await render(<Board />);
+  expect((await screen.findByLabelText(yearLabel)).props.value).toBe('');
+  await showYear('2010');
+  expect(await screen.findByText('2010年の話')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '書き込む' })).toBeNull();
+});
+
+it('年の入れ間違いと読み込みの失敗は知らせて、今の表示を残す', async () => {
+  as(['admins']);
+  await open();
+  await showYear('abc');
+  expect(screen.getByText('卒業年は西暦4桁で入れてください')).toBeTruthy();
+  expect(loadBoard).toHaveBeenCalledTimes(1);
+  jest.mocked(loadBoard).mockRejectedValueOnce(new Error('x'));
+  await showYear('2010');
+  expect(await screen.findByText('読み込めませんでした。もう一度押してください')).toBeTruthy();
+  expect(screen.getByText('2008年卒の掲示板')).toBeTruthy();
+});

@@ -6,12 +6,14 @@ import { deleteFromBoard, loadBoard, postToBoard, reportPost, type BoardPage, ty
 import { ConfirmRow } from '../components/ConfirmRow';
 import { Button, Field, Page, TextLink, ui } from '../components/ui';
 import { formatDate } from '../format';
+import { parseGradYear } from '../validation';
 
 type State =
   | { kind: 'loading' | 'error' | 'signedOut' | 'waiting' | 'noYear' }
   | { kind: 'ready'; year: number; threads: BoardThread[]; nextToken: string | null };
 
 type Post = Omit<BoardThread, 'replies'>;
+type Viewer = { isAdmin: boolean; ownYear: number | null };
 
 const RETRY = 'できませんでした。もう一度押してください';
 // 裏側が断った理由を、画面に出す日本語にする
@@ -66,9 +68,17 @@ function PostForm(props: {
   );
 }
 
-// 書き込み1つ分。自分のものは消せて、他人のものは通報できる
-function PostView({ post, onDeleted }: { post: Post; onDeleted: (id: string) => void }) {
-  const [confirming, setConfirming] = useState(false);
+type PostViewProps = {
+  post: Post;
+  isAdmin: boolean;
+  // ほかの年を見ているときは、通報できない（裏側も断る）
+  readOnly: boolean;
+  onDeleted: (id: string) => void;
+};
+
+// 書き込み1つ分。自分のもの（会長はどれでも）は消せて、他人のものは通報できる
+function PostView({ post, isAdmin, readOnly, onDeleted }: PostViewProps) {
+  const [confirming, setConfirming] = useState<'delete' | 'report' | null>(null);
   const [busy, setBusy] = useState(false);
   const [reported, setReported] = useState(false);
   const [message, setMessage] = useState('');
@@ -79,14 +89,14 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: (id: string) => 
     setBusy(true);
     setMessage('');
     try {
-      if (post.mine) {
+      if (confirming === 'delete') {
         await deleteFromBoard(post.id);
         onDeleted(post.id);
       } else {
         await reportPost(post.id);
         setReported(true);
       }
-      setConfirming(false);
+      setConfirming(null);
     } catch (e) {
       setMessage(errorMessage(e));
     } finally {
@@ -97,25 +107,26 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: (id: string) => 
   const author = post.authorName
     ? `${post.authorName}（${post.authorGradYear}年卒・${post.authorSeminar}） `
     : '';
-  const action = post.mine ? '消す' : '通報する';
+  const canDelete = post.mine || isAdmin;
+  const canReport = !post.mine && !readOnly && !reported;
   return (
     <View style={styles.post}>
       <Text style={ui.date}>{`${author}${formatDate(post.createdAt)}`}</Text>
       <Text style={ui.body}>{post.body}</Text>
-      {reported ? (
-        <Text style={ui.message}>会長に知らせました</Text>
-      ) : confirming ? (
+      {reported ? <Text style={ui.message}>会長に知らせました</Text> : null}
+      {confirming ? (
         <ConfirmRow
-          question={post.mine ? 'この書き込みを消しますか？' : 'この書き込みを会長に通報しますか？'}
-          yes={action}
-          danger={post.mine}
+          question={confirming === 'delete' ? 'この書き込みを消しますか？' : 'この書き込みを会長に通報しますか？'}
+          yes={confirming === 'delete' ? '消す' : '通報する'}
+          danger={confirming === 'delete'}
           busy={busy}
           onYes={run}
-          onNo={() => setConfirming(false)}
+          onNo={() => setConfirming(null)}
         />
       ) : (
         <View style={ui.row}>
-          <Button label={action} onPress={() => setConfirming(true)} />
+          {canDelete ? <Button label="消す" onPress={() => setConfirming('delete')} /> : null}
+          {canReport ? <Button label="通報する" onPress={() => setConfirming('report')} /> : null}
         </View>
       )}
       {message ? <Text style={ui.error}>{message}</Text> : null}
@@ -123,8 +134,48 @@ function PostView({ post, onDeleted }: { post: Post; onDeleted: (id: string) => 
   );
 }
 
-function BoardView(props: { board: Extract<State, { kind: 'ready' }>; onChange: (next: State) => void }) {
+// 会長がほかの卒業年を選ぶ欄
+function YearPicker({ ownYear, onShow }: { ownYear: number | null; onShow: (board: BoardPage) => void }) {
+  const [text, setText] = useState(ownYear === null ? '' : String(ownYear));
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const show = async () => {
+    const year = parseGradYear(text);
+    setMessage(year === null ? '卒業年は西暦4桁で入れてください' : '');
+    if (year === null) return;
+    setBusy(true);
+    try {
+      onShow(await loadBoard(year));
+    } catch {
+      setMessage('読み込めませんでした。もう一度押してください');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={ui.field}>
+      <Field label="ほかの卒業年を見る（会長だけ）" value={text} onChangeText={setText} keyboardType="number-pad" />
+      <View style={ui.row}>
+        <Button label="表示" onPress={show} disabled={busy} />
+      </View>
+      {message ? <Text style={ui.error}>{message}</Text> : null}
+    </View>
+  );
+}
+
+type BoardViewProps = {
+  board: Extract<State, { kind: 'ready' }>;
+  viewer: Viewer;
+  onChange: (next: State) => void;
+};
+
+function BoardView(props: BoardViewProps) {
   const { year, threads, nextToken } = props.board;
+  const { isAdmin, ownYear } = props.viewer;
+  // 書けるのは自分の卒業年だけ
+  const readOnly = isAdmin && year !== ownYear;
   // 返事の欄を開いている書き込み
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -158,7 +209,7 @@ function BoardView(props: { board: Extract<State, { kind: 'ready' }>; onChange: 
     setBusy(true);
     setMoreError('');
     try {
-      const page = await loadBoard(undefined, nextToken);
+      const page = await loadBoard(readOnly ? year : undefined, nextToken);
       props.onChange({ ...props.board, threads: [...threads, ...page.threads], nextToken: page.nextToken });
     } catch {
       setMoreError('読み込めませんでした。もう一度押してください');
@@ -170,19 +221,29 @@ function BoardView(props: { board: Extract<State, { kind: 'ready' }>; onChange: 
   return (
     <>
       <Text style={ui.title}>{year}年卒の掲示板</Text>
-      <Text style={ui.body}>書き込むと、同じ卒業年の会員に名前が見えます</Text>
-      <PostForm label="書き込み" button="書き込む" send={(body) => send(body)} />
+      {readOnly ? (
+        <Text style={ui.body}>ほかの年の掲示板は読むだけです</Text>
+      ) : (
+        <>
+          <Text style={ui.body}>書き込むと、同じ卒業年の会員に名前が見えます</Text>
+          <PostForm label="書き込み" button="書き込む" send={(body) => send(body)} />
+        </>
+      )}
       {notice ? <Text style={ui.message}>{notice}</Text> : null}
-      {threads.length === 0 ? <Text style={ui.body}>まだ書き込みはありません。最初のひとことをどうぞ</Text> : null}
+      {threads.length === 0 ? (
+        <Text style={ui.body}>
+          {readOnly ? 'この年の書き込みはまだありません' : 'まだ書き込みはありません。最初のひとことをどうぞ'}
+        </Text>
+      ) : null}
       {threads.map((t) => (
         <View key={t.id} style={ui.item}>
-          <PostView post={t} onDeleted={markDeleted} />
+          <PostView post={t} isAdmin={isAdmin} readOnly={readOnly} onDeleted={markDeleted} />
           {t.replies.map((r) => (
             <View key={r.id} style={styles.reply}>
-              <PostView post={r} onDeleted={markDeleted} />
+              <PostView post={r} isAdmin={isAdmin} readOnly={readOnly} onDeleted={markDeleted} />
             </View>
           ))}
-          {t.deleted ? null : replyTo === t.id ? (
+          {t.deleted || readOnly ? null : replyTo === t.id ? (
             <View style={styles.reply}>
               <PostForm
                 label="返事"
@@ -206,6 +267,7 @@ function BoardView(props: { board: Extract<State, { kind: 'ready' }>; onChange: 
 
 export default function Board() {
   const [state, setState] = useState<State>({ kind: 'loading' });
+  const [viewer, setViewer] = useState<Viewer>({ isAdmin: false, ownYear: null });
 
   useEffect(() => {
     // 読めるかどうかは裏側が決める。ここでは、読めない人に理由を出すために確かめる
@@ -213,7 +275,10 @@ export default function Board() {
       const { signedIn, groups } = await getSession(true);
       if (!signedIn) return { kind: 'signedOut' };
       if (!groups.includes('members') && !groups.includes('admins')) return { kind: 'waiting' };
-      return toReady(await loadBoard());
+      // 年を指定しないと、自分の卒業年が返る
+      const board = await loadBoard();
+      setViewer({ isAdmin: groups.includes('admins'), ownYear: board.year });
+      return toReady(board);
     }
     load()
       .then(setState)
@@ -236,13 +301,16 @@ export default function Board() {
           <TextLink href="/me" label="自分の情報を見る" />
         </>
       ) : null}
+      {viewer.isAdmin && (state.kind === 'ready' || state.kind === 'noYear') ? (
+        <YearPicker ownYear={viewer.ownYear} onShow={(board) => setState(toReady(board))} />
+      ) : null}
       {state.kind === 'noYear' ? (
         <>
           <Text style={ui.body}>「自分の情報」で卒業年を登録すると、掲示板を使えます</Text>
           <TextLink href="/me" label="自分の情報を見る" />
         </>
       ) : null}
-      {state.kind === 'ready' ? <BoardView board={state} onChange={setState} /> : null}
+      {state.kind === 'ready' ? <BoardView key={state.year} board={state} viewer={viewer} onChange={setState} /> : null}
     </Page>
   );
 }
