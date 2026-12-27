@@ -371,6 +371,21 @@ async function checkBoard(stamp: number, password: string) {
       record('本人は書き込みを消せて、「消されました」になる', erased(await thread(deletedId)));
     });
 
+    // 承認待ちに戻った直後：ログイン情報にはまだ会員のグループがあるので、board-api 自身の承認の確認を確かめられる
+    await as(b, async () => {
+      const changed = await saveMyMember(profile('boardB-renamed', '2008'));
+      record('掲示板の確認：名前を変えた人は承認待ちに戻る', changed.status === 'pending');
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板を読めない', () =>
+        client.queries.listBoard({}, userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板に書けない', () =>
+        client.mutations.createBoardPost({ body: text('承認待ちに戻った直後') }, userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、近況を書けない', () =>
+        client.mutations.saveMyNote({ note: text('承認待ちに戻った直後の近況') }, userPool),
+      );
+    });
+
     // 承認の取り消し
     await as(admin, () => reviewMember(bId, 'reject'));
     await as(a, async () => {
@@ -392,7 +407,8 @@ async function checkBoard(stamp: number, password: string) {
     try {
       await as(admin, () => cleanUpBoard(String(stamp), users, postIds));
     } catch {
-      console.log('  ※試験用のデータを消しきれませんでした。check-auth の登録・書き込み・通報を確かめてください');
+      // データが残ったまま「すべて期待どおり」にしない
+      record('掲示板の試験用のデータを消せた', false, 'check-auth の登録・書き込み・通報を確かめてください');
     }
     for (const u of users) {
       try {
