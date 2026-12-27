@@ -4,7 +4,7 @@ import { sendMail, weeklyMailText } from '../amplify/functions/shared/mail';
 
 const mockSend = jest.fn();
 jest.mock('@aws-sdk/client-sesv2', () => ({
-  SESv2Client: jest.fn(() => ({ send: (command: unknown) => mockSend(command) })),
+  SESv2Client: jest.fn(() => ({ send: (command: unknown, options: unknown) => mockSend(command, options) })),
   SendEmailCommand: jest.fn((input) => ({ input })),
 }));
 const mockModels = {
@@ -79,12 +79,31 @@ describe('メールの部品', () => {
     const { subject, text } = weeklyMailText(2008, 3, 'https://x/board');
     expect(subject).toBe('【経営工学 同窓会】2008年卒の掲示板に新しい書き込みが3件あります');
     expect(text).toContain('https://x/board');
-    expect(text).toContain('このメールを止めるには、アプリの「自分の情報」で「掲示板の知らせを受け取らない」を選んでください。');
+    expect(text).toContain('このメールを止めるには、アプリの「自分の情報」で「掲示板の新しい書き込みをメールで受け取る」のチェックを外してください。');
   });
 
   it('送り主が決まっていれば SES で送る', async () => {
     await expect(sendMail('a@example.com', '件名', '本文')).resolves.toBe('sent');
     expect(sent()).toEqual([{ from: 'info@example.com', to: ['a@example.com'], subject: '件名', text: '本文' }]);
+  });
+
+  it('SES が5秒返事をしなければ、打ち切って失敗にする', async () => {
+    // 打ち切りの合図が来るまで返事をしない SES
+    mockSend.mockImplementation(
+      (_command, options) =>
+        new Promise((_resolve, reject) => {
+          options?.abortSignal?.addEventListener('abort', () => reject(new Error('打ち切り')));
+        }),
+    );
+    let result = '待っている';
+    void sendMail('a@example.com', '件名', '本文').then(
+      () => (result = '送れた'),
+      (e: Error) => (result = e.message),
+    );
+    await jest.advanceTimersByTimeAsync(4999);
+    expect(result).toBe('待っている');
+    await jest.advanceTimersByTimeAsync(1);
+    expect(result).toBe('打ち切り');
   });
 
   it('送り主が空なら、SES を呼ばずに skipped', async () => {
