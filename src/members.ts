@@ -130,6 +130,14 @@ export async function listAllMembers(): Promise<MyMember[]> {
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toMyMember);
 }
 
+export async function clearMemberNote(memberId: string): Promise<void> {
+  const res = await getClient().mutations.clearMemberNote({ memberId }, userPool);
+  throwIfErrors(res.errors);
+  if (!res.data?.ok) {
+    throw new Error(res.data?.reason ?? '不明');
+  }
+}
+
 // 承認済みの人に 'reject' を使うと、承認の取り消しになる
 export async function reviewMember(id: string, decision: 'approve' | 'reject'): Promise<void> {
   const res = await getClient().mutations.reviewMember({ memberId: id, decision }, userPool);

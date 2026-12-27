@@ -5,11 +5,15 @@ import { ReportSection } from '../src/admin/ReportSection';
 import { SiteTextSection } from '../src/admin/SiteTextSection';
 import { listReports, resolveReport } from '../src/board';
 import { deleteInquiry, listInquiries } from '../src/inquiries';
-import { listAllMembers, reviewMember, type MyMember } from '../src/members';
+import { clearMemberNote, listAllMembers, reviewMember, type MyMember } from '../src/members';
 import { loadSiteTextForEdit, saveSiteText } from '../src/siteText';
 
 jest.mock('../src/board', () => ({ listReports: jest.fn(), resolveReport: jest.fn() }));
-jest.mock('../src/members', () => ({ listAllMembers: jest.fn(), reviewMember: jest.fn() }));
+jest.mock('../src/members', () => ({
+  listAllMembers: jest.fn(),
+  reviewMember: jest.fn(),
+  clearMemberNote: jest.fn(),
+}));
 jest.mock('../src/inquiries', () => ({ listInquiries: jest.fn(), deleteInquiry: jest.fn() }));
 jest.mock('../src/siteText', () => ({ loadSiteTextForEdit: jest.fn(), saveSiteText: jest.fn() }));
 
@@ -83,6 +87,31 @@ it('承認に失敗したら、案内が出る', async () => {
   await press('山田 太郎 を承認する');
   await press('承認する');
   expect(await screen.findByText('できませんでした。もう一度押してください')).toBeTruthy();
+});
+
+it('近況を消すボタンは、近況のある承認した人にだけ出る', async () => {
+  jest.mocked(listAllMembers).mockResolvedValue([
+    member({ id: 'm1', status: 'approved' }),
+    member({ id: 'm2', name: '佐藤 次郎', status: 'pending', note: '承認待ちの近況' }),
+    member({ id: 'm3', name: '鈴木 花子', status: 'rejected', note: '却下の近況' }),
+  ]);
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  expect(screen.queryByRole('button', { name: '近況を消す' })).toBeNull();
+});
+
+it('近況は、確認を経て消せる', async () => {
+  jest.mocked(listAllMembers).mockResolvedValue([member({ status: 'approved', note: '元気です' })]);
+  await render(<ApprovalSection />);
+  await screen.findByText('山田 太郎');
+  await press('近況を消す');
+  expect(screen.getByText('この人の近況を消します。元に戻せません。')).toBeTruthy();
+  expect(clearMemberNote).not.toHaveBeenCalled();
+  await press('消す');
+  expect(await screen.findByText('近況を消しました')).toBeTruthy();
+  expect(clearMemberNote).toHaveBeenCalledWith('m1');
+  expect(reviewMember).not.toHaveBeenCalled();
+  expect(listAllMembers).toHaveBeenCalledTimes(2);
 });
 
 it('問い合わせを読んで、確認を経てから消せる', async () => {

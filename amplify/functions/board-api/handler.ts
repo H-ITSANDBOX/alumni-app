@@ -45,12 +45,14 @@ export const handler = async (event: BoardEvent) => {
   const groups = claimed ?? [];
   const client = await dataClient;
 
-  // 通報の確認は会長だけ
-  if (fieldName === 'listBoardReports' || fieldName === 'resolveBoardReport') {
+  // 通報の確認と、会員の近況を消すのは会長だけ
+  if (fieldName === 'listBoardReports' || fieldName === 'resolveBoardReport' || fieldName === 'clearMemberNote') {
     if (!groups.includes('admins')) throw new Error('Unauthorized');
-    return fieldName === 'listBoardReports'
-      ? listReports(client)
-      : resolveReport(client, event.arguments as Schema['resolveBoardReport']['args']);
+    if (fieldName === 'listBoardReports') return listReports(client);
+    if (fieldName === 'clearMemberNote') {
+      return clearNote(client, event.arguments as Schema['clearMemberNote']['args']);
+    }
+    return resolveReport(client, event.arguments as Schema['resolveBoardReport']['args']);
   }
 
   // 承認を取り消された人のログインの証明はしばらく残るので、毎回いまの承認の状態を確かめる
@@ -154,6 +156,15 @@ async function saveNote(client: DataClient, caller: Caller, args: Schema['saveMy
     noteUpdatedAt: new Date().toISOString(),
   });
   throwIfErrors(updated.errors, '近況を保存できませんでした');
+  return ok;
+}
+
+async function clearNote(client: DataClient, args: Schema['clearMemberNote']['args']) {
+  const found = await client.models.Member.get({ id: args.memberId });
+  throwIfErrors(found.errors, '会員の情報を読めませんでした');
+  if (!found.data) return refuse('notFound');
+  const updated = await client.models.Member.update({ id: args.memberId, note: null, noteUpdatedAt: null });
+  throwIfErrors(updated.errors, '近況を消せませんでした');
   return ok;
 }
 

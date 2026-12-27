@@ -255,6 +255,19 @@ it('そのままにするときは、その通報だけを済みにする。無�
   expect(mockModels.BoardPost.update).not.toHaveBeenCalled();
 });
 
+it('clearMemberNote は会長だけ', async () => {
+  await expect(call('clearMemberNote', { memberId: 'sub-2' })).rejects.toThrow('Unauthorized');
+  expect(mockModels.Member.update).not.toHaveBeenCalled();
+});
+
+it('会長は、会員の近況と更新した日を消せる。無い会員は notFound', async () => {
+  expect(await admin('clearMemberNote', { memberId: 'sub-2' })).toEqual({ ok: true });
+  expect(mockModels.Member.update.mock.calls).toEqual([[{ id: 'sub-2', note: null, noteUpdatedAt: null }]]);
+  mockModels.Member.update.mockClear();
+  expect(await admin('clearMemberNote', { memberId: 'none' })).toEqual({ ok: false, reason: 'notFound' });
+  expect(mockModels.Member.update).not.toHaveBeenCalled();
+});
+
 it('知らない呼び出しは失敗にする', async () => {
   await expect(call('dropEverything')).rejects.toThrow();
 });

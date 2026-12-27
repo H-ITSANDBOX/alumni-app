@@ -232,6 +232,13 @@ const schema = a
       .returns(a.ref('BoardResult').required())
       .authorization((allow) => [allow.group('admins')])
       .handler(a.handler.function(boardApi)),
+    // 会員の近況を消す（会長だけ）
+    clearMemberNote: a
+      .mutation()
+      .arguments({ memberId: a.id().required() })
+      .returns(a.ref('BoardResult').required())
+      .authorization((allow) => [allow.group('admins')])
+      .handler(a.handler.function(boardApi)),
   })
   .authorization((allow) => [
     allow.resource(saveMyRegistration),

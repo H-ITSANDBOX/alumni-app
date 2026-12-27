@@ -19,6 +19,7 @@ import { login, startRegistration } from '../src/auth';
 import { deleteFromBoard, loadBoard, postToBoard } from '../src/board';
 import { deleteInquiry, listInquiries, sendInquiry } from '../src/inquiries';
 import {
+  clearMemberNote,
   deleteMyRegistration,
   getMyMember,
   listAllMembers,
@@ -300,7 +301,7 @@ async function checkBoard(stamp: number, password: string) {
     }
     aws(['cognito-idp', 'admin-add-user-to-group', '--user-pool-id', poolId, '--username', admin, '--group-name', 'admins']);
 
-    await as(a, () => saveMyMember(profile('boardA', '2008')));
+    const aId = await as(a, async () => (await saveMyMember(profile('boardA', '2008'))).id);
     const bId = await as(b, async () => (await saveMyMember(profile('boardB', '2008'))).id);
     await as(c, () => saveMyMember(profile('boardC', '1995')));
     await as(waiting, () => saveMyMember(profile('boardP', '2008')));
@@ -320,10 +321,14 @@ async function checkBoard(stamp: number, password: string) {
       );
     });
 
+    const noteA = text('Aの近況');
     const noteB = text('Bの近況');
     const noteC = text('Cの近況');
+    await as(a, () => saveMyNote(noteA));
     await as(b, () => saveMyNote(noteB));
     await as(c, () => saveMyNote(noteC));
+    // 一覧に、その文の近況が出ているか
+    const listed = async (note: string) => (await listPublicMembers()).some((m) => m.note === note);
 
     const { deletedId, keptId } = await as(a, async () => {
       const ids = { deletedId: await post(text('Aが消す書き込み')), keptId: await post(text('Aが残す書き込み')) };
@@ -343,8 +348,19 @@ async function checkBoard(stamp: number, password: string) {
         'ほかの卒業年の人の近況は、会員の一覧に出ない',
         Boolean(other) && !other?.note && !JSON.stringify(list).includes(noteC),
       );
+      await recordDenied('会員は、ほかの人の近況を消せない', () =>
+        client.mutations.clearMemberNote({ memberId: bId }, userPool),
+      );
+      record('断られたあとも、近況は残っている', await listed(noteB));
       return ids;
     });
+
+    // 会長が近況を消す。あとの確認のために、B はもう一度書く
+    await as(admin, () => clearMemberNote(bId));
+    await as(a, async () => {
+      record('会長が消した近況は、同じ卒業年の会員の一覧に出ない', !(await listed(noteB)));
+    });
+    await as(b, () => saveMyNote(noteB));
 
     const bPostId = await as(b, async () => {
       record('同じ卒業年の会員は、書き込みを読める', (await thread(deletedId))?.body === text('Aが消す書き込み'));
@@ -364,6 +380,8 @@ async function checkBoard(stamp: number, password: string) {
       const hidden = [deletedId, keptId, bPostId].every((id) => !shown.includes(id));
       record('ほかの卒業年の書き込みは出ない', own.year === 1995 && hidden);
       record('卒業年を指定して頼んでも、自分の卒業年が返る', asked.year === 1995 && hidden);
+      const res = await client.mutations.reportBoardPost({ postId: keptId }, userPool);
+      record('ほかの卒業年の書き込みは通報できない', Boolean(res.errors?.length) || res.data?.ok === false);
     });
 
     await as(a, () => deleteFromBoard(deletedId));
@@ -386,10 +404,19 @@ async function checkBoard(stamp: number, password: string) {
       );
     });
 
-    // 承認の取り消し
+    // 承認の取り消し。B は承認待ちに戻っているので、承認済みにしてから取り消す
+    await as(admin, () => reviewMember(bId, 'approve'));
+    await as(a, async () => {
+      record('取り消す前は、承認した人の近況が会員の一覧に出る', await listed(noteB));
+    });
     await as(admin, () => reviewMember(bId, 'reject'));
     await as(a, async () => {
       record('承認を取り消された人の書き込みは「消されました」になる', erased(await thread(bPostId)));
+      record('承認を取り消された人の近況は、会員の一覧に出ない', !(await listed(noteB)));
+    });
+    await as(admin, async () => {
+      const revoked = (await listAllMembers()).find((m) => m.id === bId);
+      record('承認を取り消された人の近況は、登録からも消える', revoked?.note === '');
     });
     await as(b, () =>
       recordDenied('承認を取り消された人は、掲示板を読めない', () => client.queries.listBoard({}, userPool)),
@@ -401,6 +428,9 @@ async function checkBoard(stamp: number, password: string) {
     await signOut().catch(() => undefined);
     await as(admin, async () => {
       record('退会した人の書き込みは「消されました」になる', left === 'done' && erased(await thread(keptId, 2008)));
+      // 同じ卒業年の会員がもう残っていないので、会長の側から確かめる
+      const all = await listAllMembers();
+      record('退会した人の近況は残らない', left === 'done' && !all.some((m) => m.id === aId || m.note === noteA));
     });
   } finally {
     await signOut().catch(() => undefined);

@@ -1,15 +1,16 @@
-import { getMyMember, listPublicMembers, saveMyMember, saveMyNote, setBoardMail } from '../src/members';
+import { clearMemberNote, getMyMember, listPublicMembers, saveMyMember, saveMyNote, setBoardMail } from '../src/members';
 
 const mockGet = jest.fn();
 const mockSave = jest.fn();
 const mockList = jest.fn();
 const mockNote = jest.fn();
 const mockMail = jest.fn();
+const mockClear = jest.fn();
 jest.mock('aws-amplify/data', () => ({
   generateClient: () => ({
     models: { Member: { get: mockGet } },
     queries: { listPublicMembers: mockList },
-    mutations: { saveMyRegistration: mockSave, saveMyNote: mockNote, setBoardMail: mockMail },
+    mutations: { saveMyRegistration: mockSave, saveMyNote: mockNote, setBoardMail: mockMail, clearMemberNote: mockClear },
   }),
 }));
 jest.mock('aws-amplify/auth', () => ({
@@ -21,7 +22,7 @@ const row = {
   id: 'sub-1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理',
   email: 'a@example.com', isPublic: true, shareContacts: null, status: null,
 };
-beforeEach(() => [mockGet, mockSave, mockList, mockNote, mockMail].forEach((f) => f.mockReset()));
+beforeEach(() => [mockGet, mockSave, mockList, mockNote, mockMail, mockClear].forEach((f) => f.mockReset()));
 
 it('保存は裏側の処理に頼み、メールは送らない', async () => {
   mockSave.mockResolvedValue({ data: { ok: true, email: 'a@example.com', status: null } });
@@ -75,4 +76,12 @@ it('近況とメールの設定を保存する。裏側が断ったら、理由�
   expect(mockMail).toHaveBeenCalledWith({ on: false }, { authMode: 'userPool' });
   mockNote.mockResolvedValue({ data: { ok: false, reason: 'tooLong' } });
   await expect(saveMyNote('長い')).rejects.toThrow('tooLong');
+});
+
+it('会長が近況を消す。裏側が断ったら、失敗にする', async () => {
+  mockClear.mockResolvedValue({ data: { ok: true } });
+  await clearMemberNote('sub-2');
+  expect(mockClear).toHaveBeenCalledWith({ memberId: 'sub-2' }, { authMode: 'userPool' });
+  mockClear.mockResolvedValue({ data: { ok: false, reason: 'notFound' } });
+  await expect(clearMemberNote('none')).rejects.toThrow('notFound');
 });
