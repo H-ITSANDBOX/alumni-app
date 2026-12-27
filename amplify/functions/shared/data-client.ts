@@ -78,3 +78,31 @@ export async function listAllBoardReports(client: DataClient) {
   } while (nextToken);
   return all;
 }
+
+// 消した書き込みは、返事を残すために行は置いたまま、本文と書いた人を消す
+export async function erasePost(client: DataClient, id: string) {
+  const updated = await client.models.BoardPost.update({ id, body: null, authorId: null, deleted: true });
+  throwIfErrors(updated.errors, '書き込みを消せませんでした');
+}
+
+// 退会・承認の取り消しの片付け：その人の書き込みと返事を消した形にし、その人の通報を削除する。
+// 卒業年を直した人は前の年にも書き込みが残るので、年で絞らず、書いた人で探す
+export async function eraseBoardDataOf(client: DataClient, sub: string) {
+  let nextToken: string | null | undefined;
+  do {
+    const page: Page<Schema['BoardPost']['type']> = await client.models.BoardPost.list({
+      filter: { authorId: { eq: sub } },
+      nextToken,
+      limit: 500,
+    });
+    throwIfErrors(page.errors, '掲示板を読めませんでした');
+    for (const post of page.data) await erasePost(client, post.id);
+    nextToken = page.nextToken;
+  } while (nextToken);
+
+  for (const report of await listAllBoardReports(client)) {
+    if (report.reporterId !== sub) continue;
+    const deleted = await client.models.BoardReport.delete({ id: report.id });
+    throwIfErrors(deleted.errors, '通報を消せませんでした');
+  }
+}

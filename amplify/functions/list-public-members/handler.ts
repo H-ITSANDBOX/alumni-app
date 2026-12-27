@@ -1,7 +1,8 @@
 import type { AppSyncIdentityCognito } from 'aws-lambda';
 import type { Schema } from '../../data/resource';
 import { createDataClient, listAllMembers, throwIfErrors } from '../shared/data-client';
-import { canSeeMemberList, toPublicMembers } from '../shared/member-logic';
+import { toPublicMembersWithNotes } from '../shared/board-logic';
+import { canSeeMemberList } from '../shared/member-logic';
 
 const dataClient = createDataClient();
 
@@ -15,5 +16,6 @@ export const handler: Schema['listPublicMembers']['functionHandler'] = async (ev
   if (!canSeeMemberList(groups ?? [], me.data?.status)) {
     throw new Error('Unauthorized');
   }
-  return toPublicMembers(await listAllMembers(client));
+  // 近況は、同じ卒業年の人（会長はどの年も）にだけ付ける
+  return toPublicMembersWithNotes(await listAllMembers(client), me.data, groups ?? []);
 };

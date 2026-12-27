@@ -4,7 +4,7 @@ import {
   CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type { Schema } from '../../data/resource';
-import { createDataClient, throwIfErrors } from '../shared/data-client';
+import { createDataClient, eraseBoardDataOf, throwIfErrors } from '../shared/data-client';
 import { usernameFromOwner } from '../shared/member-logic';
 
 const cognito = new CognitoIdentityProviderClient();
@@ -36,7 +36,15 @@ export const handler: Schema['reviewMember']['functionHandler'] = async (event) 
     await cognito.send(new AdminRemoveUserFromGroupCommand(target));
   }
   const status = decision === 'approve' ? 'approved' : 'rejected';
-  const updated = await client.models.Member.update({ id: memberId, status });
+  // 承認の取り消しでは、掲示板の書き込み・通報・近況も消す。
+  // 状態を変える前に片付けるので、途中で止まっても承認済みのまま残り、もう一度押せる
+  const revoked = decision === 'reject' && found.data.status === 'approved';
+  if (revoked) await eraseBoardDataOf(client, memberId);
+  const updated = await client.models.Member.update({
+    id: memberId,
+    status,
+    ...(revoked ? { note: null, noteUpdatedAt: null } : {}),
+  });
   throwIfErrors(updated.errors, '承認の状態を保存できませんでした');
   return { ok: true, status };
 };

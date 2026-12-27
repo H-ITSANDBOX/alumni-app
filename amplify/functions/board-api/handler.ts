@@ -14,6 +14,7 @@ import {
 } from '../shared/board-logic';
 import {
   createDataClient,
+  erasePost,
   listAllBoardPosts,
   listAllBoardReports,
   listAllMembers,
@@ -82,12 +83,6 @@ async function getPost(client: DataClient, id: string): Promise<PostRow | null> 
   const found = await client.models.BoardPost.get({ id });
   throwIfErrors(found.errors, '書き込みを読めませんでした');
   return found.data as PostRow | null;
-}
-
-// 消した書き込みは、返事を残すために行は置いたまま、本文と書いた人を消す
-async function erasePost(client: DataClient, id: string) {
-  const updated = await client.models.BoardPost.update({ id, body: null, authorId: null, deleted: true });
-  throwIfErrors(updated.errors, '書き込みを消せませんでした');
 }
 
 async function listBoard(client: DataClient, caller: Caller, args: Schema['listBoard']['args']) {

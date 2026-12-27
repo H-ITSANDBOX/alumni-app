@@ -132,6 +132,9 @@ const schema = a
       name: a.string().required(),
       gradYear: a.integer().required(),
       seminar: a.string().required(),
+      // 近況は、見てよい人にだけ入る
+      note: a.string(),
+      noteUpdatedAt: a.string(),
     }),
     SaveResult: a.customType({
       ok: a.boolean().required(),

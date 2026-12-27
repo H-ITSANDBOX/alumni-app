@@ -1,4 +1,6 @@
 // 掲示板・近況・週1回のメールの判定。AWS を呼ばない（テストで確かめるため、SDK を import しない）
+import { byYearThenName, toPublicMembers, type PublicMember } from './member-logic';
+
 export const NOTE_MAX = 200;
 export const POST_MAX = 1000;
 export const DELETED_TEXT = 'この書き込みは消されました';
@@ -123,6 +125,18 @@ export function notesForViewer(
     notes.set(m.id, { note: m.note, noteUpdatedAt: m.noteUpdatedAt ?? '' });
   }
   return notes;
+}
+
+// 会員の一覧に、見てよい人の近況だけを足す
+export function toPublicMembersWithNotes(
+  members: BoardMember[],
+  viewer: BoardMember | null,
+  groups: string[],
+): (PublicMember & { note?: string; noteUpdatedAt?: string })[] {
+  const notes = notesForViewer(members, viewer, groups);
+  return members
+    .flatMap((m) => toPublicMembers([m]).map((p) => ({ ...p, ...notes.get(m.id) })))
+    .sort(byYearThenName);
 }
 
 // since より後の、自分の卒業年の自分以外の書き込みがある人に送る
