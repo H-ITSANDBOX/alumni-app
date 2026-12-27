@@ -2,11 +2,17 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getSession } from '../auth';
 import { Field, Page, TextLink, ui } from '../components/ui';
+import { formatDate } from '../format';
 import { listPublicMembers, type PublicMember } from '../members';
 
 type State =
   | { kind: 'loading' | 'error' | 'signedOut' | 'waiting' }
   | { kind: 'ready'; members: PublicMember[] };
+
+// 近況と更新日
+function noteLine(note: string, updatedAt?: string | null): string {
+  return updatedAt ? `「${note}」 ${formatDate(updatedAt)}` : `「${note}」`;
+}
 
 function MemberList({ members }: { members: PublicMember[] }) {
   const [yearText, setYearText] = useState('');
@@ -32,7 +38,10 @@ function MemberList({ members }: { members: PublicMember[] }) {
           {shown
             .filter((m) => m.gradYear === y)
             .map((m, i) => (
-              <Text key={i} style={ui.body}>{`${m.name}（${m.seminar}）`}</Text>
+              <View key={i}>
+                <Text style={ui.body}>{`${m.name}（${m.seminar}）`}</Text>
+                {m.note ? <Text style={ui.hint}>{noteLine(m.note, m.noteUpdatedAt)}</Text> : null}
+              </View>
             ))}
         </View>
       ))}
@@ -72,7 +81,12 @@ export default function Members() {
           <TextLink href="/me" label="自分の情報を見る" />
         </>
       ) : null}
-      {state.kind === 'ready' ? <MemberList members={state.members} /> : null}
+      {state.kind === 'ready' ? (
+        <>
+          <TextLink href="/board" label="卒業年の掲示板へ" />
+          <MemberList members={state.members} />
+        </>
+      ) : null}
     </Page>
   );
 }

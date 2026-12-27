@@ -34,3 +34,7 @@ it('ほかの画面は帯を出したまま', () => {
 it('ホーム画面に置く案内の題', () => {
   expect(screens.install.title).toBe('ホーム画面に置く');
 });
+
+it('卒業年の掲示板の題', () => {
+  expect(screens.board.title).toBe('卒業年の掲示板');
+});

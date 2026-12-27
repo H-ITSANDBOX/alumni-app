@@ -14,6 +14,7 @@ export default function RootLayout() {
       <Stack.Screen name="forgot" options={{ title: 'パスワードを忘れた方' }} />
       <Stack.Screen name="me" options={{ title: '自分の情報' }} />
       <Stack.Screen name="members" options={{ title: '会員の一覧' }} />
+      <Stack.Screen name="board" options={{ title: '卒業年の掲示板' }} />
       <Stack.Screen name="notices/index" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="notices/[id]" options={{ title: 'お知らせ' }} />
       <Stack.Screen name="install" options={{ title: 'ホーム画面に置く' }} />
