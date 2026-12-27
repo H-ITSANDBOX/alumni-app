@@ -149,16 +149,23 @@ test('承認の取り消しで片付けに失敗したら、状態は承認済�
   expect(mockModels.Member.update).not.toHaveBeenCalled();
 });
 
-test.each([
-  ['承認待ちの人の却下', null, 'reject'],
-  ['承認', null, 'approve'],
-])('%s では、書き込みも近況も消さない', async (_name, status, decision) => {
-  mockModels.Member.get.mockResolvedValue({ data: member('a', { status }) });
-  await review(decision);
-  expect(mockModels.BoardPost.update).not.toHaveBeenCalled();
-  expect(mockModels.BoardReport.delete).not.toHaveBeenCalled();
+test('承認待ちの人の却下でも、書き込み・通報・近況を消す', async () => {
+  mockModels.Member.get.mockResolvedValue({ data: member('a', { status: null }) });
+  await review('reject');
+  expect(mockModels.BoardPost.update.mock.calls).toEqual([[erased('p1')], [erased('p3')]]);
+  expect(mockModels.BoardReport.delete).toHaveBeenCalledTimes(1);
   expect(mockModels.Member.update).toHaveBeenCalledWith({
     id: 'a',
-    status: decision === 'approve' ? 'approved' : 'rejected',
+    status: 'rejected',
+    note: null,
+    noteUpdatedAt: null,
   });
+});
+
+test('承認では、書き込みも近況も消さない', async () => {
+  mockModels.Member.get.mockResolvedValue({ data: member('a', { status: null }) });
+  await review('approve');
+  expect(mockModels.BoardPost.update).not.toHaveBeenCalled();
+  expect(mockModels.BoardReport.delete).not.toHaveBeenCalled();
+  expect(mockModels.Member.update).toHaveBeenCalledWith({ id: 'a', status: 'approved' });
 });
