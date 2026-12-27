@@ -2,6 +2,7 @@ import { defineBackend, secret } from '@aws-amplify/backend';
 import { Stack, Tags } from 'aws-cdk-lib';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses';
+import { resolveAppUrl } from './app-url';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { boardApi } from './functions/board-api/resource';
@@ -53,9 +54,7 @@ if (mailDomain) {
   const mailStack = Stack.of(backend.boardApi.resources.lambda);
   new EmailIdentity(mailStack, 'MailDomain', { identity: Identity.domain(mailDomain) });
   const identityArn = mailStack.formatArn({ service: 'ses', resource: 'identity', resourceName: mailDomain });
-  // メールに書くアプリのアドレス。Amplify Hosting では、公開するブランチの URL になる
-  const { APP_URL, AWS_BRANCH, AWS_APP_ID } = process.env;
-  const appUrl = APP_URL ?? (AWS_BRANCH && AWS_APP_ID ? `https://${AWS_BRANCH}.${AWS_APP_ID}.amplifyapp.com` : '');
+  const appUrl = resolveAppUrl(process.env);
   for (const fn of [backend.boardApi, backend.boardWeeklyMail]) {
     fn.addEnvironment('MAIL_FROM', `info@${mailDomain}`);
     fn.addEnvironment('APP_URL', appUrl);
