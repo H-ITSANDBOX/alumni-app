@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ApprovalSection } from '../src/admin/ApprovalSection';
 import { InquirySection } from '../src/admin/InquirySection';
+import { ReportSection } from '../src/admin/ReportSection';
 import { SiteTextSection } from '../src/admin/SiteTextSection';
+import { listReports, resolveReport } from '../src/board';
 import { deleteInquiry, listInquiries } from '../src/inquiries';
 import { listAllMembers, reviewMember, type MyMember } from '../src/members';
 import { loadSiteTextForEdit, saveSiteText } from '../src/siteText';
 
+jest.mock('../src/board', () => ({ listReports: jest.fn(), resolveReport: jest.fn() }));
 jest.mock('../src/members', () => ({ listAllMembers: jest.fn(), reviewMember: jest.fn() }));
 jest.mock('../src/inquiries', () => ({ listInquiries: jest.fn(), deleteInquiry: jest.fn() }));
 jest.mock('../src/siteText', () => ({ loadSiteTextForEdit: jest.fn(), saveSiteText: jest.fn() }));
@@ -43,7 +46,7 @@ it('却下も、確認を経てから', async () => {
   await render(<ApprovalSection />);
   await screen.findByText('山田 太郎');
   await press('山田 太郎 を却下する');
-  expect(screen.getByText('本当に却下しますか？')).toBeTruthy();
+  expect(screen.getByText('本当に却下しますか？掲示板の書き込みと近況は消え、戻りません。')).toBeTruthy();
   await press('却下する');
   expect(await screen.findByText('却下しました')).toBeTruthy();
   expect(reviewMember).toHaveBeenCalledWith('m1', 'reject');
@@ -67,7 +70,7 @@ it('間違えて承認した人は、確認を経て承認を取り消せる', a
   await render(<ApprovalSection />);
   await screen.findByText('山田 太郎');
   await press('山田 太郎 の承認を取り消す');
-  expect(screen.getByText('本当に承認を取り消しますか？')).toBeTruthy();
+  expect(screen.getByText('本当に承認を取り消しますか？掲示板の書き込みと近況は消え、戻りません。')).toBeTruthy();
   await press('承認を取り消す');
   expect(await screen.findByText('承認を取り消しました')).toBeTruthy();
   expect(reviewMember).toHaveBeenCalledWith('m1', 'reject');
@@ -117,4 +120,60 @@ it('今の文章を読めないときは、書き換えの欄を出さない', a
   await press('トップの紹介');
   expect(await screen.findByText('今の文章を読み込めませんでした。もう一度選んでください')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '文章を保存する' })).toBeNull();
+});
+
+const report = {
+  id: 'r1', postId: 'p1', postBody: '通報された本文', postGradYear: 2008, createdAt: '2026-12-26T15:00:00.000Z',
+};
+
+it('通報が、掲示板の卒業年・日付・本文で並ぶ', async () => {
+  jest.mocked(listReports).mockResolvedValue([report]);
+  await render(<ReportSection />);
+  expect(await screen.findByText('通報された本文')).toBeTruthy();
+  expect(screen.getByText('2008年卒の掲示板')).toBeTruthy();
+  expect(screen.getByText('2026年12月27日')).toBeTruthy();
+});
+
+it('通報された書き込みは、確認を経てから消せる', async () => {
+  jest.mocked(listReports).mockResolvedValueOnce([report]).mockResolvedValue([]);
+  await render(<ReportSection />);
+  await screen.findByText('通報された本文');
+  await press('書き込みを消す');
+  expect(screen.getByText('本当に消しますか？消した書き込みは戻りません。')).toBeTruthy();
+  expect(resolveReport).not.toHaveBeenCalled();
+  await press('消す');
+  expect(await screen.findByText('書き込みを消しました')).toBeTruthy();
+  expect(resolveReport).toHaveBeenCalledWith('r1', true);
+  expect(await screen.findByText('通報はありません')).toBeTruthy();
+});
+
+it('通報された書き込みを、そのままにできる', async () => {
+  jest.mocked(listReports).mockResolvedValue([report]);
+  await render(<ReportSection />);
+  await screen.findByText('通報された本文');
+  await press('そのままにする');
+  expect(await screen.findByText('そのままにしました')).toBeTruthy();
+  expect(resolveReport).toHaveBeenCalledWith('r1', false);
+});
+
+it('通報が無ければ、そう出る', async () => {
+  jest.mocked(listReports).mockResolvedValue([]);
+  await render(<ReportSection />);
+  expect(await screen.findByText('通報はありません')).toBeTruthy();
+});
+
+it('通報を読み込めないときは、「通報はありません」と出さない', async () => {
+  jest.mocked(listReports).mockRejectedValue(new Error('x'));
+  await render(<ReportSection />);
+  expect(await screen.findByText('通報を読み込めませんでした。時間をおいて開き直してください')).toBeTruthy();
+  expect(screen.queryByText('通報はありません')).toBeNull();
+});
+
+it('通報の対応に失敗したら、案内が出る', async () => {
+  jest.mocked(listReports).mockResolvedValue([report]);
+  jest.mocked(resolveReport).mockRejectedValue(new Error('x'));
+  await render(<ReportSection />);
+  await screen.findByText('通報された本文');
+  await press('そのままにする');
+  expect(await screen.findByText('できませんでした。もう一度押してください')).toBeTruthy();
 });

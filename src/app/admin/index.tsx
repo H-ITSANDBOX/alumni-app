@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ApprovalSection } from '../../admin/ApprovalSection';
 import { InquirySection } from '../../admin/InquirySection';
+import { ReportSection } from '../../admin/ReportSection';
 import { SiteTextSection } from '../../admin/SiteTextSection';
 import { getAdminStatus, logout, type AdminStatus } from '../../auth';
 import { LoginForm } from '../../components/LoginForm';
@@ -107,6 +108,7 @@ export default function Admin() {
       {status === 'admin' ? (
         <>
           <ApprovalSection />
+          <ReportSection />
           <InquirySection />
           <Editor />
           <SiteTextSection />

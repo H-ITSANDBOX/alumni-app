@@ -13,6 +13,9 @@ const WORDS: Record<Action, { button: (name: string) => string; verb: string; do
 };
 const yes = (action: Action) => (action === 'cancel' ? '承認を取り消す' : `${WORDS[action].verb}する`);
 
+// 却下と承認の取り消しは、掲示板の書き込みと近況も片付ける（承認し直しても戻らない）
+const ERASE_NOTE = '掲示板の書き込みと近況は消え、戻りません。';
+
 // 登録の承認・却下と、登録した人の一覧（会長だけ）
 export function ApprovalSection() {
   const [members, setMembers] = useState<MyMember[] | null>(null);
@@ -47,7 +50,7 @@ export function ApprovalSection() {
       <Text>{`${m.gradYear}年卒 ／ ${m.seminar} ／ ${m.email}`}</Text>
       {asking?.id === m.id ? (
         <ConfirmRow
-          question={`本当に${WORDS[asking.action].verb}しますか？`}
+          question={`本当に${WORDS[asking.action].verb}しますか？${asking.action === 'approve' ? '' : ERASE_NOTE}`}
           yes={yes(asking.action)}
           danger={asking.action !== 'approve'}
           busy={busy}
