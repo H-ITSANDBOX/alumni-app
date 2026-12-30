@@ -17,9 +17,15 @@ jest.mock('../src/notices', () => ({
   deleteNotice: jest.fn(),
 }));
 // ほかの4つの部品は admin-sections.test.tsx で確かめる
-jest.mock('../src/admin/ApprovalSection', () => ({ ApprovalSection: () => null }));
+jest.mock('../src/admin/ApprovalSection', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { ApprovalSection: () => <Text>登録の承認の欄</Text> };
+});
 jest.mock('../src/admin/InquirySection', () => ({ InquirySection: () => null }));
-jest.mock('../src/admin/ReportSection', () => ({ ReportSection: () => null }));
+jest.mock('../src/admin/ReportSection', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { ReportSection: () => <Text>通報の欄</Text> };
+});
 jest.mock('../src/admin/SiteTextSection', () => ({ SiteTextSection: () => null }));
 
 const notice: Notice = { id: 'n1', title: '総会のお知らせ', body: '本文', publishedAt: '2026-12-01T00:00:00.000Z' };
@@ -58,6 +64,15 @@ it('admins でないユーザーには案内が出て、編集できない', asy
   await render(<Admin />);
   expect(await screen.findByText('このアカウントには管理の権限がありません')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '保存する' })).toBeNull();
+});
+
+it('通報は、会員が増えても埋もれないように、登録の承認より上に出る', async () => {
+  jest.mocked(getAdminStatus).mockResolvedValue('admin');
+  await render(<Admin />);
+  await screen.findByText('総会のお知らせ');
+  const shown = JSON.stringify(screen.toJSON());
+  expect(shown.indexOf('通報の欄')).toBeGreaterThan(-1);
+  expect(shown.indexOf('通報の欄')).toBeLessThan(shown.indexOf('登録の承認の欄'));
 });
 
 it('題名か本文が空だと保存できず案内が出る', async () => {

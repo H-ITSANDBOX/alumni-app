@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getSession } from '../auth';
-import { Field, Page, TextLink, ui } from '../components/ui';
-import { formatDate } from '../format';
+import { Field, NoteText, Page, TextLink, ui } from '../components/ui';
 import { listPublicMembers, type PublicMember } from '../members';
 
 type State =
   | { kind: 'loading' | 'error' | 'signedOut' | 'waiting' }
   | { kind: 'ready'; members: PublicMember[] };
-
-// 近況と更新日
-function noteLine(note: string, updatedAt?: string | null): string {
-  return updatedAt ? `「${note}」 ${formatDate(updatedAt)}` : `「${note}」`;
-}
 
 function MemberList({ members }: { members: PublicMember[] }) {
   const [yearText, setYearText] = useState('');
@@ -40,7 +34,7 @@ function MemberList({ members }: { members: PublicMember[] }) {
             .map((m, i) => (
               <View key={i}>
                 <Text style={ui.body}>{`${m.name}（${m.seminar}）`}</Text>
-                {m.note ? <Text style={ui.hint}>{noteLine(m.note, m.noteUpdatedAt)}</Text> : null}
+                {m.note ? <NoteText note={m.note} updatedAt={m.noteUpdatedAt} /> : null}
               </View>
             ))}
         </View>

@@ -16,7 +16,7 @@ import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../amplify/data/resource';
 import { DELETED_TEXT } from '../amplify/functions/shared/board-logic';
 import { login, startRegistration } from '../src/auth';
-import { deleteFromBoard, loadBoard, postToBoard } from '../src/board';
+import { deleteFromBoard, loadBoard, loadBoardYears, postToBoard } from '../src/board';
 import { deleteInquiry, listInquiries, sendInquiry } from '../src/inquiries';
 import {
   clearMemberNote,
@@ -376,12 +376,23 @@ async function checkBoard(stamp: number, password: string) {
     await as(c, async () => {
       const own = await loadBoard();
       const asked = await loadBoard(2008);
-      const shown = JSON.stringify([own, asked]);
-      const hidden = [deletedId, keptId, bPostId].every((id) => !shown.includes(id));
-      record('ほかの卒業年の書き込みは出ない', own.year === 1995 && hidden);
-      record('卒業年を指定して頼んでも、自分の卒業年が返る', asked.year === 1995 && hidden);
+      const has = (page: typeof own, id: string) => page.threads.some((t) => t.id === id);
+      record('年を選ばなければ、自分の卒業年の書き込みだけが出る', own.year === 1995 && !has(own, keptId));
+      record('会員は、ほかの卒業年の掲示板を読める', asked.year === 2008 && has(asked, keptId) && has(asked, bPostId));
+      const years = await loadBoardYears();
+      record(
+        '会員は、卒業年ごとの登録人数と書き込みの数を読める',
+        (years.find((y) => y.year === 2008)?.recent ?? 0) >= 2,
+      );
+      const reply = await client.mutations.createBoardPost({ body: text('ほかの年への返事'), parentId: keptId }, userPool);
+      record(
+        'ほかの卒業年の書き込みに返事は付けられない',
+        !reply.errors?.length && reply.data?.ok === false && reply.data.reason === 'badParent',
+      );
+      const removed = await client.mutations.deleteBoardPost({ postId: keptId }, userPool);
+      record('ほかの卒業年の書き込みは消せない', !removed.errors?.length && removed.data?.ok === false);
       const res = await client.mutations.reportBoardPost({ postId: keptId }, userPool);
-      record('ほかの卒業年の書き込みは通報できない', Boolean(res.errors?.length) || res.data?.ok === false);
+      record('ほかの卒業年の書き込みも通報できる', !res.errors?.length && res.data?.ok === true);
     });
 
     await as(a, () => deleteFromBoard(deletedId));
@@ -395,6 +406,9 @@ async function checkBoard(stamp: number, password: string) {
       record('掲示板の確認：名前を変えた人は承認待ちに戻る', changed.status === 'pending');
       await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板を読めない', () =>
         client.queries.listBoard({}, userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、卒業年ごとの様子を読めない', () =>
+        client.queries.listBoardYears(userPool),
       );
       await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板に書けない', () =>
         client.mutations.createBoardPost({ body: text('承認待ちに戻った直後') }, userPool),

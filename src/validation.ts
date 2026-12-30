@@ -9,7 +9,8 @@ export type ProfileInput = {
 
 export type InquiryInput = { name: string; email: string; body: string };
 
-const FIRST_YEAR = 1950;
+// 登録できる最初の卒業年
+export const FIRST_YEAR = 1950;
 
 // 日本語入力のままの全角の数字も、数字として読む。西暦4桁でなければ null
 export function parseGradYear(text: string): number | null {

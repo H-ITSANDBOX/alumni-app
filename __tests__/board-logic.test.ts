@@ -11,6 +11,7 @@ import {
   POST_MAX,
   PostRow,
   toThreads,
+  toYearSummaries,
   validatePost,
   weeklyRecipients,
 } from '../amplify/functions/shared/board-logic';
@@ -56,8 +57,9 @@ it('グループに残っていても承認済みでなければ掲示板を使�
   expect(canUseBoard([], a)).toBe(false);
 });
 
-it('会員は自分の年だけを読み、会長はどの年も読める', () => {
-  expect(boardYearToRead(['members'], a, 1995)).toBe(2008);
+it('承認された会員と会長は、どの年も読める。選ばなければ自分の年', () => {
+  expect(boardYearToRead(['members'], a, 1995)).toBe(1995);
+  expect(boardYearToRead(['members'], a, null)).toBe(2008);
   expect(boardYearToRead(['members'], p, 2008)).toBeNull();
   expect(boardYearToRead([], a, 2008)).toBeNull();
   expect(boardYearToRead(['admins'], null, 1995)).toBe(1995);
@@ -195,5 +197,31 @@ it('受け取らない人、承認されていない人、メールの無い人�
   ];
   expect(weeklyRecipients(members, [post('1', { authorId: 'a' })], since)).toEqual([
     { email: 'on@example.com', gradYear: 2008, count: 1 },
+  ]);
+});
+
+it('卒業年ごとに、承認済みの人と、消されていない書き込み・返事を数える。何も無い年は出さない', () => {
+  const members = [
+    member('1'), member('2'), member('3', { isPublic: false }),
+    member('4', { status: 'pending', gradYear: 1999 }),
+    member('5', { status: 'rejected', gradYear: 1999 }),
+  ];
+  const posts = [post('t'), post('r', { parentId: 't' }), post('d', { deleted: true }), post('o', { gradYear: 1995 })];
+  expect(toYearSummaries(members, posts)).toEqual([
+    { year: 1995, members: 0, recent: 1 },
+    { year: 2008, members: 3, recent: 2 },
+  ]);
+});
+
+it('1人か2人の年は、「公開しない」人を数えず、いることも分からないようにする', () => {
+  const hidden = (id: string, gradYear: number) => member(id, { gradYear, isPublic: false });
+  const members = [
+    hidden('1', 2001),
+    hidden('2', 2002), member('3', { gradYear: 2002 }),
+    hidden('4', 2003), hidden('5', 2003), hidden('6', 2003),
+  ];
+  expect(toYearSummaries(members, [])).toEqual([
+    { year: 2002, members: 1, recent: 0 },
+    { year: 2003, members: 3, recent: 0 },
   ]);
 });

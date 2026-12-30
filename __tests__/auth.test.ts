@@ -1,5 +1,6 @@
 import { confirmSignUp, fetchAuthSession, resendSignUpCode, signIn, signUp } from 'aws-amplify/auth';
-import { authErrorMessage, confirmRegistration, getSession, login, resendCode, startRegistration } from '../src/auth';
+import { authErrorMessage, confirmRegistration, getSession, login, logout, resendCode, startRegistration } from '../src/auth';
+import { getDraft, setDraft } from '../src/boardDraft';
 
 jest.mock('aws-amplify/auth', () => ({
   confirmSignIn: jest.fn(), confirmSignUp: jest.fn(), fetchAuthSession: jest.fn(),
@@ -64,4 +65,10 @@ it('Web とパソコンの確認では、今までどおりパスワードを送
   // テストはスマホとして動くので、Web 用のファイルを直接読む
   expect(jest.requireActual('../src/loginOptions.ts').LOGIN_OPTIONS).toBeUndefined();
   expect(jest.requireActual('../src/loginOptions.native.ts').LOGIN_OPTIONS).toEqual({ authFlowType: 'USER_PASSWORD_AUTH' });
+});
+
+it('ログアウトすると、同じ端末の次の人に見えないよう、掲示板の書きかけを消す', async () => {
+  setDraft('途中まで');
+  await logout();
+  expect(getDraft()).toBe('');
 });

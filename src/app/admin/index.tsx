@@ -107,8 +107,9 @@ export default function Admin() {
       {status === 'notAdmin' ? <Text style={ui.error}>このアカウントには管理の権限がありません</Text> : null}
       {status === 'admin' ? (
         <>
-          <ApprovalSection />
+          {/* 通報は、会員が増えても埋もれないように一番上に置く */}
           <ReportSection />
+          <ApprovalSection />
           <InquirySection />
           <Editor />
           <SiteTextSection />

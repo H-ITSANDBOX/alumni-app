@@ -100,6 +100,21 @@ it('近況を消すボタンは、近況のある承認した人にだけ出る'
   expect(screen.queryByRole('button', { name: '近況を消す' })).toBeNull();
 });
 
+it('承認した人には、近況の本文と更新した日が出る。承認待ちと却下した人には出ない', async () => {
+  jest.mocked(listAllMembers).mockResolvedValue([
+    member({ id: 'm1', status: 'approved', note: '元気です', noteUpdatedAt: '2026-12-20T03:00:00.000Z' }),
+    member({ id: 'm2', name: '佐藤 次郎', status: 'pending', note: '承認待ちの近況' }),
+    member({ id: 'm3', name: '鈴木 花子', status: 'rejected', note: '却下の近況' }),
+  ]);
+  await render(<ApprovalSection />);
+  expect(await screen.findByText('「元気です」')).toBeTruthy();
+  expect(screen.getByText('2026年12月20日 更新')).toBeTruthy();
+  expect(screen.queryByText(/承認待ちの近況/)).toBeNull();
+  expect(screen.queryByText(/却下の近況/)).toBeNull();
+  await press('近況を消す');
+  expect(screen.getByText('「元気です」')).toBeTruthy();
+});
+
 it('近況は、確認を経て消せる', async () => {
   jest.mocked(listAllMembers).mockResolvedValue([member({ status: 'approved', note: '元気です' })]);
   await render(<ApprovalSection />);

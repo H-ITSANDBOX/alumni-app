@@ -74,6 +74,7 @@ beforeEach(() => {
 
 it.each([
   ['listBoard', {}],
+  ['listBoardYears', {}],
   ['createBoardPost', { body: 'こんにちは' }],
   ['deleteBoardPost', { postId: 'p1' }],
   ['reportBoardPost', { postId: 'p1' }],
@@ -88,13 +89,20 @@ it.each([
   expect(mockModels.Member.update).not.toHaveBeenCalled();
 });
 
-it('会員は、ほかの年を頼んでも自分の卒業年の掲示板を読む', async () => {
+it('会員は、年を選ばなければ自分の卒業年の掲示板を読む', async () => {
   posts = { p1: post('p1'), p2: post('p2', { gradYear: 1995 }) };
-  const page = await call('listBoard', { gradYear: 1995 });
+  const page = await call('listBoard');
   expect(mockModels.BoardPost.listBoardPostsByYear).toHaveBeenCalledWith({ gradYear: 2008 }, expect.anything());
   expect(page.year).toBe(2008);
   expect(page.threads).toEqual([expect.objectContaining({ id: 'p1', authorName: '会員sub-1', mine: true })]);
   expect(page.nextToken).toBeNull();
+});
+
+it('会員は、ほかの卒業年の掲示板も読める', async () => {
+  posts = { p1: post('p1'), p2: post('p2', { gradYear: 1995, authorId: 'sub-2' }) };
+  const page = await call('listBoard', { gradYear: 1995 });
+  expect(page.year).toBe(1995);
+  expect(page.threads).toEqual([expect.objectContaining({ id: 'p2', mine: false })]);
 });
 
 it('呼び出しの名前は、実際の AppSync が渡す形（いちばん外の fieldName）でも読める', async () => {
@@ -124,6 +132,19 @@ it('掲示板は新しい順に20件ずつで、続きは nextToken で読む。
 it('登録の無い会長は、年を選ばなければ何も読まない', async () => {
   expect(await admin('listBoard')).toEqual({ year: null, threads: [], nextToken: null });
   expect((await admin('listBoard', { gradYear: 1995 })).year).toBe(1995);
+});
+
+it('卒業年ごとの様子は、数だけを返し、登録のある年のこの30日の書き込みだけを読む', async () => {
+  members['sub-3'] = member('sub-3', { gradYear: 1995 });
+  posts = { p1: post('p1'), p2: post('p2', { gradYear: 1995 }), gone: post('gone', { deleted: true }) };
+  expect(await call('listBoardYears')).toEqual([
+    { year: 1995, members: 1, recent: 1 },
+    { year: 2008, members: 2, recent: 1 },
+  ]);
+  const asked = mockModels.BoardPost.listBoardPostsByYear.mock.calls.map(([key]) => key);
+  expect(asked.map((k) => k.gradYear).sort()).toEqual([1995, 2008]);
+  const days = (Date.now() - Date.parse(asked[0].createdAt.gt)) / (24 * 60 * 60 * 1000);
+  expect(days).toBeCloseTo(30, 1);
 });
 
 it('書き込みは、自分の登録の卒業年と番号で、前後の空白を除いて作る', async () => {
@@ -170,18 +191,20 @@ it('他人の書き込みは消せない。自分の書き込みは、本文と�
   expect(await call('deleteBoardPost', { postId: 'none' })).toEqual({ ok: false, reason: 'notFound' });
 });
 
-it('通報できるのは、同じ年の消されていない書き込みだけ', async () => {
+it('通報できるのは、消されていない書き込み。ほかの年のものも通報できる', async () => {
   posts = {
     p1: post('p1', { authorId: 'sub-2' }),
-    other: post('other', { gradYear: 1995 }),
+    other: post('other', { gradYear: 1995, authorId: 'sub-2' }),
     gone: post('gone', { deleted: true }),
   };
-  for (const postId of ['other', 'gone', 'none']) {
+  for (const postId of ['gone', 'none']) {
     expect(await call('reportBoardPost', { postId })).toEqual({ ok: false, reason: 'notFound' });
   }
   expect(mockModels.BoardReport.create).not.toHaveBeenCalled();
-  expect(await call('reportBoardPost', { postId: 'p1' })).toEqual({ ok: true });
-  expect(mockModels.BoardReport.create).toHaveBeenCalledWith({ postId: 'p1', reporterId: 'sub-1' });
+  for (const postId of ['p1', 'other']) {
+    expect(await call('reportBoardPost', { postId })).toEqual({ ok: true });
+    expect(mockModels.BoardReport.create).toHaveBeenCalledWith({ postId, reporterId: 'sub-1' });
+  }
 });
 
 it('近況は空白を除いて保存し、更新した日を入れる。空なら消す。201字は断る', async () => {

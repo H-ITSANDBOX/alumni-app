@@ -7,7 +7,9 @@ import {
   canUseBoard,
   checkText,
   NOTE_MAX,
+  RECENT_DAYS,
   toThreads,
+  toYearSummaries,
   validatePost,
   type BoardMember,
   type PostRow,
@@ -64,6 +66,8 @@ export const handler = async (event: BoardEvent) => {
   switch (fieldName) {
     case 'listBoard':
       return listBoard(client, caller, event.arguments as Schema['listBoard']['args']);
+    case 'listBoardYears':
+      return listYears(client);
     case 'createBoardPost':
       return createPost(client, caller, event.arguments as Schema['createBoardPost']['args']);
     case 'deleteBoardPost':
@@ -101,6 +105,16 @@ async function listBoard(client: DataClient, caller: Caller, args: Schema['listB
   return { year, threads, nextToken: rest.length > PAGE_SIZE ? threads[threads.length - 1].createdAt : null };
 }
 
+// 入口に出す、卒業年ごとの登録人数と最近の書き込みの数。名前や本文は返さない。
+// 書き込みは、登録のある卒業年だけを、年ごとの索引で最近の分だけ読む（古い書き込みが増えても重くならない）
+async function listYears(client: DataClient) {
+  const since = new Date(Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const members = await listAllMembers(client);
+  const years = [...new Set(members.map((m) => m.gradYear))];
+  const posts = (await Promise.all(years.map((year) => listAllBoardPosts(client, year, since)))).flat();
+  return toYearSummaries(members, posts);
+}
+
 async function createPost(client: DataClient, caller: Caller, args: Schema['createBoardPost']['args']) {
   const year = boardYearToWrite(caller.groups, caller.me);
   if (year === null) return refuse('notAllowed');
@@ -124,9 +138,10 @@ async function deletePost(client: DataClient, caller: Caller, args: Schema['dele
   return ok;
 }
 
+// 読める書き込みは、ほかの卒業年のものも通報できる
 async function reportPost(client: DataClient, caller: Caller, args: Schema['reportBoardPost']['args']) {
   const post = await getPost(client, args.postId);
-  if (!post || post.deleted || post.gradYear !== caller.me?.gradYear) return refuse('notFound');
+  if (!post || post.deleted) return refuse('notFound');
   const created = await client.models.BoardReport.create({ postId: post.id, reporterId: caller.sub });
   throwIfErrors(created.errors, '通報できませんでした');
   await notifyAdmin();

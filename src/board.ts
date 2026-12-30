@@ -1,8 +1,9 @@
-import type { Thread } from '../amplify/functions/shared/board-logic';
+import type { Thread, YearSummary } from '../amplify/functions/shared/board-logic';
 import { getClient, throwIfErrors } from './api';
 
 // 画面から掲示板を使うときは、必ずこのファイルの関数を使う
 export type BoardThread = Thread;
+export type BoardYearSummary = YearSummary;
 export type BoardPage = { year: number | null; threads: BoardThread[]; nextToken: string | null };
 export type BoardReport = { id: string; postId: string; postBody: string; postGradYear: number; createdAt: string };
 
@@ -18,7 +19,7 @@ function throwIfRefused(res: Result) {
   }
 }
 
-// gradYear を選べるのは会長だけ（会員が指定しても、裏側は自分の年を返す）
+// gradYear を選ばなければ、自分の卒業年が返る
 export async function loadBoard(gradYear?: number, nextToken?: string): Promise<BoardPage> {
   const res = await getClient().queries.listBoard(
     { gradYear: gradYear ?? null, nextToken: nextToken ?? null },
@@ -38,6 +39,14 @@ export async function loadBoard(gradYear?: number, nextToken?: string): Promise<
     })),
     nextToken: next ?? null,
   };
+}
+
+// 卒業年ごとの登録人数と、最近の書き込みの数。何も無い年は入っていない
+export async function loadBoardYears(): Promise<BoardYearSummary[]> {
+  const res = await getClient().queries.listBoardYears(userPool);
+  throwIfErrors(res.errors);
+  if (!res.data) throw new Error('卒業年ごとの様子を読めませんでした');
+  return res.data.map(({ year, members, recent }) => ({ year, members, recent }));
 }
 
 // parentId を付けると返事になる

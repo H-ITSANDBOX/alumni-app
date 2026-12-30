@@ -65,7 +65,9 @@ it('名前の下に近況と更新日が出る。近況が無い人には出な�
     { name: '山田 太郎', gradYear: 2008, seminar: '品質管理', note: null, noteUpdatedAt: null },
   ]);
   await render(<Members />);
-  expect(await screen.findByText('「来春に帰省します」 2026年12月20日')).toBeTruthy();
+  expect(await screen.findByText('「来春に帰省します」')).toBeTruthy();
+  // 日付は別の行にして、途中で折り返さないようにする
+  expect(screen.getByText('2026年12月20日 更新')).toBeTruthy();
   expect(screen.getAllByText(/「/)).toHaveLength(1);
 });
 

@@ -35,6 +35,8 @@ it('ホーム画面に置く案内の題', () => {
   expect(screens.install.title).toBe('ホーム画面に置く');
 });
 
-it('卒業年の掲示板の題', () => {
+it('掲示板の入口・各年・書く画面の題', () => {
   expect(screens.board.title).toBe('卒業年の掲示板');
+  expect(screens['board-year'].title).toBe('卒業年の掲示板');
+  expect(screens['board-write'].title).toBe('掲示板に書く');
 });

@@ -120,6 +120,11 @@ const schema = a
       threads: a.ref('BoardThread').required().array().required(),
       nextToken: a.string(),
     }),
+    BoardYear: a.customType({
+      year: a.integer().required(),
+      members: a.integer().required(),
+      recent: a.integer().required(),
+    }),
     BoardResult: a.customType({ ok: a.boolean().required(), reason: a.string() }),
     BoardReportView: a.customType({
       id: a.id().required(),
@@ -187,6 +192,11 @@ const schema = a
       .query()
       .arguments({ gradYear: a.integer(), nextToken: a.string() })
       .returns(a.ref('BoardPage').required())
+      .authorization((allow) => [allow.groups(['members', 'admins'])])
+      .handler(a.handler.function(boardApi)),
+    listBoardYears: a
+      .query()
+      .returns(a.ref('BoardYear').required().array().required())
       .authorization((allow) => [allow.groups(['members', 'admins'])])
       .handler(a.handler.function(boardApi)),
     createBoardPost: a

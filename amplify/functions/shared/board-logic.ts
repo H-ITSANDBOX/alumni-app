@@ -3,6 +3,10 @@ import { byYearThenName, toPublicMembers, type PublicMember } from './member-log
 
 export const NOTE_MAX = 200;
 export const POST_MAX = 1000;
+// 掲示板の盛り上がりは、この日数の書き込みと返事の数で表す
+export const RECENT_DAYS = 30;
+// 1人か2人の年は、公開を選んだ人だけを数える（「公開しない」人がいると分かってしまわないため）
+export const SMALL_YEAR = 3;
 export const DELETED_TEXT = 'この書き込みは消されました';
 
 export type BoardMember = {
@@ -46,14 +50,13 @@ export function canUseBoard(groups: string[], me: BoardMember | null): boolean {
   return groups.includes('admins') || (groups.includes('members') && me?.status === 'approved');
 }
 
-// 会員は自分の卒業年だけ（頼まれた年は無視する）。会長は年を選べて、選ばなければ自分の年
+// 承認された会員と会長は、どの卒業年も読める。年を選ばなければ自分の年
 export function boardYearToRead(groups: string[], me: BoardMember | null, requested: number | null): number | null {
   if (!canUseBoard(groups, me)) return null;
-  if (groups.includes('admins') && requested !== null) return requested;
-  return me?.gradYear ?? null;
+  return requested ?? me?.gradYear ?? null;
 }
 
-// 会長も、書けるのは自分の登録の卒業年だけ
+// 書けるのは、会長も含めて自分の登録の卒業年だけ
 export function boardYearToWrite(groups: string[], me: BoardMember | null): number | null {
   return canUseBoard(groups, me) ? (me?.gradYear ?? null) : null;
 }
@@ -137,6 +140,23 @@ export function toPublicMembersWithNotes(
   return members
     .flatMap((m) => toPublicMembers([m]).map((p) => ({ ...p, ...notes.get(m.id) })))
     .sort(byYearThenName);
+}
+
+export type YearSummary = { year: number; members: number; recent: number };
+
+// 入口に出す、卒業年ごとの登録人数と最近の書き込みの数。どちらも0の年は入れない。
+// 数えるのは承認済みの人。posts は、数えたい期間の書き込みと返事
+export function toYearSummaries(members: BoardMember[], posts: PostRow[]): YearSummary[] {
+  const approved = members.filter((m) => m.status === 'approved');
+  const live = posts.filter((p) => !p.deleted);
+  const years = [...new Set([...approved, ...live].map((x) => x.gradYear))].sort((a, b) => a - b);
+  return years
+    .map((year) => {
+      const all = approved.filter((m) => m.gradYear === year);
+      const counted = all.length >= SMALL_YEAR ? all : all.filter((m) => m.isPublic);
+      return { year, members: counted.length, recent: live.filter((p) => p.gradYear === year).length };
+    })
+    .filter((y) => y.members > 0 || y.recent > 0);
 }
 
 // since より後の、自分の卒業年の自分以外の書き込みがある人に送る

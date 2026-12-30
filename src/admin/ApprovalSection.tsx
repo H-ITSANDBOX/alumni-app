@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ConfirmRow } from '../components/ConfirmRow';
-import { Button, ui } from '../components/ui';
+import { Button, NoteText, ui } from '../components/ui';
 import { clearMemberNote, listAllMembers, reviewMember, type MyMember } from '../members';
 
 type Action = 'approve' | 'reject' | 'cancel';
@@ -64,6 +64,12 @@ export function ApprovalSection() {
     <View key={m.id} style={ui.item}>
       <Text style={ui.itemTitle}>{m.name}</Text>
       <Text>{`${m.gradYear}年卒 ／ ${m.seminar} ／ ${m.email}`}</Text>
+      {m.status === 'approved' && m.note ? (
+        <View>
+          <Text style={ui.hint}>近況</Text>
+          <NoteText note={m.note} updatedAt={m.noteUpdatedAt} />
+        </View>
+      ) : null}
       {asking?.id === m.id ? (
         <ConfirmRow
           question={`本当に${WORDS[asking.action].verb}しますか？${asking.action === 'approve' ? '' : ERASE_NOTE}`}

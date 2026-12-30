@@ -1,6 +1,7 @@
 import { Link, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { formatDate } from '../format';
 import { COLORS } from '../hp/theme';
 
 // どの画面でも使う部品と見た目
@@ -17,17 +18,18 @@ export function Page({ children }: { children: ReactNode }) {
   );
 }
 
-type ButtonProps = { label: string; onPress: () => void; danger?: boolean; disabled?: boolean };
-export function Button({ label, onPress, danger, disabled }: ButtonProps) {
+// quiet は、めったに使わない操作（通報など）のための、塗りつぶさない目立たない形
+type ButtonProps = { label: string; onPress: () => void; danger?: boolean; quiet?: boolean; disabled?: boolean };
+export function Button({ label, onPress, danger, quiet, disabled }: ButtonProps) {
   return (
     <Pressable
       role="button"
       accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      style={[ui.button, danger && ui.danger, disabled && ui.disabled]}
+      style={[ui.button, danger && ui.danger, quiet && ui.quiet, disabled && ui.disabled]}
     >
-      <Text style={ui.buttonText}>{label}</Text>
+      <Text style={[ui.buttonText, quiet && ui.quietText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -73,6 +75,16 @@ export function Checkbox({ label, checked, onChange }: CheckboxProps) {
       <Text style={ui.checkMark}>{checked ? '☑' : '☐'}</Text>
       <Text style={ui.checkLabel}>{label}</Text>
     </Pressable>
+  );
+}
+
+// 近況の本文と更新した日。日付が途中で折り返さないように、別の行に分ける
+export function NoteText({ note, updatedAt }: { note: string; updatedAt?: string | null }) {
+  return (
+    <View>
+      <Text style={ui.hint}>{`「${note}」`}</Text>
+      {updatedAt ? <Text style={ui.hint}>{`${formatDate(updatedAt)} 更新`}</Text> : null}
+    </View>
   );
 }
 
@@ -125,8 +137,10 @@ export const ui = StyleSheet.create({
   checkLabel: { fontSize: 16, flexShrink: 1 },
   button: { backgroundColor: COLORS.navy, minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999 },
   danger: { backgroundColor: '#B03A2E' },
+  quiet: { backgroundColor: 'transparent', paddingLeft: 0, paddingRight: 16 },
   disabled: { opacity: 0.5 },
   buttonText: { color: '#fff', fontSize: 16, textAlign: 'center' },
+  quietText: { color: COLORS.muted, fontSize: 14, textDecorationLine: 'underline' },
   linkButton: {
     padding: 14,
     minHeight: 44,

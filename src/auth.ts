@@ -9,6 +9,7 @@ import {
   signOut,
   signUp,
 } from 'aws-amplify/auth';
+import { clearBoardDraft } from './boardDraft';
 import { LOGIN_OPTIONS } from './loginOptions';
 
 // 登録とログインは、必ずこのファイルの関数を使う
@@ -91,6 +92,7 @@ export async function confirmPasswordReset(email: string, code: string, newPassw
 }
 
 export async function logout(): Promise<void> {
+  clearBoardDraft();
   await signOut();
 }
 
