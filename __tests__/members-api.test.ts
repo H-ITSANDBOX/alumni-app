@@ -73,7 +73,7 @@ it('近況とメールの設定を保存する。裏側が断ったら、理由�
   await saveMyNote(' 元気です ');
   await setBoardMail(false);
   expect(mockNote).toHaveBeenCalledWith({ note: '元気です' }, { authMode: 'userPool' });
-  expect(mockMail).toHaveBeenCalledWith({ on: false }, { authMode: 'userPool' });
+  expect(mockMail).toHaveBeenCalledWith({ enabled: false }, { authMode: 'userPool' });
   mockNote.mockResolvedValue({ data: { ok: false, reason: 'tooLong' } });
   await expect(saveMyNote('長い')).rejects.toThrow('tooLong');
 });

@@ -314,7 +314,7 @@ async function checkBoard(stamp: number, password: string) {
     await as(waiting, async () => {
       await recordDenied('承認待ちの人は掲示板を読めない', () => client.queries.listBoard({}, userPool));
       await recordDenied('承認待ちの人は掲示板に書けない', () =>
-        client.mutations.createBoardPost({ body: text('承認待ち') }, userPool),
+        client.mutations.writeBoardPost({ body: text('承認待ち') }, userPool),
       );
       await recordDenied('承認待ちの人は近況を書けない', () =>
         client.mutations.saveMyNote({ note: text('承認待ちの近況') }, userPool),
@@ -364,7 +364,7 @@ async function checkBoard(stamp: number, password: string) {
 
     const bPostId = await as(b, async () => {
       record('同じ卒業年の会員は、書き込みを読める', (await thread(deletedId))?.body === text('Aが消す書き込み'));
-      const res = await client.mutations.deleteBoardPost({ postId: deletedId }, userPool);
+      const res = await client.mutations.removeBoardPost({ postId: deletedId }, userPool);
       record(
         'ほかの人の書き込みは消せない',
         !res.errors?.length && res.data?.ok === false && res.data.reason === 'notAllowed' &&
@@ -384,12 +384,12 @@ async function checkBoard(stamp: number, password: string) {
         '会員は、卒業年ごとの登録人数と書き込みの数を読める',
         (years.find((y) => y.year === 2008)?.recent ?? 0) >= 2,
       );
-      const reply = await client.mutations.createBoardPost({ body: text('ほかの年への返事'), parentId: keptId }, userPool);
+      const reply = await client.mutations.writeBoardPost({ body: text('ほかの年への返事'), parentId: keptId }, userPool);
       record(
         'ほかの卒業年の書き込みに返事は付けられない',
         !reply.errors?.length && reply.data?.ok === false && reply.data.reason === 'badParent',
       );
-      const removed = await client.mutations.deleteBoardPost({ postId: keptId }, userPool);
+      const removed = await client.mutations.removeBoardPost({ postId: keptId }, userPool);
       record('ほかの卒業年の書き込みは消せない', !removed.errors?.length && removed.data?.ok === false);
       const res = await client.mutations.reportBoardPost({ postId: keptId }, userPool);
       record('ほかの卒業年の書き込みも通報できる', !res.errors?.length && res.data?.ok === true);
@@ -411,7 +411,7 @@ async function checkBoard(stamp: number, password: string) {
         client.queries.listBoardYears(userPool),
       );
       await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板に書けない', () =>
-        client.mutations.createBoardPost({ body: text('承認待ちに戻った直後') }, userPool),
+        client.mutations.writeBoardPost({ body: text('承認待ちに戻った直後') }, userPool),
       );
       await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、近況を書けない', () =>
         client.mutations.saveMyNote({ note: text('承認待ちに戻った直後の近況') }, userPool),

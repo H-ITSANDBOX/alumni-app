@@ -75,11 +75,11 @@ beforeEach(() => {
 it.each([
   ['listBoard', {}],
   ['listBoardYears', {}],
-  ['createBoardPost', { body: 'こんにちは' }],
-  ['deleteBoardPost', { postId: 'p1' }],
+  ['writeBoardPost', { body: 'こんにちは' }],
+  ['removeBoardPost', { postId: 'p1' }],
   ['reportBoardPost', { postId: 'p1' }],
   ['saveMyNote', { note: '元気です' }],
-  ['setBoardMail', { on: false }],
+  ['setBoardMail', { enabled: false }],
 ])('承認待ちの人は %s を使えない', async (fieldName, args) => {
   posts = { p1: post('p1', { authorId: 'pending' }) };
   await expect(call(fieldName, args, 'pending')).rejects.toThrow('Unauthorized');
@@ -148,7 +148,7 @@ it('卒業年ごとの様子は、数だけを返し、登録のある年のこ�
 });
 
 it('書き込みは、自分の登録の卒業年と番号で、前後の空白を除いて作る', async () => {
-  expect(await call('createBoardPost', { body: '  こんにちは \n', gradYear: 1995 })).toEqual({ ok: true });
+  expect(await call('writeBoardPost', { body: '  こんにちは \n', gradYear: 1995 })).toEqual({ ok: true });
   expect(mockModels.BoardPost.create).toHaveBeenCalledWith({
     gradYear: 2008,
     authorId: 'sub-1',
@@ -159,7 +159,7 @@ it('書き込みは、自分の登録の卒業年と番号で、前後の空白�
 
 it('返事は、同じ年の書き込みに付けられる', async () => {
   posts = { p1: post('p1') };
-  expect(await call('createBoardPost', { body: 'いいね', parentId: 'p1' })).toEqual({ ok: true });
+  expect(await call('writeBoardPost', { body: 'いいね', parentId: 'p1' })).toEqual({ ok: true });
   expect(mockModels.BoardPost.create).toHaveBeenCalledWith(expect.objectContaining({ parentId: 'p1' }));
 });
 
@@ -168,27 +168,27 @@ it.each([
   ['ほかの年の書き込み', 'other'],
 ])('%sへの返事は断る', async (_, parentId) => {
   posts = { other: post('other', { gradYear: 1995 }) };
-  expect(await call('createBoardPost', { body: 'いいね', parentId })).toEqual({ ok: false, reason: 'badParent' });
+  expect(await call('writeBoardPost', { body: 'いいね', parentId })).toEqual({ ok: false, reason: 'badParent' });
   expect(mockModels.BoardPost.create).not.toHaveBeenCalled();
 });
 
 it('1001字の書き込みは作らない', async () => {
-  expect(await call('createBoardPost', { body: 'あ'.repeat(1001) })).toEqual({ ok: false, reason: 'tooLong' });
+  expect(await call('writeBoardPost', { body: 'あ'.repeat(1001) })).toEqual({ ok: false, reason: 'tooLong' });
   expect(mockModels.BoardPost.create).not.toHaveBeenCalled();
 });
 
 it('登録の無い会長は、書き込めない', async () => {
-  expect(await admin('createBoardPost', { body: 'こんにちは' })).toEqual({ ok: false, reason: 'notAllowed' });
+  expect(await admin('writeBoardPost', { body: 'こんにちは' })).toEqual({ ok: false, reason: 'notAllowed' });
   expect(mockModels.BoardPost.create).not.toHaveBeenCalled();
 });
 
 it('他人の書き込みは消せない。自分の書き込みは、本文と書いた人を消して残す', async () => {
   posts = { mine: post('mine'), theirs: post('theirs', { authorId: 'sub-2' }) };
-  expect(await call('deleteBoardPost', { postId: 'theirs' })).toEqual({ ok: false, reason: 'notAllowed' });
+  expect(await call('removeBoardPost', { postId: 'theirs' })).toEqual({ ok: false, reason: 'notAllowed' });
   expect(mockModels.BoardPost.update).not.toHaveBeenCalled();
-  expect(await call('deleteBoardPost', { postId: 'mine' })).toEqual({ ok: true });
+  expect(await call('removeBoardPost', { postId: 'mine' })).toEqual({ ok: true });
   expect(mockModels.BoardPost.update).toHaveBeenCalledWith({ id: 'mine', body: null, authorId: null, deleted: true });
-  expect(await call('deleteBoardPost', { postId: 'none' })).toEqual({ ok: false, reason: 'notFound' });
+  expect(await call('removeBoardPost', { postId: 'none' })).toEqual({ ok: false, reason: 'notFound' });
 });
 
 it('通報できるのは、消されていない書き込み。ほかの年のものも通報できる', async () => {
@@ -222,11 +222,11 @@ it('近況は空白を除いて保存し、更新した日を入れる。空な�
 });
 
 it('週1回のメールの設定は、自分の登録に保存する', async () => {
-  expect(await call('setBoardMail', { on: false })).toEqual({ ok: true });
+  expect(await call('setBoardMail', { enabled: false })).toEqual({ ok: true });
   expect(mockModels.Member.update).toHaveBeenCalledWith({ id: 'sub-1', boardMail: false });
 });
 
-it.each(['listBoardReports', 'resolveBoardReport'])('%s は会長だけ', async (fieldName) => {
+it.each(['listReportedPosts', 'resolveBoardReport'])('%s は会長だけ', async (fieldName) => {
   await expect(call(fieldName, { reportId: 'r1', removePost: true })).rejects.toThrow('Unauthorized');
   expect(mockModels.BoardReport.list).not.toHaveBeenCalled();
   expect(mockModels.BoardReport.update).not.toHaveBeenCalled();
@@ -245,7 +245,7 @@ it('通報の一覧は、まだ決めていないもので、書き込みが残�
   mockModels.BoardReport.list.mockResolvedValue({
     data: [report('r1', 'p1'), report('r2', 'gone'), report('r3', 'p1', { resolved: true }), report('r4', 'none')],
   });
-  expect(await admin('listBoardReports')).toEqual([
+  expect(await admin('listReportedPosts')).toEqual([
     { id: 'r1', postId: 'p1', postBody: '本文p1', postGradYear: 2008, createdAt: '2026-12-02T00:00:00.000Z' },
   ]);
 });

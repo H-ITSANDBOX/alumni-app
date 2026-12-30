@@ -48,9 +48,9 @@ export const handler = async (event: BoardEvent) => {
   const client = await dataClient;
 
   // 通報の確認と、会員の近況を消すのは会長だけ
-  if (fieldName === 'listBoardReports' || fieldName === 'resolveBoardReport' || fieldName === 'clearMemberNote') {
+  if (fieldName === 'listReportedPosts' || fieldName === 'resolveBoardReport' || fieldName === 'clearMemberNote') {
     if (!groups.includes('admins')) throw new Error('Unauthorized');
-    if (fieldName === 'listBoardReports') return listReports(client);
+    if (fieldName === 'listReportedPosts') return listReports(client);
     if (fieldName === 'clearMemberNote') {
       return clearNote(client, event.arguments as Schema['clearMemberNote']['args']);
     }
@@ -68,10 +68,10 @@ export const handler = async (event: BoardEvent) => {
       return listBoard(client, caller, event.arguments as Schema['listBoard']['args']);
     case 'listBoardYears':
       return listYears(client);
-    case 'createBoardPost':
-      return createPost(client, caller, event.arguments as Schema['createBoardPost']['args']);
-    case 'deleteBoardPost':
-      return deletePost(client, caller, event.arguments as Schema['deleteBoardPost']['args']);
+    case 'writeBoardPost':
+      return createPost(client, caller, event.arguments as Schema['writeBoardPost']['args']);
+    case 'removeBoardPost':
+      return deletePost(client, caller, event.arguments as Schema['removeBoardPost']['args']);
     case 'reportBoardPost':
       return reportPost(client, caller, event.arguments as Schema['reportBoardPost']['args']);
     case 'saveMyNote':
@@ -115,7 +115,7 @@ async function listYears(client: DataClient) {
   return toYearSummaries(members, posts);
 }
 
-async function createPost(client: DataClient, caller: Caller, args: Schema['createBoardPost']['args']) {
+async function createPost(client: DataClient, caller: Caller, args: Schema['writeBoardPost']['args']) {
   const year = boardYearToWrite(caller.groups, caller.me);
   if (year === null) return refuse('notAllowed');
 
@@ -130,7 +130,7 @@ async function createPost(client: DataClient, caller: Caller, args: Schema['crea
   return ok;
 }
 
-async function deletePost(client: DataClient, caller: Caller, args: Schema['deleteBoardPost']['args']) {
+async function deletePost(client: DataClient, caller: Caller, args: Schema['removeBoardPost']['args']) {
   const post = await getPost(client, args.postId);
   if (!post) return refuse('notFound');
   if (!canDeletePost(post, caller.sub, caller.groups)) return refuse('notAllowed');
@@ -185,7 +185,7 @@ async function clearNote(client: DataClient, args: Schema['clearMemberNote']['ar
 
 async function setMail(client: DataClient, caller: Caller, args: Schema['setBoardMail']['args']) {
   if (!caller.me) return refuse('notAllowed');
-  const updated = await client.models.Member.update({ id: caller.sub, boardMail: args.on });
+  const updated = await client.models.Member.update({ id: caller.sub, boardMail: args.enabled });
   throwIfErrors(updated.errors, 'メールの設定を保存できませんでした');
   return ok;
 }

@@ -8,10 +8,10 @@ const mockReport = jest.fn();
 const mockResolve = jest.fn();
 jest.mock('aws-amplify/data', () => ({
   generateClient: () => ({
-    queries: { listBoard: mockList, listBoardReports: mockReports },
+    queries: { listBoard: mockList, listReportedPosts: mockReports },
     mutations: {
-      createBoardPost: mockCreate,
-      deleteBoardPost: mockDelete,
+      writeBoardPost: mockCreate,
+      removeBoardPost: mockDelete,
       reportBoardPost: mockReport,
       resolveBoardReport: mockResolve,
     },

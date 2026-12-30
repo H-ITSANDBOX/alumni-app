@@ -199,13 +199,13 @@ const schema = a
       .returns(a.ref('BoardYear').required().array().required())
       .authorization((allow) => [allow.groups(['members', 'admins'])])
       .handler(a.handler.function(boardApi)),
-    createBoardPost: a
+    writeBoardPost: a
       .mutation()
       .arguments({ body: a.string().required(), parentId: a.id() })
       .returns(a.ref('BoardResult').required())
       .authorization((allow) => [allow.groups(['members', 'admins'])])
       .handler(a.handler.function(boardApi)),
-    deleteBoardPost: a
+    removeBoardPost: a
       .mutation()
       .arguments({ postId: a.id().required() })
       .returns(a.ref('BoardResult').required())
@@ -225,13 +225,13 @@ const schema = a
       .handler(a.handler.function(boardApi)),
     setBoardMail: a
       .mutation()
-      .arguments({ on: a.boolean().required() })
+      .arguments({ enabled: a.boolean().required() })
       .returns(a.ref('BoardResult').required())
       .authorization((allow) => [allow.groups(['members', 'admins'])])
       .handler(a.handler.function(boardApi)),
 
     // 通報の確認（会長だけ）
-    listBoardReports: a
+    listReportedPosts: a
       .query()
       .returns(a.ref('BoardReportView').required().array().required())
       .authorization((allow) => [allow.group('admins')])

@@ -96,7 +96,7 @@ export async function saveMyNote(note: string): Promise<void> {
 }
 
 export async function setBoardMail(on: boolean): Promise<void> {
-  const res = await getClient().mutations.setBoardMail({ on }, userPool);
+  const res = await getClient().mutations.setBoardMail({ enabled: on }, userPool);
   throwIfErrors(res.errors);
   if (!res.data?.ok) {
     throw new Error(res.data?.reason ?? '不明');

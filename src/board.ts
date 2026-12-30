@@ -52,12 +52,12 @@ export async function loadBoardYears(): Promise<BoardYearSummary[]> {
 // parentId を付けると返事になる
 export async function postToBoard(body: string, parentId?: string): Promise<void> {
   throwIfRefused(
-    await getClient().mutations.createBoardPost({ body: body.trim(), parentId: parentId ?? null }, userPool),
+    await getClient().mutations.writeBoardPost({ body: body.trim(), parentId: parentId ?? null }, userPool),
   );
 }
 
 export async function deleteFromBoard(postId: string): Promise<void> {
-  throwIfRefused(await getClient().mutations.deleteBoardPost({ postId }, userPool));
+  throwIfRefused(await getClient().mutations.removeBoardPost({ postId }, userPool));
 }
 
 export async function reportPost(postId: string): Promise<void> {
@@ -66,7 +66,7 @@ export async function reportPost(postId: string): Promise<void> {
 
 // ここから下は admins だけが使える
 export async function listReports(): Promise<BoardReport[]> {
-  const res = await getClient().queries.listBoardReports(userPool);
+  const res = await getClient().queries.listReportedPosts(userPool);
   throwIfErrors(res.errors);
   return (res.data ?? []).map(({ id, postId, postBody, postGradYear, createdAt }) => ({
     id,
