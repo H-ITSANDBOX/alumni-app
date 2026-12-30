@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ApprovalSection } from '../../admin/ApprovalSection';
 import { InquirySection } from '../../admin/InquirySection';
+import { ReportSection } from '../../admin/ReportSection';
 import { SiteTextSection } from '../../admin/SiteTextSection';
 import { getAdminStatus, logout, type AdminStatus } from '../../auth';
 import { LoginForm } from '../../components/LoginForm';
@@ -106,6 +107,8 @@ export default function Admin() {
       {status === 'notAdmin' ? <Text style={ui.error}>このアカウントには管理の権限がありません</Text> : null}
       {status === 'admin' ? (
         <>
+          {/* 通報は、会員が増えても埋もれないように一番上に置く */}
+          <ReportSection />
           <ApprovalSection />
           <InquirySection />
           <Editor />

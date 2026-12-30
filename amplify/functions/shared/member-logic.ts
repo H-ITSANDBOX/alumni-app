@@ -14,7 +14,12 @@ export function toPublicMembers(rows: MemberRow[]): PublicMember[] {
   return rows
     .filter((r) => r.status === 'approved' && r.isPublic)
     .map(({ name, gradYear, seminar }) => ({ name, gradYear, seminar }))
-    .sort((a, b) => b.gradYear - a.gradYear || a.name.localeCompare(b.name, 'ja'));
+    .sort(byYearThenName);
+}
+
+// 一覧の並び順：卒業年の新しい順、同じ年は名前順
+export function byYearThenName(a: PublicMember, b: PublicMember): number {
+  return b.gradYear - a.gradYear || a.name.localeCompare(b.name, 'ja');
 }
 
 // Amplify の owner は「sub::ユーザー名」か「sub」の形

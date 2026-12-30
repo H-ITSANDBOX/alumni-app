@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getSession, logout } from '../auth';
+import { MemberExtras } from '../components/MemberExtras';
 import { ProfileForm } from '../components/ProfileForm';
 import { Button, Page, TextLink, ui } from '../components/ui';
 import { deleteMyRegistration, getMyMember, type MemberStatus, type MyMember } from '../members';
@@ -113,6 +114,17 @@ export default function Me() {
     <Page>
       {member ? <StatusMessage status={member.status} /> : null}
       {isAdmin ? <TextLink href="/admin" label="管理画面" /> : null}
+      {member?.status === 'approved' ? (
+        <MemberExtras
+          member={member}
+          onSaved={(change) =>
+            // 近況とメールの保存が重なっても片方が戻らないように、いまの値に足す
+            setState((now) =>
+              now.kind === 'ready' && now.member ? { ...now, member: { ...now.member, ...change } } : now,
+            )
+          }
+        />
+      ) : null}
       <Text style={ui.heading}>{member ? '登録した内容' : '同窓会に知らせる内容'}</Text>
       <Text>メールアドレス：{email}</Text>
       <ProfileForm member={member} onSaved={(saved) => setState({ ...state, member: saved })} />

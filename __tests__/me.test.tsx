@@ -1,16 +1,29 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import Me from '../src/app/me';
 import { getSession, logout } from '../src/auth';
-import { deleteMyRegistration, getMyMember, saveMyMember, type MyMember } from '../src/members';
+import {
+  deleteMyRegistration,
+  getMyMember,
+  saveMyMember,
+  saveMyNote,
+  setBoardMail,
+  type MyMember,
+} from '../src/members';
 
 jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), router: { replace: jest.fn() } }));
 jest.mock('../src/auth', () => ({ getSession: jest.fn(), logout: jest.fn() }));
-jest.mock('../src/members', () => ({ getMyMember: jest.fn(), saveMyMember: jest.fn(), deleteMyRegistration: jest.fn() }));
+jest.mock('../src/members', () => ({
+  getMyMember: jest.fn(),
+  saveMyMember: jest.fn(),
+  deleteMyRegistration: jest.fn(),
+  saveMyNote: jest.fn(),
+  setBoardMail: jest.fn(),
+}));
 
 const me: MyMember = {
   id: 'm1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理', email: 'a@example.com',
-  isPublic: true, shareContacts: '', status: 'pending',
+  isPublic: true, shareContacts: '', status: 'pending', note: '', noteUpdatedAt: null, boardMail: true,
 };
 beforeEach(() => {
   jest.resetAllMocks();
@@ -94,4 +107,98 @@ it('承認済みの人には、名前などを変えると承認し直しにな�
   expect(await screen.findByText('名前・卒業年・ゼミを変えると、もう一度会長の承認が必要になります')).toBeTruthy();
   await press('保存する');
   expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+});
+
+const approved: MyMember = { ...me, status: 'approved', note: '来春に帰省します', noteUpdatedAt: '2026-12-20T03:00:00.000Z' };
+const noteField = () => screen.getByLabelText('近況のひとこと');
+const mailBox = () => screen.getByRole('checkbox', { name: '掲示板の新しい書き込みをメールで受け取る' });
+
+it('承認済みなら、近況の欄・メールの設定・掲示板へのリンクが出る', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  await render(<Me />);
+  expect((await screen.findByLabelText('近況のひとこと')).props.value).toBe('来春に帰省します');
+  expect(screen.getByText('200字まで。同じ卒業年の会員が読めます')).toBeTruthy();
+  expect(within(mailBox()).getByText('☑')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '卒業年の掲示板へ' })).toBeTruthy();
+});
+
+it('承認待ちには、近況の欄もメールの設定も出ない', async () => {
+  await render(<Me />);
+  await screen.findByText('会長の承認をお待ちください');
+  expect(screen.queryByLabelText('近況のひとこと')).toBeNull();
+  expect(screen.queryByRole('checkbox', { name: '掲示板の新しい書き込みをメールで受け取る' })).toBeNull();
+  expect(screen.queryByRole('link', { name: '卒業年の掲示板へ' })).toBeNull();
+});
+
+it('公開しない設定の人には、近況がほかの会員に出ないと知らせる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue({ ...approved, isPublic: false });
+  await render(<Me />);
+  expect(await screen.findByText('いまは公開しない設定なので、近況はほかの会員に出ません')).toBeTruthy();
+});
+
+it('近況を保存できる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  jest.mocked(saveMyNote).mockResolvedValue();
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await fireEvent.changeText(noteField(), '転職しました');
+  await press('近況を保存');
+  expect(saveMyNote).toHaveBeenCalledWith('転職しました');
+  expect(await screen.findByText('近況を保存しました')).toBeTruthy();
+  expect(noteField().props.value).toBe('転職しました');
+});
+
+it('200字を超える近況は送らない', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await fireEvent.changeText(noteField(), 'あ'.repeat(201));
+  await press('近況を保存');
+  expect(await screen.findByText('近況は200字までにしてください')).toBeTruthy();
+  expect(saveMyNote).not.toHaveBeenCalled();
+});
+
+it('近況を保存できなければ、そう出て入力は残る', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  jest.mocked(saveMyNote).mockRejectedValue(new Error('不明'));
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await fireEvent.changeText(noteField(), '転職しました');
+  await press('近況を保存');
+  expect(await screen.findByText('保存できませんでした。もう一度押してください')).toBeTruthy();
+  expect(noteField().props.value).toBe('転職しました');
+});
+
+it('メールの受け取りを切り替えられる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  jest.mocked(setBoardMail).mockResolvedValue();
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await fireEvent.press(mailBox());
+  expect(setBoardMail).toHaveBeenCalledWith(false);
+  await fireEvent.press(mailBox());
+  expect(setBoardMail).toHaveBeenLastCalledWith(true);
+});
+
+it('メールの設定を保存できなければ、元に戻して知らせる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue(approved);
+  jest.mocked(setBoardMail).mockRejectedValue(new Error('不明'));
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await fireEvent.press(mailBox());
+  expect(await screen.findByText('保存できませんでした。もう一度押してください')).toBeTruthy();
+  expect(within(mailBox()).getByText('☑')).toBeTruthy();
+});
+
+it('登録の内容を保存しても、近況は出たままになる', async () => {
+  jest.mocked(getMyMember).mockResolvedValue({ ...approved, boardMail: false });
+  // 保存の結果には、近況とメールの設定は入らない
+  const { note, noteUpdatedAt, boardMail, ...saved } = approved;
+  jest.mocked(saveMyMember).mockResolvedValue(saved);
+  await render(<Me />);
+  await screen.findByLabelText('近況のひとこと');
+  await press('保存する');
+  expect(await screen.findByText('保存しました')).toBeTruthy();
+  expect(noteField().props.value).toBe('来春に帰省します');
+  expect(within(mailBox()).getByText('☐')).toBeTruthy();
 });

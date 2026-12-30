@@ -3,6 +3,7 @@
 //   登録：自分で始められる／自分の分だけ読める／自分で承認済みにできない／承認・一覧・取り消しは決めた人だけ
 //   会員の一覧：公開を選んだ承認済みの人の、名前・卒業年・ゼミだけが出る
 //   問い合わせ・HP の文章：読める人と書ける人が決めたとおり
+//   掲示板・近況：承認された会員が自分の卒業年だけ読み書きできる／取り消し・退会で書き込みが消える
 // 使い方（会長か確認役が実行）：
 //   $env:AWS_PROFILE='alumni-sb-admin'; npx tsx scripts/check-auth.ts
 // 試験用のユーザーとデータは最後に必ず消す。パスワードは画面にもログにも出さない。
@@ -13,15 +14,19 @@ import { Amplify } from 'aws-amplify';
 import { signIn, signOut } from 'aws-amplify/auth';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../amplify/data/resource';
+import { DELETED_TEXT } from '../amplify/functions/shared/board-logic';
 import { login, startRegistration } from '../src/auth';
+import { deleteFromBoard, loadBoard, loadBoardYears, postToBoard } from '../src/board';
 import { deleteInquiry, listInquiries, sendInquiry } from '../src/inquiries';
 import {
+  clearMemberNote,
   deleteMyRegistration,
   getMyMember,
   listAllMembers,
   listPublicMembers,
   reviewMember,
   saveMyMember,
+  saveMyNote,
 } from '../src/members';
 import { getNotice, listNotices } from '../src/notices';
 
@@ -254,6 +259,252 @@ async function checkMembers(stamp: number, password: string) {
   }
 }
 
+// 第2段階-1：卒業年の掲示板と近況
+async function checkBoard(stamp: number, password: string) {
+  const mail = (who: string) => `check-auth-board-${who}-${stamp}@example.com`;
+  const [admin, a, b, c, waiting] = ['admin', 'a', 'b', 'c', 'waiting'].map(mail);
+  const users = [admin, a, b, c, waiting];
+  const as = async <T>(email: string, action: () => Promise<T>): Promise<T> => {
+    await signIn({ username: email, password });
+    try {
+      return await action();
+    } finally {
+      await signOut();
+    }
+  };
+  const profile = (name: string, gradYear: string) => ({
+    name: `${name}${stamp}`,
+    gradYear,
+    seminar: '試験ゼミ',
+    isPublic: true,
+    shareContacts: '',
+  });
+  // 本文にはすべて stamp を入れる（片付けで探せるように）
+  const text = (what: string) => `権限確認 ${what} ${stamp}`;
+  // 作った書き込みの番号。消した形の行は本文が空になるので、作ってすぐ控える
+  const postIds: string[] = [];
+  const post = async (body: string) => {
+    await postToBoard(body);
+    const found = (await loadBoard()).threads.find((t) => t.body === body);
+    if (!found) throw new Error('書いた書き込みが掲示板に出ません');
+    postIds.push(found.id);
+    return found.id;
+  };
+  const thread = async (id: string, gradYear?: number) => (await loadBoard(gradYear)).threads.find((t) => t.id === id);
+  const erased = (t: { deleted: boolean; body: string } | undefined) => Boolean(t?.deleted) && t?.body === DELETED_TEXT;
+
+  try {
+    for (const u of users) {
+      aws(['cognito-idp', 'admin-create-user', '--user-pool-id', poolId, '--username', u, '--message-action', 'SUPPRESS',
+        '--user-attributes', `Name=email,Value=${u}`, 'Name=email_verified,Value=true']);
+      aws(['cognito-idp', 'admin-set-user-password', '--user-pool-id', poolId, '--username', u, '--password', password, '--permanent']);
+    }
+    aws(['cognito-idp', 'admin-add-user-to-group', '--user-pool-id', poolId, '--username', admin, '--group-name', 'admins']);
+
+    const aId = await as(a, async () => (await saveMyMember(profile('boardA', '2008'))).id);
+    const bId = await as(b, async () => (await saveMyMember(profile('boardB', '2008'))).id);
+    await as(c, () => saveMyMember(profile('boardC', '1995')));
+    await as(waiting, () => saveMyMember(profile('boardP', '2008')));
+    await as(admin, async () => {
+      const all = await listAllMembers();
+      for (const email of [a, b, c]) await reviewMember(all.find((m) => m.email === email)?.id ?? '', 'approve');
+    });
+
+    // 承認待ち
+    await as(waiting, async () => {
+      await recordDenied('承認待ちの人は掲示板を読めない', () => client.queries.listBoard({}, userPool));
+      await recordDenied('承認待ちの人は掲示板に書けない', () =>
+        client.mutations.writeBoardPost({ body: text('承認待ち') }, userPool),
+      );
+      await recordDenied('承認待ちの人は近況を書けない', () =>
+        client.mutations.saveMyNote({ note: text('承認待ちの近況') }, userPool),
+      );
+    });
+
+    const noteA = text('Aの近況');
+    const noteB = text('Bの近況');
+    const noteC = text('Cの近況');
+    await as(a, () => saveMyNote(noteA));
+    await as(b, () => saveMyNote(noteB));
+    await as(c, () => saveMyNote(noteC));
+    // 一覧に、その文の近況が出ているか
+    const listed = async (note: string) => (await listPublicMembers()).some((m) => m.note === note);
+
+    const { deletedId, keptId } = await as(a, async () => {
+      const ids = { deletedId: await post(text('Aが消す書き込み')), keptId: await post(text('Aが残す書き込み')) };
+      await recordDenied('会員は掲示板の表を直接読めない', () => client.models.BoardPost.list(userPool));
+      await recordDenied('会員は掲示板の表に直接は作れない', () =>
+        client.models.BoardPost.create({ gradYear: 2008, body: text('直接の作成') }, userPool),
+      );
+      await recordDenied('会員は通報の表を直接読めない', () => client.models.BoardReport.list(userPool));
+      await recordDenied('会員は通報の表に直接は作れない', () =>
+        client.models.BoardReport.create({ postId: text('直接の通報'), reporterId: 'x' }, userPool),
+      );
+      const list = await listPublicMembers();
+      const find = (name: string) => list.find((m) => m.name === `${name}${stamp}`);
+      record('同じ卒業年の人の近況は、会員の一覧に出る', find('boardB')?.note === noteB);
+      const other = find('boardC');
+      record(
+        'ほかの卒業年の人の近況は、会員の一覧に出ない',
+        Boolean(other) && !other?.note && !JSON.stringify(list).includes(noteC),
+      );
+      await recordDenied('会員は、ほかの人の近況を消せない', () =>
+        client.mutations.clearMemberNote({ memberId: bId }, userPool),
+      );
+      record('断られたあとも、近況は残っている', await listed(noteB));
+      return ids;
+    });
+
+    // 会長が近況を消す。あとの確認のために、B はもう一度書く
+    await as(admin, () => clearMemberNote(bId));
+    await as(a, async () => {
+      record('会長が消した近況は、同じ卒業年の会員の一覧に出ない', !(await listed(noteB)));
+    });
+    await as(b, () => saveMyNote(noteB));
+
+    const bPostId = await as(b, async () => {
+      record('同じ卒業年の会員は、書き込みを読める', (await thread(deletedId))?.body === text('Aが消す書き込み'));
+      const res = await client.mutations.removeBoardPost({ postId: deletedId }, userPool);
+      record(
+        'ほかの人の書き込みは消せない',
+        !res.errors?.length && res.data?.ok === false && res.data.reason === 'notAllowed' &&
+          (await thread(deletedId))?.deleted === false,
+      );
+      return post(text('Bの書き込み'));
+    });
+
+    await as(c, async () => {
+      const own = await loadBoard();
+      const asked = await loadBoard(2008);
+      const has = (page: typeof own, id: string) => page.threads.some((t) => t.id === id);
+      record('年を選ばなければ、自分の卒業年の書き込みだけが出る', own.year === 1995 && !has(own, keptId));
+      record('会員は、ほかの卒業年の掲示板を読める', asked.year === 2008 && has(asked, keptId) && has(asked, bPostId));
+      const years = await loadBoardYears();
+      record(
+        '会員は、卒業年ごとの登録人数と書き込みの数を読める',
+        (years.find((y) => y.year === 2008)?.recent ?? 0) >= 2,
+      );
+      const reply = await client.mutations.writeBoardPost({ body: text('ほかの年への返事'), parentId: keptId }, userPool);
+      record(
+        'ほかの卒業年の書き込みに返事は付けられない',
+        !reply.errors?.length && reply.data?.ok === false && reply.data.reason === 'badParent',
+      );
+      const removed = await client.mutations.removeBoardPost({ postId: keptId }, userPool);
+      record('ほかの卒業年の書き込みは消せない', !removed.errors?.length && removed.data?.ok === false);
+      const res = await client.mutations.reportBoardPost({ postId: keptId }, userPool);
+      record('ほかの卒業年の書き込みも通報できる', !res.errors?.length && res.data?.ok === true);
+    });
+
+    await as(a, () => deleteFromBoard(deletedId));
+    await as(b, async () => {
+      record('本人は書き込みを消せて、「消されました」になる', erased(await thread(deletedId)));
+    });
+
+    // 承認待ちに戻った直後：ログイン情報にはまだ会員のグループがあるので、board-api 自身の承認の確認を確かめられる
+    await as(b, async () => {
+      const changed = await saveMyMember(profile('boardB-renamed', '2008'));
+      record('掲示板の確認：名前を変えた人は承認待ちに戻る', changed.status === 'pending');
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板を読めない', () =>
+        client.queries.listBoard({}, userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、卒業年ごとの様子を読めない', () =>
+        client.queries.listBoardYears(userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、掲示板に書けない', () =>
+        client.mutations.writeBoardPost({ body: text('承認待ちに戻った直後') }, userPool),
+      );
+      await recordDenied('承認待ちに戻った直後（ログインし直す前）でも、近況を書けない', () =>
+        client.mutations.saveMyNote({ note: text('承認待ちに戻った直後の近況') }, userPool),
+      );
+    });
+
+    // 承認の取り消し。B は承認待ちに戻っているので、承認済みにしてから取り消す
+    await as(admin, () => reviewMember(bId, 'approve'));
+    await as(a, async () => {
+      record('取り消す前は、承認した人の近況が会員の一覧に出る', await listed(noteB));
+    });
+    await as(admin, () => reviewMember(bId, 'reject'));
+    await as(a, async () => {
+      record('承認を取り消された人の書き込みは「消されました」になる', erased(await thread(bPostId)));
+      record('承認を取り消された人の近況は、会員の一覧に出ない', !(await listed(noteB)));
+    });
+    await as(admin, async () => {
+      const revoked = (await listAllMembers()).find((m) => m.id === bId);
+      record('承認を取り消された人の近況は、登録からも消える', revoked?.note === '');
+    });
+    await as(b, () =>
+      recordDenied('承認を取り消された人は、掲示板を読めない', () => client.queries.listBoard({}, userPool)),
+    );
+
+    // 退会
+    await signIn({ username: a, password });
+    const left = await deleteMyRegistration();
+    await signOut().catch(() => undefined);
+    await as(admin, async () => {
+      record('退会した人の書き込みは「消されました」になる', left === 'done' && erased(await thread(keptId, 2008)));
+      // 同じ卒業年の会員がもう残っていないので、会長の側から確かめる
+      const all = await listAllMembers();
+      record('退会した人の近況は残らない', left === 'done' && !all.some((m) => m.id === aId || m.note === noteA));
+    });
+  } finally {
+    await signOut().catch(() => undefined);
+    try {
+      await as(admin, () => cleanUpBoard(String(stamp), users, postIds));
+    } catch {
+      // データが残ったまま「すべて期待どおり」にしない
+      record('掲示板の試験用のデータを消せた', false, 'check-auth の登録・書き込み・通報を確かめてください');
+    }
+    for (const u of users) {
+      try {
+        aws(['cognito-idp', 'admin-delete-user', '--user-pool-id', poolId, '--username', u]);
+      } catch {
+        // 退会の確認で消えた人と、作る前に止まった場合は消すものがない
+      }
+    }
+  }
+}
+
+// 掲示板の試験用のデータを、行ごと消す。admins でログインした状態で呼ぶ
+async function cleanUpBoard(stamp: string, users: string[], postIds: string[]) {
+  const ids = new Set(postIds);
+  let nextToken: string | null | undefined;
+  do {
+    const res: Awaited<ReturnType<typeof client.models.BoardPost.list>> = await client.models.BoardPost.list({
+      filter: { body: { contains: stamp } },
+      nextToken,
+      ...userPool,
+    });
+    if (res.errors?.length) throw new Error('書き込みを読めません');
+    for (const p of res.data) ids.add(p.id);
+    nextToken = res.nextToken;
+  } while (nextToken);
+
+  const members = (await listAllMembers()).filter((m) => users.includes(m.email));
+  const reporters = new Set(members.map((m) => m.id));
+  do {
+    const res: Awaited<ReturnType<typeof client.models.BoardReport.list>> = await client.models.BoardReport.list({
+      nextToken,
+      ...userPool,
+    });
+    if (res.errors?.length) throw new Error('通報を読めません');
+    for (const r of res.data) {
+      if (!ids.has(r.postId) && !reporters.has(r.reporterId) && !r.postId.includes(stamp)) continue;
+      const deleted = await client.models.BoardReport.delete({ id: r.id }, userPool);
+      if (deleted.errors?.length) throw new Error('通報を消せません');
+    }
+    nextToken = res.nextToken;
+  } while (nextToken);
+
+  for (const id of ids) {
+    const deleted = await client.models.BoardPost.delete({ id }, userPool);
+    if (deleted.errors?.length) throw new Error('書き込みを消せません');
+  }
+  for (const m of members) {
+    const deleted = await client.models.Member.delete({ id: m.id }, userPool);
+    if (deleted.errors?.length) throw new Error('登録を消せません');
+  }
+}
+
 async function main() {
   // 1. ゲストは読める
   const list = await client.models.Notice.list();
@@ -357,6 +608,7 @@ async function main() {
   }
 
   await checkMembers(stamp, password);
+  await checkBoard(stamp, password);
 
   const failed = results.filter((r) => !r.ok).length;
   console.log(failed === 0 ? 'すべて期待どおりでした' : `${failed} 件が期待と違いました`);

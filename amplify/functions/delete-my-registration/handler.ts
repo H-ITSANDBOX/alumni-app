@@ -4,7 +4,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import type { AppSyncIdentityCognito } from 'aws-lambda';
 import type { Schema } from '../../data/resource';
-import { createDataClient, throwIfErrors } from '../shared/data-client';
+import { createDataClient, eraseBoardDataOf, throwIfErrors } from '../shared/data-client';
 import { canDeleteRegistration } from '../shared/member-logic';
 
 const cognito = new CognitoIdentityProviderClient();
@@ -18,7 +18,9 @@ export const handler: Schema['deleteMyRegistration']['functionHandler'] = async 
   }
 
   const client = await dataClient;
-  // 会員の情報を先に消す。途中で止まってもログインはできるので、もう一度消せる
+  // 掲示板の書き込みと通報、会員の情報、ログインの順に消す。
+  // ログインは最後に消す。途中で止まってもログインはできるので、もう一度消せる
+  await eraseBoardDataOf(client, sub);
   const found = await client.models.Member.get({ id: sub });
   throwIfErrors(found.errors, '会員の情報を読めませんでした');
   if (found.data) {

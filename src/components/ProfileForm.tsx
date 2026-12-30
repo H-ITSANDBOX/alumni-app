@@ -26,7 +26,8 @@ export function ProfileForm({ member, onSaved }: Props) {
     try {
       const saved = await saveMyMember(form);
       setMessage('保存しました');
-      onSaved(saved);
+      // 近況とメールの設定は、前の値を残す（初めての登録は、近況なし・メールは受け取る）
+      onSaved({ note: '', noteUpdatedAt: null, boardMail: true, ...member, ...saved });
     } catch {
       setMessage('保存できませんでした。もう一度押してください');
     } finally {
