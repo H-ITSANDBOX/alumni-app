@@ -111,8 +111,9 @@ export default function Me() {
   }
 
   const { member, email, isAdmin } = state;
+  // 登録を直して承認待ちに変わったら、メニューを出すかを確かめ直す（key）
   return (
-    <Page footer={<MemberNav current="me" />}>
+    <Page footer={<MemberNav key={member?.status} current="me" />}>
       {member ? <StatusMessage status={member.status} /> : null}
       {isAdmin ? <TextLink href="/admin" label="管理画面" /> : null}
       {member?.status === 'approved' ? (

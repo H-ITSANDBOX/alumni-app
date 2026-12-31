@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatDate } from '../format';
 import { COLORS, SIZES } from '../hp/theme';
-import { webFont } from './webStyle';
+import { gridBackground, webFont } from './webStyle';
 
 // どの画面でも使う部品と見た目
 // footer は画面の下に固定する（下のメニュー）。中身と重ならないように、場所を分ける
@@ -12,10 +12,11 @@ export function Page({ children, footer }: { children: ReactNode; footer?: React
     <ScrollView
       testID="page"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={ui.container}
+      // 方眼の地は画面いっぱいに敷き、中身は中央の欄に置く
+      contentContainerStyle={[ui.content, gridBackground]}
       keyboardShouldPersistTaps="handled"
     >
-      {children}
+      <View style={ui.container}>{children}</View>
     </ScrollView>
   );
   if (!footer) return scroll;
@@ -136,6 +137,7 @@ const frame = { borderRadius: 0, borderWidth: SIZES.border, borderColor: COLORS.
 
 export const ui = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.white },
+  content: { flexGrow: 1 },
   container: { padding: 24, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   section: { gap: 12 },
   title: { ...navyText, fontSize: 22, fontWeight: 'bold' },
@@ -146,7 +148,7 @@ export const ui = StyleSheet.create({
   hint: { ...webFont, color: COLORS.muted, fontSize: 14, lineHeight: 20 },
   input: {
     ...webFont,
-    borderWidth: 1,
+    borderWidth: SIZES.border,
     borderColor: COLORS.navy,
     borderRadius: 0,
     backgroundColor: COLORS.white,
@@ -158,7 +160,7 @@ export const ui = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   checkRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 6, minHeight: SIZES.tap },
   checkMark: { fontSize: 24, color: COLORS.navy },
-  checkLabel: { ...webFont, fontSize: 16, flexShrink: 1 },
+  checkLabel: { ...navyText, fontSize: 16, flexShrink: 1 },
   button: { ...frame, backgroundColor: COLORS.navy, minHeight: SIZES.tap, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 18 },
   danger: { backgroundColor: COLORS.white, borderColor: COLORS.danger },
   quiet: { backgroundColor: 'transparent', borderWidth: 0, paddingLeft: 0, paddingRight: 16 },

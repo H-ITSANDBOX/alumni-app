@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Platform, StyleSheet } from 'react-native';
 import Admin from '../src/app/admin/index';
 import BoardEntrance from '../src/app/board';
@@ -7,6 +7,7 @@ import BoardYear from '../src/app/board-year';
 import Me from '../src/app/me';
 import Members from '../src/app/members';
 import { getAdminStatus, getSession } from '../src/auth';
+import { getMyMember, saveMyMember, type MyMember } from '../src/members';
 import { loadBoardAccess, type BoardAccess } from '../src/boardAccess';
 import { MemberNav } from '../src/components/MemberNav';
 import { memberNavItems } from '../src/memberNav';
@@ -18,7 +19,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('../src/boardAccess', () => ({ loadBoardAccess: jest.fn() }));
 jest.mock('../src/auth', () => ({ getSession: jest.fn(), getAdminStatus: jest.fn(), logout: jest.fn() }));
-jest.mock('../src/members', () => ({ listPublicMembers: jest.fn(), getMyMember: jest.fn() }));
+jest.mock('../src/members', () => ({ listPublicMembers: jest.fn(), getMyMember: jest.fn(), saveMyMember: jest.fn() }));
 
 const ok = (isAdmin: boolean): BoardAccess => ({ kind: 'ok', viewer: { isAdmin, ownYear: 2008 } });
 const keys = (access: BoardAccess) => memberNavItems(access).map((i) => i.key);
@@ -84,6 +85,28 @@ it.each([
   await render(<Screen />);
   await screen.findByTestId('member-nav');
   expect(item(current).props.accessibilityState.selected).toBe(true);
+});
+
+it('自分の情報を直して承認待ちに変わったら、下のメニューを消す', async () => {
+  const member: MyMember = {
+    id: 'm1', name: '山田 太郎', gradYear: 2008, seminar: '品質管理', email: 'a@example.com',
+    isPublic: true, shareContacts: '', status: 'approved', note: '', noteUpdatedAt: null, boardMail: true,
+  };
+  let access = ok(false);
+  jest.mocked(loadBoardAccess).mockImplementation(async () => access);
+  jest.mocked(getSession).mockResolvedValue({ signedIn: true, email: 'a@example.com', groups: ['members'] });
+  jest.mocked(getMyMember).mockResolvedValue(member);
+  jest.mocked(saveMyMember).mockImplementation(async () => {
+    access = { kind: 'waiting' };
+    return { ...member, seminar: 'OR', status: 'pending' };
+  });
+  await render(<Me />);
+  await screen.findByText('承認されています');
+  expect(await screen.findByTestId('member-nav')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('卒業研究室（ゼミ）'), 'OR');
+  await fireEvent.press(screen.getByRole('button', { name: '保存する' }));
+  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  await waitFor(() => expect(screen.queryByTestId('member-nav')).toBeNull());
 });
 
 it('承認待ちの人には「承認をお待ちください」が出て、下のメニューは出ない', async () => {

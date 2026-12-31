@@ -178,7 +178,7 @@ export default function BoardEntrance() {
 const styles = StyleSheet.create({
   overview: { gap: 6, padding: 12, borderWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  swatch: { width: 18, height: 18, borderWidth: 1 },
+  swatch: { width: 18, height: 18, borderWidth: SIZES.border },
   decade: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   // 人も書き込みも無い年は、枠だけにして控えめに出す

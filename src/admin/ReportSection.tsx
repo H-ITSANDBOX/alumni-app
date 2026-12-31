@@ -37,7 +37,7 @@ export function ReportSection() {
     <View style={ui.section}>
       <Text style={ui.heading}>通報</Text>
       {message ? <Text style={ui.message}>{message}</Text> : null}
-      {reports?.length === 0 ? <Text>通報はありません</Text> : null}
+      {reports?.length === 0 ? <Text style={ui.body}>通報はありません</Text> : null}
       {reports?.map((r) => (
         <View key={r.id} style={ui.item}>
           <Text style={ui.itemTitle}>{`${r.postGradYear}年卒の掲示板`}</Text>
