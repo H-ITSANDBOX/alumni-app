@@ -44,3 +44,9 @@ it('個人情報の要点は、本文と食い違わない', () => {
     { label: 'すべて見られる人', value: '会長' },
   ]);
 });
+
+it('登録で入れるものに、必須のゼミも書く', () => {
+  const input = { label: '入力', value: 'メール・名前・卒業年・ゼミ' };
+  expect(content.PUBLIC_PAGES.register.facts).toContainEqual(input);
+  expect(HOME.heroFacts).toContainEqual(input);
+});

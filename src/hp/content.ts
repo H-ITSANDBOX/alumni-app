@@ -68,7 +68,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, { title: string; lead: string; 
     lead: '連絡先を同窓会に知らせるための登録です。会長が卒業生であることを確かめて、承認します。',
     facts: [
       { label: '会費', value: '無料' },
-      { label: '入力', value: 'メール・名前・卒業年' },
+      { label: '入力', value: 'メール・名前・卒業年・ゼミ' },
       { label: '承認', value: '会長が確かめます' },
     ],
   },
@@ -78,6 +78,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, { title: string; lead: string; 
 
 // 誰でも見られるページの上の帯
 export const PUBLIC_CRUMB_HOME = 'トップ'; // パンくずの先頭
+export const PUBLIC_CRUMB_SEP = '＞'; // パンくずの区切り
 export const PUBLIC_NAV: { label: string; href: string }[] = [
   { label: '掲示板', href: '/board' },
   { label: 'お知らせ', href: '/notices' },
@@ -102,7 +103,7 @@ const heroFacts: Fact[] = [
   { label: '名称', value: '同窓会 再始動' },
   { label: '対象', value: '全卒業生・在学生' },
   { label: '会費', value: '無料' },
-  { label: '入力', value: 'メール・名前・卒業年' },
+  { label: '入力', value: 'メール・名前・卒業年・ゼミ' },
 ];
 
 const uses: { title: string; body: string; href: string }[] = [

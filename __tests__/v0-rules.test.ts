@@ -11,6 +11,12 @@ const parts = readdirSync(join(__dirname, '../src/v0/home'))
   .map((name) => read(join('home', name)));
 const src = [entry, ...parts].join('\n');
 
+// コメントを除いて、かな・漢字・全角の記号がある行を返す
+function japaneseLines(source: string) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  return code.split('\n').filter((line) => /[ぁ-んァ-ヶ一-龠\u3000-\u303f\uff00-\uffef]/.test(line));
+}
+
 describe('v0 の部品の決まり', () => {
   it('1行目が use dom', () => {
     expect(entry.split(/\r?\n/)[0]).toMatch(/^['"]use dom['"];?$/);
@@ -21,9 +27,15 @@ describe('v0 の部品の決まり', () => {
   });
 
   it('トップの部品の中に日本語の文章を書かない（content.ts から読む）', () => {
-    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-    expect(code.split('\n').filter((line) => /[ぁ-んァ-ヶ一-龠]/.test(line))).toEqual([]);
+    expect(japaneseLines(src)).toEqual([]);
   });
+
+  it.each(['components/PublicPage.tsx', 'components/MemberNav.tsx', 'memberNav.ts'])(
+    '%s にも日本語の文言を書かない（content.ts から読む）',
+    (path) => {
+      expect(japaneseLines(readFileSync(join(__dirname, '../src', path), 'utf8'))).toEqual([]);
+    },
+  );
 
   it('Next.js・shadcn・アイコン集を使わない', () => {
     expect(src).not.toMatch(/from ['"]next\//);
@@ -64,7 +76,7 @@ describe('v0 の部品の決まり', () => {
 
   it('表の欄は「改訂」ではなく、登録で入れるものを書く', () => {
     expect(src).not.toMatch(/改訂/);
-    expect(HOME.heroFacts).toContainEqual({ label: '入力', value: 'メール・名前・卒業年' });
+    expect(HOME.heroFacts).toContainEqual({ label: '入力', value: 'メール・名前・卒業年・ゼミ' });
     expect(src).toMatch(/HOME\.heroFacts/);
   });
 

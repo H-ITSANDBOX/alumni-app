@@ -3,7 +3,7 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { getSession } from '../auth';
-import { HOME, PUBLIC_CRUMB_HOME, PUBLIC_NAV, PUBLIC_NAV_CTA, PUBLIC_PAGES, type PublicPageKey } from '../hp/content';
+import { HOME, PUBLIC_CRUMB_HOME, PUBLIC_CRUMB_SEP, PUBLIC_NAV, PUBLIC_NAV_CTA, PUBLIC_PAGES, type PublicPageKey } from '../hp/content';
 import { COLORS, SIZES } from '../hp/theme';
 import { SITE } from '../site';
 import { gridBackground, monoFont, webFont } from './webStyle';
@@ -74,7 +74,7 @@ export function PublicPage({ page, children }: { page: PublicPageKey; children: 
       <View style={[styles.inner, gutter, styles.head]}>
         <View style={styles.crumbs}>
           <BarLink href="/" label={PUBLIC_CRUMB_HOME} style={styles.crumbLink} />
-          <Text style={styles.crumbSep}>＞</Text>
+          <Text style={styles.crumbSep}>{PUBLIC_CRUMB_SEP}</Text>
           <Text style={styles.crumbHere}>{title}</Text>
         </View>
         <View style={[styles.box, wide && styles.boxWide]}>
