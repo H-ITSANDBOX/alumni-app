@@ -18,6 +18,7 @@
 - 掲示板・近況の「誰が読める・書ける・消せる」の判定は `amplify/functions/shared/board-logic.ts`（画面からは `src/board.ts`）。
 - 裏側の権限を変えたら、`scripts/check-auth.ts` に確かめる項目を足す。
 - HP のトップ：見た目は v0 で作った DOM の部品 `src/v0/HomePage.tsx`（1行目 `'use dom'`、決まりは `__tests__/v0-rules.test.ts`）。データは `src/app/index.tsx` が読んで渡す（約束は `src/v0/types.ts`）。色・年表の読み取り・写真の一覧は `src/hp/`。画面の撮影は `scripts/screenshots.sh`。
+- 見た目と文章の決まり（色・線・文言・置き場所・誰が直すか）は `docs/design-rules.md`。画面や文章を直す前に読む。
 - テスト：`npm test`（Jest）。画面の確認：`npm run web`（パソコンのブラウザ）または `npx expo start`（スマホの Expo Go で QR を読む）。
 - 設計：`docs/superpowers/specs/`。参加の手順：`docs/参加の手順.md`。
 
