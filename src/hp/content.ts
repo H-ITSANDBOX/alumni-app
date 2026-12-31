@@ -77,6 +77,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, { title: string; lead: string; 
 };
 
 // 誰でも見られるページの上の帯
+export const PUBLIC_CRUMB_HOME = 'トップ'; // パンくずの先頭
 export const PUBLIC_NAV: { label: string; href: string }[] = [
   { label: '掲示板', href: '/board' },
   { label: 'お知らせ', href: '/notices' },

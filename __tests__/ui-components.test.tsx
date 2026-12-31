@@ -17,3 +17,13 @@ it('小さな文字も 14px 以上、ボタンは高さ 44px 以上', () => {
   expect(ui.linkButton.minHeight).toBeGreaterThanOrEqual(44);
   expect(ui.buttonText.fontSize).toBeGreaterThanOrEqual(16);
 });
+
+it('ボタンと入力欄は角の無い枠。危ないボタンは白地に危険の色', () => {
+  expect(ui.button.borderRadius).toBe(0);
+  expect(ui.button.borderWidth).toBe(2);
+  expect(ui.linkButton.borderRadius).toBe(0);
+  expect(ui.input.borderRadius).toBe(0);
+  expect(ui.input.borderWidth).toBe(1);
+  expect(ui.danger).toEqual({ backgroundColor: '#FFFFFF', borderColor: '#B03A2E' });
+  expect(ui.dangerText.color).toBe('#B03A2E');
+});

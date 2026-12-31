@@ -1,10 +1,11 @@
 import { Text, View } from 'react-native';
-import { Page, ui } from '../components/ui';
+import { PublicPage } from '../components/PublicPage';
+import { ui } from '../components/ui';
 
 // HP をスマホのホーム画面に置く方法（アプリのように、アイコンから開ける）
 export default function Install() {
   return (
-    <Page>
+    <PublicPage page="install">
       <Text style={ui.body}>
         この HP は、スマホのホーム画面にアイコンとして置けます。次からはアイコンを押すだけで開けます。お金はかかりません。
       </Text>
@@ -26,6 +27,6 @@ export default function Install() {
       </View>
 
       <Text style={ui.body}>LINE や Facebook の中で開いた場合は、右上のメニューから「ブラウザで開く」を選んでから進めてください。</Text>
-    </Page>
+    </PublicPage>
   );
 }

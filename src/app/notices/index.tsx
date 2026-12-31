@@ -1,9 +1,11 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Page } from '../../components/ui';
+import { StyleSheet, Text, View } from 'react-native';
+import { PublicPage } from '../../components/PublicPage';
+import { ui } from '../../components/ui';
+import { monoFont } from '../../components/webStyle';
 import { formatDate } from '../../format';
-import { COLORS } from '../../hp/theme';
+import { COLORS, SIZES } from '../../hp/theme';
 import { listNotices, type Notice } from '../../notices';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; notices: Notice[] };
@@ -19,43 +21,44 @@ export default function NoticeList() {
 
   if (state.kind === 'loading') {
     return (
-      <Page>
-        <Text style={styles.message}>読み込み中です…</Text>
-      </Page>
+      <PublicPage page="notices">
+        <Text style={ui.body}>読み込み中です…</Text>
+      </PublicPage>
     );
   }
   if (state.kind === 'error') {
     return (
-      <Page>
-        <Text style={styles.message}>読み込めませんでした。時間をおいて開き直してください</Text>
-      </Page>
+      <PublicPage page="notices">
+        <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text>
+      </PublicPage>
     );
   }
   if (state.notices.length === 0) {
     return (
-      <Page>
-        <Text style={styles.message}>まだお知らせはありません</Text>
-      </Page>
+      <PublicPage page="notices">
+        <Text style={ui.body}>まだお知らせはありません</Text>
+      </PublicPage>
     );
   }
   return (
-    <ScrollView testID="page" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
-      {state.notices.map((n) => (
-        <Link key={n.id} href={`/notices/${n.id}`}>
-          <View style={styles.item}>
-            <Text style={styles.date}>{formatDate(n.publishedAt)}</Text>
-            <Text style={styles.title}>{n.title}</Text>
-          </View>
-        </Link>
-      ))}
-    </ScrollView>
+    <PublicPage page="notices">
+      <View style={styles.list}>
+        {state.notices.map((n) => (
+          <Link key={n.id} href={`/notices/${n.id}`}>
+            <View style={styles.item}>
+              <Text style={styles.date}>{formatDate(n.publishedAt)}</Text>
+              <Text style={styles.title}>{n.title}</Text>
+            </View>
+          </Link>
+        ))}
+      </View>
+    </PublicPage>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  message: { fontSize: 16 },
-  item: { padding: 12, borderBottomWidth: 1, borderColor: COLORS.rule },
-  date: { color: COLORS.note, fontSize: 13 },
-  title: { fontSize: 17, fontWeight: 'bold', flexShrink: 1 },
+  list: { borderTopWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white },
+  item: { padding: 12, gap: 4, minHeight: SIZES.tap, borderBottomWidth: 1, borderColor: COLORS.navy },
+  date: { ...monoFont, color: COLORS.note, fontSize: SIZES.small },
+  title: { ...ui.itemTitle, fontSize: 17, flexShrink: 1 },
 });

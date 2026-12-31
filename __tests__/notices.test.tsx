@@ -13,7 +13,11 @@ jest.mock('../src/notices', () => ({
 let mockId = 'n1';
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: mockId }),
-  Link: ({ children }: { children: React.ReactNode }) => children,
+  // 共通の枠の帯のリンクは文字をそのまま渡すので、本物と同じく文字の部品で包む
+  Link: ({ children }: { children: React.ReactNode }) => {
+    const { Text } = jest.requireActual('react-native');
+    return <Text>{children}</Text>;
+  },
 }));
 
 const older: Notice = { id: 'n1', title: '古いお知らせ', body: '本文1', publishedAt: '2026-11-01T00:00:00.000Z' };

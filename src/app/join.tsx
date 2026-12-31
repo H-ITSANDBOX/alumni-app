@@ -1,11 +1,12 @@
 import { Text, View } from 'react-native';
-import { ExternalLink, Page, PrimaryLinkButton, ui } from '../components/ui';
+import { PublicPage } from '../components/PublicPage';
+import { ExternalLink, PrimaryLinkButton, ui } from '../components/ui';
 import { SITE } from '../site';
 
 // 一緒に作る仲間の募集（学生も歓迎）。申し込みは問い合わせから受け付ける
 export default function Join() {
   return (
-    <Page>
+    <PublicPage page="join">
       <Text style={ui.title}>同窓会の HP とアプリを、一緒に作りませんか</Text>
       <Text style={ui.body}>
         この HP とアプリは、会長と AI が一緒に作っています。プログラムが書けなくても大丈夫です。AI に日本語で「こんな機能がほしい」と頼みながら作ります。
@@ -28,6 +29,6 @@ export default function Join() {
       <Text style={ui.heading}>今のコード</Text>
       <Text style={ui.body}>作っているものは、誰でも見られるように公開しています。</Text>
       <ExternalLink url={SITE.githubUrl} label="コードを見る（GitHub）" />
-    </Page>
+    </PublicPage>
   );
 }

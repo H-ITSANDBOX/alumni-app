@@ -32,7 +32,8 @@ it('アドレスが分からないものは、リンクを出さない', async (
 it('集まりへの補助に、案内と問い合わせへのリンクが出る', async () => {
   await render(<Subsidy />);
   expect(await screen.findByText('subsidy の本文')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '問い合わせ' })).toBeTruthy();
+  // 本文の下と、共通の枠の下の帯の2か所
+  expect(screen.getAllByRole('link', { name: '問い合わせ' })).toHaveLength(2);
 });
 
 it('個人情報の扱いに、本文が出る', async () => {
@@ -53,7 +54,7 @@ describe('ホーム画面に置くための設定', () => {
 
   it('manifest の名前・色・開き方', () => {
     expect(manifest.name).toBe(SITE.name);
-    expect(manifest.short_name).toBe('経営工学 同窓会');
+    expect(manifest.short_name).toBe(SITE.shortName);
     expect(manifest.display).toBe('standalone');
     expect(manifest.theme_color).toBe('#1F3A93');
     expect(manifest.background_color).toBe('#FFFFFF');
@@ -80,5 +81,5 @@ it('LINE・Facebook の中で開いた場合の案内は、本文と同じ大き
   await render(<Install />);
   const style = StyleSheet.flatten(screen.getByText(/ブラウザで開く/).props.style);
   expect(style.fontSize).toBe(ui.body.fontSize);
-  expect(style.color).toBeUndefined();
+  expect(style.color).toBe(ui.body.color);
 });

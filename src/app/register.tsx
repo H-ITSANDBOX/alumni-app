@@ -4,7 +4,8 @@ import { Text } from 'react-native';
 import { authErrorMessage, getSession, login, startRegistration } from '../auth';
 import { CodeForm } from '../components/CodeForm';
 import { ProfileForm } from '../components/ProfileForm';
-import { Button, Field, Page, TextLink, ui } from '../components/ui';
+import { PublicPage } from '../components/PublicPage';
+import { Button, Field, TextLink, ui } from '../components/ui';
 
 export default function Register() {
   const [step, setStep] = useState<'account' | 'code' | 'profile' | 'done'>('account');
@@ -43,32 +44,30 @@ export default function Register() {
 
   if (step === 'done') {
     return (
-      <Page>
+      <PublicPage page="register">
         <Text style={ui.body}>登録しました。会長の承認をお待ちください</Text>
         <TextLink href="/me" label="自分の情報を見る" />
-      </Page>
+      </PublicPage>
     );
   }
   if (step === 'profile') {
     return (
-      <Page>
+      <PublicPage page="register">
         <Text style={ui.body}>あと少しです。同窓会に知らせる内容を入れてください。</Text>
         <ProfileForm member={null} onSaved={() => setStep('done')} />
-      </Page>
+      </PublicPage>
     );
   }
   if (step === 'code') {
     return (
-      <Page>
+      <PublicPage page="register">
         <CodeForm email={email} onConfirmed={enter} />
-      </Page>
+      </PublicPage>
     );
   }
   return (
-    <Page>
-      <Text style={ui.body}>
-        連絡先を同窓会に知らせるための登録です。卒業生は全員が会員です。会長が卒業生であることを確かめて、承認します。
-      </Text>
+    <PublicPage page="register">
+      <Text style={ui.body}>卒業生は全員が会員です。</Text>
       <Field label="メールアドレス" value={email} onChangeText={setEmail} keyboardType="email-address" />
       <Field
         label="パスワード"
@@ -81,6 +80,6 @@ export default function Register() {
       {message ? <Text style={ui.error}>{message}</Text> : null}
       <TextLink href="/login" label="登録済みの方はログイン" />
       <TextLink href="/privacy" label="個人情報の扱い" />
-    </Page>
+    </PublicPage>
   );
 }

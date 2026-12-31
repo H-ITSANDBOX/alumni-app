@@ -26,10 +26,15 @@ it('トップのブラウザのタブの題は残す', () => {
   expect(screens.index.title).toBe('同窓会アプリ');
 });
 
-it('ほかの画面は帯を出したまま', () => {
-  expect(screens.about.headerShown).toBeUndefined();
+it('誰でも見られる画面は、共通の枠が帯を出すので、画面の題の帯を出さない', () => {
+  for (const name of ['about', 'subsidy', 'privacy', 'contact', 'join', 'install', 'login', 'register', 'forgot', 'notices/index', 'notices/[id]']) {
+    expect([name, screens[name].headerShown]).toEqual([name, false]);
+  }
 });
 
+it('ログイン後の画面は帯を出したまま', () => {
+  expect(screens.me.headerShown).toBeUndefined();
+});
 
 it('ホーム画面に置く案内の題', () => {
   expect(screens.install.title).toBe('ホーム画面に置く');
