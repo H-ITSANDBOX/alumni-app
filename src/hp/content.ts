@@ -38,8 +38,9 @@ export const PUBLIC_PAGES: Record<PublicPageKey, { title: string; lead: string; 
     title: '個人情報の扱い',
     lead: '登録していただいた内容の扱いです。',
     facts: [
-      { label: '見られる人', value: '承認された会員と会長' },
-      { label: '名前の公開', value: '選んだ方だけ' },
+      { label: '会員の一覧', value: '公開を選んだ方だけ' },
+      { label: '掲示板', value: '書くと名前・卒業年・ゼミが出ます' },
+      { label: 'すべて見られる人', value: '会長' },
     ],
   },
   contact: {
