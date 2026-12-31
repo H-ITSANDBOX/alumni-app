@@ -6,8 +6,9 @@ import { COLORS, SIZES } from '../hp/theme';
 import { webFont } from './webStyle';
 
 // どの画面でも使う部品と見た目
-export function Page({ children }: { children: ReactNode }) {
-  return (
+// footer は画面の下に固定する（下のメニュー）。中身と重ならないように、場所を分ける
+export function Page({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const scroll = (
     <ScrollView
       testID="page"
       contentInsetAdjustmentBehavior="automatic"
@@ -16,6 +17,13 @@ export function Page({ children }: { children: ReactNode }) {
     >
       {children}
     </ScrollView>
+  );
+  if (!footer) return scroll;
+  return (
+    <View style={ui.screen}>
+      {scroll}
+      {footer}
+    </View>
   );
 }
 
@@ -127,6 +135,7 @@ const navyText = { ...webFont, color: COLORS.navy };
 const frame = { borderRadius: 0, borderWidth: SIZES.border, borderColor: COLORS.navy };
 
 export const ui = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: COLORS.white },
   container: { padding: 24, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   section: { gap: 12 },
   title: { ...navyText, fontSize: 22, fontWeight: 'bold' },

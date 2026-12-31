@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getSession } from '../auth';
+import { MemberNav } from '../components/MemberNav';
 import { Field, NoteText, Page, TextLink, ui } from '../components/ui';
 import { listPublicMembers, type PublicMember } from '../members';
 
@@ -60,9 +61,9 @@ export default function Members() {
   }, []);
 
   return (
-    <Page>
-      {state.kind === 'loading' ? <Text>読み込み中…</Text> : null}
-      {state.kind === 'error' ? <Text>読み込めませんでした。時間をおいて開き直してください</Text> : null}
+    <Page footer={<MemberNav current="members" />}>
+      {state.kind === 'loading' ? <Text style={ui.body}>読み込み中…</Text> : null}
+      {state.kind === 'error' ? <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text> : null}
       {state.kind === 'signedOut' ? (
         <>
           <Text style={ui.body}>会員の一覧は、承認された卒業生だけが見られます</Text>

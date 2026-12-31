@@ -2,8 +2,12 @@ import { render } from '@testing-library/react-native';
 
 // 画面ごとの設定（題・帯の有無）を読み取るため、Stack を置き換える
 const screens: Record<string, Record<string, unknown>> = {};
+let mockScreenDefaults: Record<string, unknown> = {};
 jest.mock('expo-router', () => {
-  const Stack = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+  const Stack = ({ children, screenOptions }: { children: React.ReactNode; screenOptions: Record<string, unknown> }) => {
+    mockScreenDefaults = screenOptions;
+    return <>{children}</>;
+  };
   Stack.Screen = ({ name, options }: { name: string; options: Record<string, unknown> }) => {
     screens[name] = options;
     return null;
@@ -12,6 +16,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../src/amplify', () => ({}));
 
+import { COLORS } from '../src/hp/theme';
 import RootLayout from '../src/app/_layout';
 
 beforeAll(async () => {
@@ -44,4 +49,10 @@ it('掲示板の入口・各年・書く画面の題', () => {
   expect(screens.board.title).toBe('卒業年の掲示板');
   expect(screens['board-year'].title).toBe('卒業年の掲示板');
   expect(screens['board-write'].title).toBe('掲示板に書く');
+});
+
+it('ログイン後の画面の見出しは、白地に紺の太字', () => {
+  expect(mockScreenDefaults.headerStyle).toMatchObject({ backgroundColor: COLORS.white });
+  expect(mockScreenDefaults.headerTitleStyle).toMatchObject({ color: COLORS.navy, fontWeight: 'bold' });
+  expect(mockScreenDefaults.headerTintColor).toBe(COLORS.navy);
 });

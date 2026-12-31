@@ -1,13 +1,20 @@
 import '../amplify';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { ensureWebFonts } from '../components/webStyle';
+import { ensureWebFonts, headerLine, webFont } from '../components/webStyle';
 import { COLORS } from '../hp/theme';
 
 export default function RootLayout() {
   useEffect(ensureWebFonts, []);
   return (
-    <Stack screenOptions={{ headerTintColor: COLORS.navy }}>
+    <Stack
+      screenOptions={{
+        // ログイン後の画面の見出し。白地・紺の太字・下の線
+        headerTintColor: COLORS.navy,
+        headerStyle: { backgroundColor: COLORS.white, ...headerLine },
+        headerTitleStyle: { ...webFont, color: COLORS.navy, fontWeight: 'bold' },
+      }}
+    >
       <Stack.Screen name="index" options={{ title: '同窓会アプリ', headerShown: false }} />
       <Stack.Screen name="about" options={{ title: '同窓会について', headerShown: false }} />
       <Stack.Screen name="subsidy" options={{ title: '集まりへの補助', headerShown: false }} />

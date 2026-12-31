@@ -1,5 +1,5 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
-import { COLORS, FONTS, GRID } from '../hp/theme';
+import { COLORS, FONTS, GRID, SIZES } from '../hp/theme';
 
 // Web だけの書き方はここにまとめる。Expo Go（ネイティブ）では白地と端末の書体になる
 const isWeb = Platform.OS === 'web';
@@ -35,3 +35,6 @@ export function ensureWebFonts(): void {
   link.href = FONTS.cssImport;
   document.head.appendChild(link);
 }
+
+// ログイン後の画面の見出しの下の線（ネイティブは端末の見出しの影のまま）
+export const headerLine: ViewStyle = isWeb ? { borderBottomWidth: SIZES.border, borderBottomColor: COLORS.navy } : {};

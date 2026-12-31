@@ -7,9 +7,10 @@ import { loadBoardAccess, type BoardAccess } from '../boardAccess';
 import { getDraft, getReplyTarget, markSent, setDraft, type ReplyTarget } from '../boardDraft';
 import { authorLine, errorMessage, REASONS } from '../boardText';
 import { BoardClosed } from '../components/BoardClosed';
+import { MemberNav } from '../components/MemberNav';
 import { Button, Field, Page, TextLink, ui } from '../components/ui';
 import { formatDate } from '../format';
-import { COLORS } from '../hp/theme';
+import { COLORS, SIZES } from '../hp/theme';
 
 type Access = { kind: 'loading' | 'error' } | BoardAccess;
 
@@ -97,9 +98,9 @@ export default function BoardWrite() {
   // 書けるのは自分の卒業年だけ（裏側も、自分の年にだけ書く）
   const year = access.kind === 'ok' ? access.viewer.ownYear : null;
   return (
-    <Page>
-      {access.kind === 'loading' ? <Text>読み込み中…</Text> : null}
-      {access.kind === 'error' ? <Text>読み込めませんでした。時間をおいて開き直してください</Text> : null}
+    <Page footer={<MemberNav current="board" />}>
+      {access.kind === 'loading' ? <Text style={ui.body}>読み込み中…</Text> : null}
+      {access.kind === 'error' ? <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text> : null}
       {access.kind === 'signedOut' || access.kind === 'waiting' ? <BoardClosed kind={access.kind} /> : null}
       {access.kind === 'ok' && year === null ? (
         <>
@@ -120,5 +121,5 @@ export default function BoardWrite() {
 
 const styles = StyleSheet.create({
   // 返事をする相手の書き込みを、入力と見分けられるように出す
-  quote: { gap: 4, borderLeftWidth: 4, borderColor: COLORS.navy, backgroundColor: COLORS.bg, padding: 12 },
+  quote: { gap: 4, borderWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white, padding: 12 },
 });
