@@ -63,7 +63,7 @@ export function ApprovalSection() {
   const row = (m: MyMember, actions: Action[]) => (
     <View key={m.id} style={ui.item}>
       <Text style={ui.itemTitle}>{m.name}</Text>
-      <Text>{`${m.gradYear}年卒 ／ ${m.seminar} ／ ${m.email}`}</Text>
+      <Text style={ui.body}>{`${m.gradYear}年卒 ／ ${m.seminar} ／ ${m.email}`}</Text>
       {m.status === 'approved' && m.note ? (
         <View>
           <Text style={ui.hint}>近況</Text>
@@ -113,7 +113,7 @@ export function ApprovalSection() {
     <View style={ui.section}>
       <Text style={ui.heading}>登録の承認</Text>
       {message ? <Text style={ui.message}>{message}</Text> : null}
-      {members && by('pending').length === 0 ? <Text>承認待ちの人はいません</Text> : null}
+      {members && by('pending').length === 0 ? <Text style={ui.body}>承認待ちの人はいません</Text> : null}
       {by('pending').map((m) => row(m, ['approve', 'reject']))}
       {approved.length > 0 ? <Text style={ui.heading}>{`承認した人（${approved.length}人）`}</Text> : null}
       {approved.map((m) => row(m, ['cancel']))}

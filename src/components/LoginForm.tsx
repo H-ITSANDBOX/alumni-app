@@ -37,7 +37,7 @@ export function LoginForm({ onDone }: { onDone: () => void | Promise<void> }) {
     <View style={ui.section}>
       {step === 'newPassword' ? (
         <>
-          <Text>初めてのログインです。これから使うパスワードを決めてください（8文字以上、大文字・小文字・数字・記号を含める）。</Text>
+          <Text style={ui.body}>初めてのログインです。これから使うパスワードを決めてください（8文字以上、大文字・小文字・数字・記号を含める）。</Text>
           <Field label="新しいパスワード" value={newPassword} onChangeText={setNewPw} secure />
           <Button
             label="パスワードを決める"

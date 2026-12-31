@@ -16,8 +16,9 @@ import {
   type Heat,
 } from '../boardYears';
 import { BoardClosed } from '../components/BoardClosed';
+import { MemberNav } from '../components/MemberNav';
 import { Button, Page, PrimaryLinkButton, TextLink, ui } from '../components/ui';
-import { COLORS } from '../hp/theme';
+import { COLORS, SIZES } from '../hp/theme';
 
 type State = { kind: 'loading' | 'error' } | BoardAccess;
 // null は、まだ読めていない。そのあいだは年だけを出す
@@ -165,9 +166,9 @@ export default function BoardEntrance() {
   }, []);
 
   return (
-    <Page>
-      {state.kind === 'loading' ? <Text>読み込み中…</Text> : null}
-      {state.kind === 'error' ? <Text>読み込めませんでした。時間をおいて開き直してください</Text> : null}
+    <Page footer={<MemberNav current="board" />}>
+      {state.kind === 'loading' ? <Text style={ui.body}>読み込み中…</Text> : null}
+      {state.kind === 'error' ? <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text> : null}
       {state.kind === 'signedOut' || state.kind === 'waiting' ? <BoardClosed kind={state.kind} /> : null}
       {state.kind === 'ok' ? <YearList ownYear={state.viewer.ownYear} /> : null}
     </Page>
@@ -175,9 +176,9 @@ export default function BoardEntrance() {
 }
 
 const styles = StyleSheet.create({
-  overview: { gap: 6, padding: 12, borderRadius: 8, backgroundColor: COLORS.bg },
+  overview: { gap: 6, padding: 12, borderWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  swatch: { width: 18, height: 18, borderRadius: 4, borderWidth: 1 },
+  swatch: { width: 18, height: 18, borderWidth: SIZES.border },
   decade: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   // 人も書き込みも無い年は、枠だけにして控えめに出す
@@ -186,18 +187,17 @@ const styles = StyleSheet.create({
     minHeight: 72,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#bbb',
+    borderWidth: SIZES.border,
+    borderColor: COLORS.line,
   },
   none: { backgroundColor: COLORS.bg, borderColor: COLORS.navy },
-  some: { backgroundColor: '#C9D3F2', borderColor: COLORS.navy },
+  some: { backgroundColor: COLORS.midNavy, borderColor: COLORS.navy },
   busy: { backgroundColor: COLORS.navy, borderColor: COLORS.navy },
   // 自分の卒業年を見つけやすくする
-  own: { borderWidth: 4, borderColor: COLORS.orange, paddingVertical: 5 },
+  own: { borderWidth: 4, borderColor: COLORS.orange, paddingVertical: 6 },
   yearText: { fontSize: 16, lineHeight: 20, fontWeight: 'bold' },
-  count: { fontSize: 13, lineHeight: 17 },
+  count: { fontSize: SIZES.small, lineHeight: 18 },
   onEmpty: { color: COLORS.muted },
   onLight: { color: COLORS.navy },
-  onBusy: { color: '#fff' },
+  onBusy: { color: COLORS.white },
 });

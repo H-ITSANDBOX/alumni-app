@@ -8,6 +8,7 @@ import { onSent, setReplyTarget, takeSent, useHasDraft } from '../boardDraft';
 import { authorLine, errorMessage } from '../boardText';
 import { BoardClosed } from '../components/BoardClosed';
 import { ConfirmRow } from '../components/ConfirmRow';
+import { MemberNav } from '../components/MemberNav';
 import { Button, Page, TextLink, ui } from '../components/ui';
 import { formatDate } from '../format';
 import { parseGradYear } from '../validation';
@@ -233,8 +234,8 @@ function YearBoard({ year }: { year: number }) {
 
   return (
     <>
-      {state.kind === 'loading' ? <Text>読み込み中…</Text> : null}
-      {state.kind === 'error' ? <Text>読み込めませんでした。時間をおいて開き直してください</Text> : null}
+      {state.kind === 'loading' ? <Text style={ui.body}>読み込み中…</Text> : null}
+      {state.kind === 'error' ? <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text> : null}
       {state.kind === 'signedOut' || state.kind === 'waiting' ? <BoardClosed kind={state.kind} /> : null}
       {state.kind === 'ready' ? (
         <BoardView
@@ -259,7 +260,7 @@ export default function BoardYear() {
   const params = useLocalSearchParams<{ year?: string }>();
   const year = parseGradYear(params.year ?? '');
   return (
-    <Page>
+    <Page footer={<MemberNav current="board" />}>
       {year === null ? (
         <>
           <Text style={ui.body}>卒業年を選び直してください</Text>

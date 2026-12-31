@@ -2,19 +2,29 @@ import { Link, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatDate } from '../format';
-import { COLORS } from '../hp/theme';
+import { COLORS, SIZES } from '../hp/theme';
+import { gridBackground, webFont } from './webStyle';
 
 // どの画面でも使う部品と見た目
-export function Page({ children }: { children: ReactNode }) {
-  return (
+// footer は画面の下に固定する（下のメニュー）。中身と重ならないように、場所を分ける
+export function Page({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const scroll = (
     <ScrollView
       testID="page"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={ui.container}
+      // 方眼の地は画面いっぱいに敷き、中身は中央の欄に置く
+      contentContainerStyle={[ui.content, gridBackground]}
       keyboardShouldPersistTaps="handled"
     >
-      {children}
+      <View style={ui.container}>{children}</View>
     </ScrollView>
+  );
+  if (!footer) return scroll;
+  return (
+    <View style={ui.screen}>
+      {scroll}
+      {footer}
+    </View>
   );
 }
 
@@ -29,7 +39,7 @@ export function Button({ label, onPress, danger, quiet, disabled }: ButtonProps)
       disabled={disabled}
       style={[ui.button, danger && ui.danger, quiet && ui.quiet, disabled && ui.disabled]}
     >
-      <Text style={[ui.buttonText, quiet && ui.quietText]}>{label}</Text>
+      <Text style={[ui.buttonText, danger && ui.dangerText, quiet && ui.quietText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -46,7 +56,7 @@ type FieldProps = {
 export function Field(props: FieldProps) {
   return (
     <View style={ui.field}>
-      <Text>{props.label}</Text>
+      <Text style={ui.label}>{props.label}</Text>
       {props.hint ? <Text style={ui.hint}>{props.hint}</Text> : null}
       <TextInput
         accessibilityLabel={props.label}
@@ -121,41 +131,61 @@ export function ExternalLink({ url, label }: { url: string; label: string }) {
   );
 }
 
+const navyText = { ...webFont, color: COLORS.navy };
+// 角の無い2pxの紺の枠（ボタンの形）
+const frame = { borderRadius: 0, borderWidth: SIZES.border, borderColor: COLORS.navy };
+
 export const ui = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: COLORS.white },
+  content: { flexGrow: 1 },
   container: { padding: 24, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   section: { gap: 12 },
-  title: { fontSize: 22, fontWeight: 'bold' },
-  heading: { fontSize: 18, fontWeight: 'bold', marginTop: 8 },
-  body: { fontSize: 16, lineHeight: 26 },
+  title: { ...navyText, fontSize: 22, fontWeight: 'bold' },
+  heading: { ...navyText, fontSize: 18, fontWeight: 'bold', marginTop: 8 },
+  body: { ...navyText, fontSize: 16, lineHeight: 26 },
+  label: { ...navyText, fontSize: 16, fontWeight: 'bold' },
   field: { gap: 4 },
-  hint: { color: COLORS.muted, fontSize: 14, lineHeight: 20 },
-  input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 6, padding: 10, fontSize: 16 },
+  hint: { ...webFont, color: COLORS.muted, fontSize: 14, lineHeight: 20 },
+  input: {
+    ...webFont,
+    borderWidth: SIZES.border,
+    borderColor: COLORS.navy,
+    borderRadius: 0,
+    backgroundColor: COLORS.white,
+    minHeight: SIZES.tap,
+    padding: 10,
+    fontSize: 16,
+  },
   multiline: { minHeight: 140, textAlignVertical: 'top' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
-  checkRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 6 },
+  checkRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 6, minHeight: SIZES.tap },
   checkMark: { fontSize: 24, color: COLORS.navy },
-  checkLabel: { fontSize: 16, flexShrink: 1 },
-  button: { backgroundColor: COLORS.navy, minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999 },
-  danger: { backgroundColor: '#B03A2E' },
-  quiet: { backgroundColor: 'transparent', paddingLeft: 0, paddingRight: 16 },
+  checkLabel: { ...navyText, fontSize: 16, flexShrink: 1 },
+  button: { ...frame, backgroundColor: COLORS.navy, minHeight: SIZES.tap, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 18 },
+  danger: { backgroundColor: COLORS.white, borderColor: COLORS.danger },
+  quiet: { backgroundColor: 'transparent', borderWidth: 0, paddingLeft: 0, paddingRight: 16 },
   disabled: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontSize: 16, textAlign: 'center' },
-  quietText: { color: COLORS.muted, fontSize: 14, textDecorationLine: 'underline' },
+  buttonText: { ...webFont, color: COLORS.white, fontSize: 16, fontWeight: 'bold', textAlign: 'center' },
+  dangerText: { color: COLORS.danger },
+  quietText: { color: COLORS.muted, fontSize: 14, fontWeight: 'normal', textDecorationLine: 'underline' },
   linkButton: {
-    padding: 14,
-    minHeight: 44,
-    borderRadius: 999,
+    ...frame,
+    ...webFont,
+    padding: 12,
+    minHeight: SIZES.tap,
     backgroundColor: COLORS.navy,
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 16,
+    fontWeight: 'bold',
     textAlign: 'center',
     overflow: 'hidden',
   },
-  primary: { backgroundColor: COLORS.orange, color: COLORS.onOrange, fontWeight: 'bold' },
-  link: { color: COLORS.navy, textDecorationLine: 'underline', fontSize: 16 },
-  item: { paddingVertical: 10, borderBottomWidth: 1, borderColor: '#ddd', gap: 6 },
-  itemTitle: { fontSize: 16, fontWeight: 'bold' },
-  date: { color: COLORS.muted, fontSize: 14 },
-  message: { color: COLORS.navy },
-  error: { color: '#B03A2E' },
+  primary: { backgroundColor: COLORS.orange, color: COLORS.onOrange },
+  // 押せる文字も高さ 44px（行の高さ 24 + 上下 10）
+  link: { ...navyText, textDecorationLine: 'underline', fontSize: 16, lineHeight: 24, paddingVertical: 10, minHeight: SIZES.tap },
+  item: { paddingVertical: 10, borderBottomWidth: 1, borderColor: COLORS.rule, gap: 6 },
+  itemTitle: { ...navyText, fontSize: 16, fontWeight: 'bold' },
+  date: { ...webFont, color: COLORS.muted, fontSize: 14 },
+  message: { ...navyText },
+  error: { ...webFont, color: COLORS.danger },
 });

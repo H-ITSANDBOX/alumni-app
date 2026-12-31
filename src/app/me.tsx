@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getSession, logout } from '../auth';
 import { MemberExtras } from '../components/MemberExtras';
+import { MemberNav } from '../components/MemberNav';
 import { ProfileForm } from '../components/ProfileForm';
 import { Button, Page, TextLink, ui } from '../components/ui';
 import { deleteMyRegistration, getMyMember, type MemberStatus, type MyMember } from '../members';
@@ -62,7 +63,7 @@ function DeleteRegistration() {
       <Text style={ui.heading}>登録を消す</Text>
       {confirming ? (
         <View style={ui.row}>
-          <Text>本当に消しますか？登録した情報はすべて消えます</Text>
+          <Text style={ui.body}>本当に消しますか？登録した情報はすべて消えます</Text>
           <Button label="消す" danger onPress={remove} disabled={busy} />
           <Button label="やめる" onPress={() => setConfirming(false)} disabled={busy} />
         </View>
@@ -96,9 +97,9 @@ export default function Me() {
 
   if (state.kind !== 'ready') {
     return (
-      <Page>
-        {state.kind === 'loading' ? <Text>読み込み中…</Text> : null}
-        {state.kind === 'error' ? <Text>読み込めませんでした。時間をおいて開き直してください</Text> : null}
+      <Page footer={<MemberNav current="me" />}>
+        {state.kind === 'loading' ? <Text style={ui.body}>読み込み中…</Text> : null}
+        {state.kind === 'error' ? <Text style={ui.body}>読み込めませんでした。時間をおいて開き直してください</Text> : null}
         {state.kind === 'signedOut' ? (
           <>
             <Text style={ui.body}>自分の情報を見るには、ログインしてください</Text>
@@ -110,8 +111,9 @@ export default function Me() {
   }
 
   const { member, email, isAdmin } = state;
+  // 登録を直して承認待ちに変わったら、メニューを出すかを確かめ直す（key）
   return (
-    <Page>
+    <Page footer={<MemberNav key={member?.status} current="me" />}>
       {member ? <StatusMessage status={member.status} /> : null}
       {isAdmin ? <TextLink href="/admin" label="管理画面" /> : null}
       {member?.status === 'approved' ? (
@@ -126,7 +128,7 @@ export default function Me() {
         />
       ) : null}
       <Text style={ui.heading}>{member ? '登録した内容' : '同窓会に知らせる内容'}</Text>
-      <Text>メールアドレス：{email}</Text>
+      <Text style={ui.body}>メールアドレス：{email}</Text>
       <ProfileForm member={member} onSaved={(saved) => setState({ ...state, member: saved })} />
       <Button label="ログアウト" onPress={() => logout().finally(() => router.replace('/'))} />
       <DeleteRegistration />

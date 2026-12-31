@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { SiteTextView } from '../components/SiteTextView';
-import { ExternalLink, Page, TextLink, ui } from '../components/ui';
+import { PublicPage, PublicSection } from '../components/PublicPage';
+import { ExternalLink, ui } from '../components/ui';
 import { SITE } from '../site';
 
 const LINKS = [
@@ -12,15 +13,14 @@ const LINKS = [
 
 export default function About() {
   return (
-    <Page>
-      <SiteTextView textKey="about" />
-      <Text style={ui.heading}>外のページ</Text>
-      {LINKS.map(({ url, label }) => (url ? <ExternalLink key={label} url={url} label={label} /> : null))}
-      <View style={ui.section}>
-        <Text style={ui.heading}>アプリづくりに参加する</Text>
+    <PublicPage page="about">
+      <SiteTextView textKey="about" title="同窓会のこと" />
+      <PublicSection title="外のページ">
+        {LINKS.map(({ url, label }) => (url ? <ExternalLink key={label} url={url} label={label} /> : null))}
+      </PublicSection>
+      <PublicSection title="アプリづくりに参加する">
         <Text style={ui.body}>{SITE.tagline}</Text>
-        <TextLink href="/join" label="一緒に作りませんか" />
-      </View>
-    </Page>
+      </PublicSection>
+    </PublicPage>
   );
 }

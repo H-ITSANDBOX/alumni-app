@@ -38,7 +38,7 @@ export function SiteTextSection() {
   return (
     <View style={ui.section}>
       <Text style={ui.heading}>HP の文章</Text>
-      <Text>直したいページを選んでください</Text>
+      <Text style={ui.body}>直したいページを選んでください</Text>
       <View style={ui.row}>
         {KEYS.map((key) => (
           <Button key={key} label={SITE_TEXT_LABELS[key]} onPress={() => choose(key)} />

@@ -6,6 +6,7 @@ import { ReportSection } from '../../admin/ReportSection';
 import { SiteTextSection } from '../../admin/SiteTextSection';
 import { getAdminStatus, logout, type AdminStatus } from '../../auth';
 import { LoginForm } from '../../components/LoginForm';
+import { MemberNav } from '../../components/MemberNav';
 import { Button, Field, Page, ui } from '../../components/ui';
 import { formatDate } from '../../format';
 import { deleteNotice, listNotices, saveNotice, type Notice } from '../../notices';
@@ -75,7 +76,7 @@ function Editor() {
           <Text style={ui.itemTitle}>{n.title}</Text>
           {confirmId === n.id ? (
             <View style={ui.row}>
-              <Text>本当に消しますか？</Text>
+              <Text style={ui.body}>本当に消しますか？</Text>
               <Button label="消す" danger onPress={() => remove(n.id)} />
               <Button label="やめる" onPress={() => setConfirmId(null)} />
             </View>
@@ -100,9 +101,10 @@ export default function Admin() {
   }, []);
   useEffect(refresh, [refresh]);
 
+  // この画面でログインしたあとは、メニューを出すかを確かめ直す（key）
   return (
-    <Page>
-      {status === 'checking' ? <Text>確認しています…</Text> : null}
+    <Page footer={<MemberNav key={status} current="admin" />}>
+      {status === 'checking' ? <Text style={ui.body}>確認しています…</Text> : null}
       {status === 'signedOut' ? <LoginForm onDone={refresh} /> : null}
       {status === 'notAdmin' ? <Text style={ui.error}>このアカウントには管理の権限がありません</Text> : null}
       {status === 'admin' ? (

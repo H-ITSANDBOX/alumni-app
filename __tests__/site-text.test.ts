@@ -47,3 +47,22 @@ describe('HP の作り直しで足した文章', () => {
     for (const key of ['now', 'aiStory', 'timeline'] as const) expect(SITE_TEXT_DEFAULTS[key]).not.toMatch(/[0-9０-９]+件/);
   });
 });
+
+describe('splitTextSections', () => {
+  const { splitTextSections } = require('../src/siteTextSections');
+  it('【見出し】の行で区切る', () => {
+    expect(splitTextSections('【A】\nあ\n\n【B】\nい')).toEqual([
+      { title: 'A', body: 'あ' },
+      { title: 'B', body: 'い' },
+    ]);
+  });
+  it('見出しが無ければ、全体を1つにする', () => {
+    expect(splitTextSections('あ\n\nい')).toEqual([{ title: null, body: 'あ\n\nい' }]);
+  });
+  it('最初の見出しより前の文は、見出し無しの1つにする', () => {
+    expect(splitTextSections('前置き\n【A】\nあ')).toEqual([
+      { title: null, body: '前置き' },
+      { title: 'A', body: 'あ' },
+    ]);
+  });
+});

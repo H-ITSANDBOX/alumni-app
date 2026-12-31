@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+/* 値は src/hp/theme.ts と同じにする（__tests__/theme.test.ts が確かめる） */
+@theme {
+  --color-navy: #1F3A93;
+  --color-deep-navy: #14254F;
+  --color-orange: #F39800;
+  --color-pale-navy: #EEF1F9;
+  --color-danger: #B03A2E;
+  --color-white: #FFFFFF;
+}

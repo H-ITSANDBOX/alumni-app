@@ -1,6 +1,8 @@
 // v0 で作るトップページの部品との約束（docs/v0-prompts/top-page.md と同じ。名前を変えない）
 export type HomePhoto = { src: string; caption: string };
 
+export type HomeOldPhoto = HomePhoto & { decade: string; credit: string };
+
 export type HomePageProps = {
   siteName: string;
   intro: string;
@@ -11,6 +13,7 @@ export type HomePageProps = {
   heroPhoto: HomePhoto | null;
   seasonPhotos: HomePhoto[];
   timelinePhotos: HomePhoto[];
+  oldPhotos: HomeOldPhoto[];
   facebookUrl: string;
   instagramUrl: string | null;
   githubUrl: string;

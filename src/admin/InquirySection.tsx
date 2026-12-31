@@ -33,7 +33,7 @@ export function InquirySection() {
     <View style={ui.section}>
       <Text style={ui.heading}>問い合わせ</Text>
       {message ? <Text style={ui.message}>{message}</Text> : null}
-      {inquiries?.length === 0 ? <Text>問い合わせはありません</Text> : null}
+      {inquiries?.length === 0 ? <Text style={ui.body}>問い合わせはありません</Text> : null}
       {inquiries?.map((q) => (
         <View key={q.id} style={ui.item}>
           <Text style={ui.date}>{formatDate(q.createdAt)}</Text>

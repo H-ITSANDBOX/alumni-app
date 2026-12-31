@@ -7,7 +7,7 @@ type Props = { question: string; yes: string; danger?: boolean; busy?: boolean; 
 export function ConfirmRow({ question, yes, danger, busy, onYes, onNo }: Props) {
   return (
     <View style={ui.row}>
-      <Text>{question}</Text>
+      <Text style={ui.body}>{question}</Text>
       <Button label={yes} danger={danger} disabled={busy} onPress={onYes} />
       <Button label="やめる" disabled={busy} onPress={onNo} />
     </View>

@@ -1,13 +1,41 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { HOME } from '../src/hp/content';
 
 // v0 で作ったトップページの部品が、取り込みの決まりを守っているか
-const src = readFileSync(join(__dirname, '../src/v0/HomePage.tsx'), 'utf8');
+// 入口（HomePage.tsx）と、欄ごとのファイル（home/）をまとめて調べる
+const read = (path: string) => readFileSync(join(__dirname, '../src/v0', path), 'utf8');
+const entry = read('HomePage.tsx');
+const parts = readdirSync(join(__dirname, '../src/v0/home'))
+  .filter((name) => name.endsWith('.tsx'))
+  .map((name) => read(join('home', name)));
+const src = [entry, ...parts].join('\n');
+
+// コメントを除いて、かな・漢字・全角の記号がある行を返す
+function japaneseLines(source: string) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  return code.split('\n').filter((line) => /[ぁ-んァ-ヶ一-龠\u3000-\u303f\uff00-\uffef]/.test(line));
+}
 
 describe('v0 の部品の決まり', () => {
   it('1行目が use dom', () => {
-    expect(src.split(/\r?\n/)[0]).toMatch(/^['"]use dom['"];?$/);
+    expect(entry.split(/\r?\n/)[0]).toMatch(/^['"]use dom['"];?$/);
   });
+
+  it('use dom は入口だけに書く', () => {
+    for (const part of parts) expect(part).not.toMatch(/['"]use dom['"]/);
+  });
+
+  it('トップの部品の中に日本語の文章を書かない（content.ts から読む）', () => {
+    expect(japaneseLines(src)).toEqual([]);
+  });
+
+  it.each(['components/PublicPage.tsx', 'components/MemberNav.tsx', 'memberNav.ts'])(
+    '%s にも日本語の文言を書かない（content.ts から読む）',
+    (path) => {
+      expect(japaneseLines(readFileSync(join(__dirname, '../src', path), 'utf8'))).toEqual([]);
+    },
+  );
 
   it('Next.js・shadcn・アイコン集を使わない', () => {
     expect(src).not.toMatch(/from ['"]next\//);
@@ -26,7 +54,7 @@ describe('v0 の部品の決まり', () => {
   });
 
   it('HomePage を既定で書き出す', () => {
-    expect(src).toMatch(/export default function HomePage/);
+    expect(entry).toMatch(/export default function HomePage/);
   });
 
   it('お知らせを並べ替えない（並べ替えはアプリ側で済んでいる）', () => {
@@ -48,10 +76,11 @@ describe('v0 の部品の決まり', () => {
 
   it('表の欄は「改訂」ではなく、登録で入れるものを書く', () => {
     expect(src).not.toMatch(/改訂/);
-    expect(src).toMatch(/メール・名前・卒業年/);
+    expect(HOME.heroFacts).toContainEqual({ label: '入力', value: 'メール・名前・卒業年・ゼミ' });
+    expect(src).toMatch(/HOME\.heroFacts/);
   });
 
-  it('流れ図の「登録する」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {
+  it('掲示板の「登録して掲示板を使う」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {
     expect(src.match(/go\('\/register'\)/g)).toHaveLength(3);
   });
 
@@ -71,5 +100,20 @@ describe('v0 の部品の決まり', () => {
     expect(src).toMatch(/className="hp-root[^"]*\bh-dvh\b/);
     expect(src).toMatch(/className="hp-root[^"]*\boverflow-y-auto\b/);
     expect(src).not.toMatch(/className="hp-root[^"]*min-h-screen/);
+  });
+
+  it('募集中の枠と写真を送る画面へのリンクを作らない', () => {
+    for (const word of ['/photos/send', '/gatherings', '募集中']) expect(src).not.toContain(word);
+  });
+
+  it('昔の写真は homeSections で出すかを決める', () => {
+    expect(entry).toMatch(/show\.oldPhotos/);
+  });
+
+  it('欄は決めた順に並べる', () => {
+    const order = ['Hero', 'Join', 'Notices', 'BoardIntro', 'Campus', 'AiStory', 'Sns', 'History', 'More', 'Footer', 'StickyBar'];
+    const at = order.map((name) => entry.indexOf('<' + name + ' '));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 });

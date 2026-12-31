@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { authErrorMessage, confirmPasswordReset, requestPasswordReset } from '../auth';
-import { Button, Field, Page, TextLink, ui } from '../components/ui';
+import { PublicPage } from '../components/PublicPage';
+import { Button, Field, TextLink, ui } from '../components/ui';
 
 export default function Forgot() {
   const [step, setStep] = useState<'email' | 'code' | 'done'>('email');
@@ -27,17 +28,16 @@ export default function Forgot() {
 
   if (step === 'done') {
     return (
-      <Page>
+      <PublicPage page="forgot">
         <Text style={ui.body}>パスワードを変えました。新しいパスワードでログインしてください</Text>
         <TextLink href="/login" label="ログイン" />
-      </Page>
+      </PublicPage>
     );
   }
   return (
-    <Page>
+    <PublicPage page="forgot">
       {step === 'email' ? (
         <>
-          <Text style={ui.body}>登録したメールアドレスに、確認コードを送ります。</Text>
           <Field label="メールアドレス" value={email} onChangeText={setEmail} keyboardType="email-address" />
           <Button label="確認コードを送る" onPress={send} disabled={busy} />
         </>
@@ -64,6 +64,6 @@ export default function Forgot() {
       )}
       {message ? <Text style={ui.error}>{message}</Text> : null}
       <TextLink href="/contact" label="うまくいかないときは問い合わせ" />
-    </Page>
+    </PublicPage>
   );
 }

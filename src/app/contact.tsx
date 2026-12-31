@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { Button, Field, Page, TextLink, ui } from '../components/ui';
+import { PublicPage } from '../components/PublicPage';
+import { Button, Field, TextLink, ui } from '../components/ui';
 import { sendInquiry } from '../inquiries';
 import { validateInquiry } from '../validation';
 
@@ -30,15 +31,14 @@ export default function Contact() {
 
   if (state === 'sent') {
     return (
-      <Page>
+      <PublicPage page="contact">
         <Text style={ui.body}>送りました。会長から返事をします</Text>
         <TextLink href="/" label="トップへ戻る" />
-      </Page>
+      </PublicPage>
     );
   }
   return (
-    <Page>
-      <Text style={ui.body}>同窓会への質問や相談を送れます。返事は、入れていただいたメールアドレスに送ります。</Text>
+    <PublicPage page="contact">
       <Field label="名前" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       <Field
         label="メールアドレス"
@@ -49,7 +49,6 @@ export default function Contact() {
       <Field label="問い合わせの内容" value={form.body} onChangeText={(body) => setForm({ ...form, body })} multiline />
       <Button label="送る" onPress={send} disabled={state === 'sending'} />
       {error ? <Text style={ui.error}>{error}</Text> : null}
-      <TextLink href="/privacy" label="個人情報の扱い" />
-    </Page>
+    </PublicPage>
   );
 }

@@ -2,8 +2,13 @@ import { Image, type ImageSourcePropType } from 'react-native';
 import type { HomePageProps } from '../v0/types';
 
 // トップのどの欄を出すか。中身が無い欄は出さない（休眠が目立たないように）
-export function homeSections(p: Pick<HomePageProps, 'timeline' | 'seasonPhotos' | 'instagramUrl'>) {
-  return { timeline: p.timeline.length > 0, seasonPhotos: p.seasonPhotos.length > 0, instagram: p.instagramUrl !== null };
+export function homeSections(p: Pick<HomePageProps, 'timeline' | 'seasonPhotos' | 'oldPhotos' | 'instagramUrl'>) {
+  return {
+    timeline: p.timeline.length > 0,
+    seasonPhotos: p.seasonPhotos.length > 0,
+    oldPhotos: p.oldPhotos.length > 0,
+    instagram: p.instagramUrl !== null,
+  };
 }
 
 // 一番上の登録ボタンが画面から外れたら、ログインしていない人にだけ下の登録の帯を出す
