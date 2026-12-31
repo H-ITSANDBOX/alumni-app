@@ -1,12 +1,28 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { HOME } from '../src/hp/content';
 
 // v0 で作ったトップページの部品が、取り込みの決まりを守っているか
-const src = readFileSync(join(__dirname, '../src/v0/HomePage.tsx'), 'utf8');
+// 入口（HomePage.tsx）と、欄ごとのファイル（home/）をまとめて調べる
+const read = (path: string) => readFileSync(join(__dirname, '../src/v0', path), 'utf8');
+const entry = read('HomePage.tsx');
+const parts = readdirSync(join(__dirname, '../src/v0/home'))
+  .filter((name) => name.endsWith('.tsx'))
+  .map((name) => read(join('home', name)));
+const src = [entry, ...parts].join('\n');
 
 describe('v0 の部品の決まり', () => {
   it('1行目が use dom', () => {
-    expect(src.split(/\r?\n/)[0]).toMatch(/^['"]use dom['"];?$/);
+    expect(entry.split(/\r?\n/)[0]).toMatch(/^['"]use dom['"];?$/);
+  });
+
+  it('use dom は入口だけに書く', () => {
+    for (const part of parts) expect(part).not.toMatch(/['"]use dom['"]/);
+  });
+
+  it('トップの部品の中に日本語の文章を書かない（content.ts から読む）', () => {
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+    expect(code.split('\n').filter((line) => /[ぁ-んァ-ヶ一-龠]/.test(line))).toEqual([]);
   });
 
   it('Next.js・shadcn・アイコン集を使わない', () => {
@@ -26,7 +42,7 @@ describe('v0 の部品の決まり', () => {
   });
 
   it('HomePage を既定で書き出す', () => {
-    expect(src).toMatch(/export default function HomePage/);
+    expect(entry).toMatch(/export default function HomePage/);
   });
 
   it('お知らせを並べ替えない（並べ替えはアプリ側で済んでいる）', () => {
@@ -48,7 +64,8 @@ describe('v0 の部品の決まり', () => {
 
   it('表の欄は「改訂」ではなく、登録で入れるものを書く', () => {
     expect(src).not.toMatch(/改訂/);
-    expect(src).toMatch(/メール・名前・卒業年/);
+    expect(HOME.heroFacts).toContainEqual({ label: '入力', value: 'メール・名前・卒業年' });
+    expect(src).toMatch(/HOME\.heroFacts/);
   });
 
   it('流れ図の「登録する」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {

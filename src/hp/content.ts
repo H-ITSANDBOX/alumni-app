@@ -121,9 +121,13 @@ const roadmap: { title: string; body: string; when: 'いま' | 'これから' }[
   },
 ];
 
+// 見出しは、狭い画面で切れ目のよい所で折り返すように2つに分ける
+const heroTitleLines = ['おかえり、', '経営工学の仲間へ'];
+
 // トップの見出しと決まった文言
 export const HOME = {
-  heroTitle: 'おかえり、経営工学の仲間へ',
+  heroTitle: heroTitleLines.join(''),
+  heroTitleLines,
   heroRegisterButton: '無料・1分で登録',
   heroLoginLink: '登録済みの方はログイン',
   heroPhotoPrefix: '写真：',
@@ -144,6 +148,11 @@ export const HOME = {
 
   noticesTitle: '新しいお知らせ',
   noticesButton: 'お知らせの一覧へ',
+  noticesLoading: 'お知らせを読み込み中です',
+  noticesLoadingShort: '読み込み中です…',
+  noticesErrorTitle: 'お知らせを読み込めませんでした。',
+  noticesErrorBody: '通信の具合かもしれません。少し時間をおいて、もう一度開いてください。',
+  noticesEmpty: 'まだお知らせはありません。',
 
   board: {
     title: '卒業年の掲示板',
@@ -156,6 +165,8 @@ export const HOME = {
   oldPhotosTitle: '昔の写真',
   creditPrefix: '出典：',
 
+  // 今の見出し。道のりの欄を入れるときに aiTitle に差し替える
+  aiTitleNow: 'AIと一緒に作る同窓会',
   aiTitle: 'AIと一緒に作り、AIが運営する同窓会へ',
   roadmapTitle: 'これからの道のり',
   roadmap,
@@ -168,6 +179,7 @@ export const HOME = {
 
   historyTitle: '学科の50年',
   historyNote: '横に動かして読めます',
+  historyScrollLabel: '学科の年表。横に動かして読めます',
 
   moreTitle: 'そのほか',
   moreLinks: [
