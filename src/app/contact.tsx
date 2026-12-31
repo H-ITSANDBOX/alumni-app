@@ -49,7 +49,6 @@ export default function Contact() {
       <Field label="問い合わせの内容" value={form.body} onChangeText={(body) => setForm({ ...form, body })} multiline />
       <Button label="送る" onPress={send} disabled={state === 'sending'} />
       {error ? <Text style={ui.error}>{error}</Text> : null}
-      <TextLink href="/privacy" label="個人情報の扱い" />
     </PublicPage>
   );
 }

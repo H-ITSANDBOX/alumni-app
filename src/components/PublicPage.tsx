@@ -1,15 +1,17 @@
 import { Link, type Href } from 'expo-router';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { getSession } from '../auth';
-import { HOME, PUBLIC_CRUMB_HOME, PUBLIC_CRUMB_SEP, PUBLIC_NAV, PUBLIC_NAV_CTA, PUBLIC_PAGES, type PublicPageKey } from '../hp/content';
+import { HOME, PUBLIC_CRUMB_HOME, PUBLIC_CRUMB_SEP, PUBLIC_NAV, PUBLIC_NAV_CTA, PUBLIC_PAGES, type PageLink, type PublicPageKey } from '../hp/content';
 import { COLORS, SIZES } from '../hp/theme';
 import { SITE } from '../site';
 import { gridBackground, monoFont, webFont } from './webStyle';
 
 // これより広い画面は、帯を1行にし、要点の表を題の右に置く
 const WIDE = 768;
+// これより広い画面は、関連する項目を本文の右に置く（狭いと本文の下）
+const WIDEST = 1024;
 
 export function publicCta(signedIn: boolean): { label: string; href: string } {
   return signedIn ? PUBLIC_NAV_CTA.signedIn : PUBLIC_NAV_CTA.signedOut;
@@ -23,11 +25,45 @@ function BarLink({ href, label, style }: { href: string; label: string; style: o
   );
 }
 
-// 誰でも見られるページの共通の枠。上の帯・パンくず・題と要点の表・中身・下の帯
-export function PublicPage({ page, children }: { page: PublicPageKey; children: ReactNode }) {
+// 本文の1つの区切り。下線つきの見出しと、その下の中身
+export function PublicSection({ title, children }: { title: string; children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  return (
+    <View style={styles.section}>
+      <Text role="heading" aria-level={2} style={[styles.subHead, width >= WIDE && styles.subHeadWide]}>
+        {title}
+      </Text>
+      <View style={styles.sectionBody}>{children}</View>
+    </View>
+  );
+}
+
+// 関連する項目。押せる行の右に矢印
+function RelatedLinks({ links }: { links: PageLink[] }) {
+  return (
+    <View testID="links" style={styles.links}>
+      {links.map((l) => (
+        <Link key={l.href} href={l.href as Href} asChild>
+          <Pressable role="link" aria-label={l.label} style={styles.linkRow}>
+            <Text style={styles.linkLabel}>{l.label}</Text>
+            <Text style={styles.linkArrow} aria-hidden>
+              {'→'}
+            </Text>
+          </Pressable>
+        </Link>
+      ))}
+    </View>
+  );
+}
+
+// 誰でも見られるページの共通の枠。上の帯・パンくず・題と要点の表・中身と関連する項目・下の帯
+// links を渡すと、content.ts の関連する項目の代わりにそれを出す（登録の途中の画面など）
+export function PublicPage({ page, links, children }: { page: PublicPageKey; links?: PageLink[]; children: ReactNode }) {
   const { title, lead, facts } = PUBLIC_PAGES[page];
+  const related = links ?? PUBLIC_PAGES[page].links;
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
+  const widest = width >= WIDEST;
   const insets = useContext(SafeAreaInsetsContext);
   const [signedIn, setSignedIn] = useState(false);
 
@@ -104,8 +140,13 @@ export function PublicPage({ page, children }: { page: PublicPageKey; children: 
         </View>
       </View>
 
-      <View style={[styles.inner, gutter, styles.main]}>
-        <View style={styles.body}>{children}</View>
+      <View style={[styles.inner, gutter, styles.main, widest && styles.mainWidest]}>
+        <View style={[styles.body, widest && styles.bodyWidest]}>{children}</View>
+        {related.length > 0 ? (
+          <View style={widest ? styles.asideWidest : styles.aside}>
+            <RelatedLinks links={related} />
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.footer}>
@@ -143,20 +184,20 @@ const styles = StyleSheet.create({
   ctaAccent: { backgroundColor: COLORS.orange, color: COLORS.onOrange },
   ctaPlain: { backgroundColor: COLORS.white },
 
-  head: { paddingTop: 16 },
-  crumbs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, marginBottom: 8 },
+  head: { paddingTop: 32 },
+  crumbs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, marginBottom: 16 },
   crumbLink: { fontSize: SIZES.small, textDecorationLine: 'underline' },
-  crumbSep: { ...text, fontSize: SIZES.small },
+  crumbSep: { ...text, ...monoFont, fontSize: SIZES.small },
   crumbHere: { ...text, fontSize: SIZES.small, fontWeight: 'bold' },
 
   box: { borderWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white },
   boxWide: { flexDirection: 'row' },
-  boxMain: { padding: 20, gap: 12 },
+  boxMain: { paddingHorizontal: 20, paddingVertical: 24, gap: 16 },
   boxMainWide: { flex: 1, padding: 32 },
-  title: { ...text, fontSize: 28, lineHeight: 36, fontWeight: '900' },
-  titleWide: { fontSize: 44, lineHeight: 54 },
+  title: { ...text, fontSize: 32, lineHeight: 40, fontWeight: '900' },
+  titleWide: { fontSize: 52, lineHeight: 62 },
   titleSmall: { fontSize: 24, lineHeight: 32 }, // 幅320でも9文字の題が1行に入る
-  lead: { ...text, lineHeight: 28, maxWidth: 640 },
+  lead: { ...text, lineHeight: 30, maxWidth: 640 },
 
   facts: { borderColor: COLORS.navy },
   factsNarrow: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1 },
@@ -171,8 +212,22 @@ const styles = StyleSheet.create({
   dimension: { height: 12, marginTop: 12, borderLeftWidth: 1, borderRightWidth: 1, borderColor: COLORS.navy, justifyContent: 'center' },
   dimensionLine: { height: 1, backgroundColor: COLORS.navy },
 
-  main: { flexGrow: 1, paddingTop: 24, paddingBottom: 48 },
+  main: { flexGrow: 1, paddingTop: 40, paddingBottom: 80, gap: 48 },
+  mainWidest: { flexDirection: 'row', alignItems: 'flex-start' },
   body: { width: '100%', maxWidth: 720, gap: 16 },
+  bodyWidest: { flex: 1 },
+  aside: { width: '100%' },
+  asideWidest: { width: 300 },
+
+  section: { gap: 16, marginBottom: 32 }, // 区切りの間は 16 + 32 = 48（v0 と同じ）
+  subHead: { ...text, fontSize: 22, lineHeight: 30, fontWeight: '900', paddingBottom: 8, borderBottomWidth: 1, borderColor: COLORS.navy },
+  subHeadWide: { fontSize: 24, lineHeight: 32 },
+  sectionBody: { gap: 12, maxWidth: 672 },
+
+  links: { borderTopWidth: SIZES.border, borderColor: COLORS.navy },
+  linkRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 56, paddingHorizontal: 8, borderBottomWidth: 1, borderColor: COLORS.navy },
+  linkLabel: { ...text, fontWeight: 'bold', flexShrink: 1 },
+  linkArrow: { ...text, ...monoFont },
 
   footer: { backgroundColor: COLORS.navy },
   footerRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingVertical: 24 },

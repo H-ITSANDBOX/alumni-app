@@ -96,3 +96,25 @@ it('Web では方眼の背景になる', () => {
     expect(web.webFont.fontFamily).toContain('Zen Kaku Gothic New');
   });
 });
+
+it('関連する項目のリンクを、content.ts のとおり右（狭い画面は下）に出す', async () => {
+  await show('install');
+  expect(screen.getByTestId('links')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '登録する' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'ログイン' })).toBeTruthy();
+});
+
+it('関連する項目が無いページは、その欄を出さない', async () => {
+  await show('notices');
+  expect(screen.queryByTestId('links')).toBeNull();
+});
+
+it('本文の見出しは、下線つきの2段目の見出しになる', async () => {
+  const { PublicSection } = require('../src/components/PublicPage');
+  await render(
+    <PublicSection title="手伝えること">
+      <Text>本文</Text>
+    </PublicSection>,
+  );
+  expect(screen.getByRole('heading', { name: '手伝えること' })).toBeTruthy();
+});

@@ -44,7 +44,7 @@ export default function Register() {
 
   if (step === 'done') {
     return (
-      <PublicPage page="register">
+      <PublicPage page="register" links={[]}>
         <Text style={ui.body}>登録しました。会長の承認をお待ちください</Text>
         <TextLink href="/me" label="自分の情報を見る" />
       </PublicPage>
@@ -52,7 +52,7 @@ export default function Register() {
   }
   if (step === 'profile') {
     return (
-      <PublicPage page="register">
+      <PublicPage page="register" links={[]}>
         <Text style={ui.body}>あと少しです。同窓会に知らせる内容を入れてください。</Text>
         <ProfileForm member={null} onSaved={() => setStep('done')} />
       </PublicPage>
@@ -60,7 +60,7 @@ export default function Register() {
   }
   if (step === 'code') {
     return (
-      <PublicPage page="register">
+      <PublicPage page="register" links={[]}>
         <CodeForm email={email} onConfirmed={enter} />
       </PublicPage>
     );
@@ -78,8 +78,6 @@ export default function Register() {
       />
       <Button label="次へ" onPress={start} disabled={busy} />
       {message ? <Text style={ui.error}>{message}</Text> : null}
-      <TextLink href="/login" label="登録済みの方はログイン" />
-      <TextLink href="/privacy" label="個人情報の扱い" />
     </PublicPage>
   );
 }

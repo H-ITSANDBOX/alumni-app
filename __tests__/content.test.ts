@@ -24,8 +24,35 @@ it('決めていない約束を書かない', () => {
   for (const word of ['数日以内', '約30秒', '改訂', '連絡アプリ', '名前の代わり']) expect(all).not.toContain(word);
 });
 
-it('3ステップに1人1,000円の補助がある', () => {
-  expect(HOME.steps.some((s) => strings(s).join('').includes('1,000円'))).toBe(true);
+it('登録すると使えることの補助は、1人1,000円を目立たせる（本文の中にある金額だけ）', () => {
+  const subsidy = HOME.uses.find((u) => u.href === '/subsidy');
+  expect(subsidy?.amount).toBe('1人1,000円');
+  for (const u of HOME.uses) if (u.amount) expect(u.body).toContain(u.amount);
+});
+
+it('参加の流れ図は v0 と同じ3つの箱。登録で入れるものは事実のとおり', () => {
+  expect(HOME.joinTitle).toBe('ネットから、同窓会に加わる');
+  expect(HOME.joinFlow.map((f) => f.shape)).toEqual(['terminal', 'process', 'terminal']);
+  expect(HOME.joinFlow[1].sub).toContain('メール・名前・卒業年・ゼミ');
+});
+
+it('道のりの札は v0 と同じ言葉', () => {
+  expect(HOME.roadmap.map((r) => r.label)).toEqual(['実施中', '次の段階', '目指す姿']);
+});
+
+it('掲示板の図は、誰でも見られるページと会員だけの掲示板の2つ', () => {
+  expect(Object.keys(HOME.board.diagram)).toEqual(['open', 'members']);
+});
+
+it('パンくずの区切りは v0 と同じ「/」', () => {
+  expect(content.PUBLIC_CRUMB_SEP).toBe('/');
+});
+
+it('公開ページの関連リンクは、ある画面へだけ向ける', () => {
+  const built = ['/register', '/login', '/forgot', '/subsidy', '/join', '/contact', '/privacy', '/about', '/board', '/notices', '/install'];
+  for (const page of Object.values(content.PUBLIC_PAGES)) {
+    for (const l of page.links) expect(built).toContain(l.href);
+  }
 });
 
 it('メニューに写真を送る画面が無い', () => {

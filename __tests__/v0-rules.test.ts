@@ -80,7 +80,7 @@ describe('v0 の部品の決まり', () => {
     expect(src).toMatch(/HOME\.heroFacts/);
   });
 
-  it('流れ図の「登録する」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {
+  it('掲示板の「登録して掲示板を使う」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {
     expect(src.match(/go\('\/register'\)/g)).toHaveLength(3);
   });
 
@@ -111,7 +111,7 @@ describe('v0 の部品の決まり', () => {
   });
 
   it('欄は決めた順に並べる', () => {
-    const order = ['Hero', 'Steps', 'Uses', 'Notices', 'BoardIntro', 'Now', 'Campus', 'AiStory', 'Sns', 'History', 'More', 'Footer', 'StickyBar'];
+    const order = ['Hero', 'Join', 'Notices', 'BoardIntro', 'Campus', 'AiStory', 'Sns', 'History', 'More', 'Footer', 'StickyBar'];
     const at = order.map((name) => entry.indexOf('<' + name + ' '));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
