@@ -89,4 +89,19 @@ describe('v0 の部品の決まり', () => {
     expect(src).toMatch(/className="hp-root[^"]*\boverflow-y-auto\b/);
     expect(src).not.toMatch(/className="hp-root[^"]*min-h-screen/);
   });
+
+  it('募集中の枠と写真を送る画面へのリンクを作らない', () => {
+    for (const word of ['/photos/send', '/gatherings', '募集中']) expect(src).not.toContain(word);
+  });
+
+  it('昔の写真は homeSections で出すかを決める', () => {
+    expect(entry).toMatch(/show\.oldPhotos/);
+  });
+
+  it('欄は決めた順に並べる', () => {
+    const order = ['Hero', 'Steps', 'Uses', 'Notices', 'BoardIntro', 'Now', 'Campus', 'AiStory', 'Sns', 'History', 'More', 'Footer', 'StickyBar'];
+    const at = order.map((name) => entry.indexOf('<' + name + ' '));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
 });

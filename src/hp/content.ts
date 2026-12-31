@@ -157,6 +157,7 @@ export const HOME = {
   board: {
     title: '卒業年の掲示板',
     body: '登録して承認された会員が、このアプリの中で使えます。書き込みには名前・卒業年・ゼミが出ます。',
+    button: '掲示板へ',
   },
 
   seasonTitle: 'キャンパスの季節',
@@ -165,11 +166,11 @@ export const HOME = {
   oldPhotosTitle: '昔の写真',
   creditPrefix: '出典：',
 
-  // 今の見出し。道のりの欄を入れるときに aiTitle に差し替える
-  aiTitleNow: 'AIと一緒に作る同窓会',
   aiTitle: 'AIと一緒に作り、AIが運営する同窓会へ',
   roadmapTitle: 'これからの道のり',
   roadmap,
+  // この段は「まだできないこと」として破線で出す
+  roadmapPlanned: 'これから',
   joinButton: '仲間になる（学生も歓迎）',
   codeButton: 'コードを見る（GitHub）',
 

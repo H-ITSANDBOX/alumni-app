@@ -1,24 +1,6 @@
 // 参加の3ステップ（流れ図）
 import { HOME } from '../../hp/content'
-import { COLORS } from '../../hp/theme'
-import { Section, type Go } from './parts'
-
-const NAVY = COLORS.navy
-
-function FlowArrow() {
-  return (
-    <div aria-hidden="true" className="flex items-center justify-center py-1 md:px-1 md:py-0">
-      <svg width="24" height="40" viewBox="0 0 24 40" className="md:hidden">
-        <line x1="12" y1="0" x2="12" y2="30" stroke={NAVY} strokeWidth="2" />
-        <polygon points="5,28 19,28 12,40" fill={NAVY} />
-      </svg>
-      <svg width="56" height="24" viewBox="0 0 56 24" className="hidden md:block">
-        <line x1="0" y1="12" x2="44" y2="12" stroke={NAVY} strokeWidth="2" />
-        <polygon points="42,5 42,19 56,12" fill={NAVY} />
-      </svg>
-    </div>
-  )
-}
+import { FlowArrow, Section, type Go } from './parts'
 
 function Flowchart({ go }: { go: Go }) {
   const [register, want, gather] = HOME.steps

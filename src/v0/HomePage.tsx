@@ -5,6 +5,7 @@ import './global.css'
 import { homeSections, showStickyBar } from '../hp/homeSections'
 import { COLORS, FONTS, GRID } from '../hp/theme'
 import { AiStory } from './home/AiStory'
+import { BoardIntro } from './home/BoardIntro'
 import { Campus } from './home/Campus'
 import { Footer } from './home/Footer'
 import { Hero } from './home/Hero'
@@ -15,6 +16,7 @@ import { Now } from './home/Now'
 import { Sns } from './home/Sns'
 import { Steps } from './home/Steps'
 import { StickyBar } from './home/StickyBar'
+import { Uses } from './home/Uses'
 import type { HomePageProps } from './types'
 
 type Props = HomePageProps & { dom?: import('expo/dom').DOMProps }
@@ -55,6 +57,7 @@ export default function HomePage(props: Props) {
     heroPhoto,
     seasonPhotos,
     timelinePhotos,
+    oldPhotos,
     facebookUrl,
     instagramUrl,
     githubUrl,
@@ -91,9 +94,13 @@ export default function HomePage(props: Props) {
         </div>
 
         <Steps go={go} />
-        <Now now={now} />
+        <Uses go={go} />
         <Notices notices={notices} go={go} />
-        {show.seasonPhotos ? <Campus seasonPhotos={seasonPhotos} /> : null}
+        <BoardIntro go={go} />
+        <Now now={now} />
+        {show.seasonPhotos || show.oldPhotos ? (
+          <Campus seasonPhotos={seasonPhotos} oldPhotos={oldPhotos} show={show} />
+        ) : null}
         <AiStory aiStory={aiStory} githubUrl={githubUrl} go={go} openUrl={openUrl} />
         <Sns facebookUrl={facebookUrl} instagramUrl={show.instagram ? instagramUrl : null} openUrl={openUrl} />
         {show.timeline ? <History timeline={timeline} timelinePhotos={timelinePhotos} /> : null}

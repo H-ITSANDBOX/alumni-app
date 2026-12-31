@@ -1,5 +1,6 @@
 // トップの欄で共通に使う小部品
 import type { ReactNode, Ref } from 'react'
+import { COLORS } from '../../hp/theme'
 
 export type Go = (path: string) => Promise<void>
 
@@ -9,6 +10,22 @@ function DimensionLine() {
       <div className="absolute inset-x-0 top-1/2 h-px bg-navy" />
       <div className="absolute inset-y-0 left-0 w-px bg-navy" />
       <div className="absolute inset-y-0 right-0 w-px bg-navy" />
+    </div>
+  )
+}
+
+// 流れ図の矢印（スマホは下向き、PC は右向き）
+export function FlowArrow() {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-center py-1 md:px-1 md:py-0">
+      <svg width="24" height="40" viewBox="0 0 24 40" className="md:hidden">
+        <line x1="12" y1="0" x2="12" y2="30" stroke={COLORS.navy} strokeWidth="2" />
+        <polygon points="5,28 19,28 12,40" fill={COLORS.navy} />
+      </svg>
+      <svg width="56" height="24" viewBox="0 0 56 24" className="hidden md:block">
+        <line x1="0" y1="12" x2="44" y2="12" stroke={COLORS.navy} strokeWidth="2" />
+        <polygon points="42,5 42,19 56,12" fill={COLORS.navy} />
+      </svg>
     </div>
   )
 }
