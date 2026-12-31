@@ -92,8 +92,10 @@ it('リンク先と写真を渡す', async () => {
   expect(props().heroPhoto?.caption).toBe('桜の季節の小金井キャンパス正門');
   expect(props().seasonPhotos.map((p) => p.caption)).toContain('卒業式の朝、袴姿で小金井キャンパスの正門へ');
   expect(props().seasonPhotos.map((p) => p.caption)).toContain('冬の夕方の校舎');
-  expect(props().seasonPhotos).toHaveLength(6);
+  expect(props().seasonPhotos).toHaveLength(7);
   expect(props().timelinePhotos).toEqual([]);
+  expect(props().oldPhotos).toHaveLength(14);
+  expect(props().oldPhotos[0]).toMatchObject({ decade: '1964年', caption: '麻布から移転した当時の全景', credit: '『経営工学科の半世紀』' });
 });
 
 it('go は画面の移動、openUrl は外のページを開く', async () => {
