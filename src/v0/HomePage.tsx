@@ -3,43 +3,44 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import './global.css'
 import { homeSections, showStickyBar } from '../hp/homeSections'
+import { COLORS, FONTS, GRID } from '../hp/theme'
 import type { HomePageProps } from './types'
 
 type Props = HomePageProps & { dom?: import('expo/dom').DOMProps }
 
 const FONT_CSS = `
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+@import url('${FONTS.cssImport}');
 .hp-root {
-  font-family: 'Zen Kaku Gothic New', sans-serif;
-  background-color: #FFFFFF;
+  font-family: ${FONTS.web};
+  background-color: ${COLORS.bg};
   background-image:
-    linear-gradient(rgba(31,58,147,0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31,58,147,0.09) 1px, transparent 1px),
-    linear-gradient(rgba(31,58,147,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31,58,147,0.04) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    linear-gradient(${GRID.major} 1px, transparent 1px),
+    linear-gradient(90deg, ${GRID.major} 1px, transparent 1px),
+    linear-gradient(${GRID.minor} 1px, transparent 1px),
+    linear-gradient(90deg, ${GRID.minor} 1px, transparent 1px);
+  background-size: ${GRID.majorSize}px ${GRID.majorSize}px, ${GRID.majorSize}px ${GRID.majorSize}px, ${GRID.minorSize}px ${GRID.minorSize}px, ${GRID.minorSize}px ${GRID.minorSize}px;
 }
-.hp-head { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; }
+.hp-head { font-family: ${FONTS.web}; font-weight: 900; }
 .hp-mono { font-family: 'JetBrains Mono', 'Zen Kaku Gothic New', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .hp-hatch {
-  background-image: repeating-linear-gradient(135deg, #1F3A93 0 2px, transparent 2px 7px);
+  background-image: repeating-linear-gradient(135deg, ${COLORS.navy} 0 2px, transparent 2px 7px);
 }
-.hp-scroll { scrollbar-width: thin; scrollbar-color: #1F3A93 transparent; }
-.hp-focus:focus-visible { outline: 3px solid #1F3A93; outline-offset: 3px; }
+.hp-scroll { scrollbar-width: thin; scrollbar-color: ${COLORS.navy} transparent; }
+.hp-focus:focus-visible { outline: 3px solid ${COLORS.navy}; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
   .hp-rise { animation: hp-rise 0.6s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes hp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 }
 `
 
-const NAVY = '#1F3A93'
+const NAVY = COLORS.navy
 
 function DimensionLine() {
   return (
     <div className="relative mt-3 h-3" aria-hidden="true">
-      <div className="absolute inset-x-0 top-1/2 h-px bg-[#1F3A93]" />
-      <div className="absolute inset-y-0 left-0 w-px bg-[#1F3A93]" />
-      <div className="absolute inset-y-0 right-0 w-px bg-[#1F3A93]" />
+      <div className="absolute inset-x-0 top-1/2 h-px bg-navy" />
+      <div className="absolute inset-y-0 left-0 w-px bg-navy" />
+      <div className="absolute inset-y-0 right-0 w-px bg-navy" />
     </div>
   )
 }
@@ -56,7 +57,7 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section aria-labelledby={id} className="border-t border-[#1F3A93] py-12 md:py-16">
+    <section aria-labelledby={id} className="border-t border-navy py-12 md:py-16">
       <div className="mx-auto max-w-[1240px] px-5 md:px-8">
         <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between md:gap-6">
           <h2 id={id} className="hp-head text-pretty text-[28px] leading-tight md:text-[36px]">
@@ -87,7 +88,7 @@ function RegisterButton({
       ref={innerRef}
       type="button"
       onClick={onClick}
-      className={`hp-focus hp-head inline-flex min-h-[48px] items-center justify-center gap-3 border-2 border-[#1F3A93] bg-[#F39800] text-[#14254F] transition-transform active:translate-y-px ${
+      className={`hp-focus hp-head inline-flex min-h-[48px] items-center justify-center gap-3 border-2 border-navy bg-orange text-deep-navy transition-transform active:translate-y-px ${
         compact ? 'px-5 text-[16px]' : 'px-7 text-[18px] md:text-[20px]'
       }`}
     >
@@ -112,10 +113,10 @@ function LineButton({
     <button
       type="button"
       onClick={onClick}
-      className={`hp-focus inline-flex min-h-[48px] items-center justify-center gap-3 border-2 border-[#1F3A93] px-6 text-[16px] font-bold transition-colors ${
+      className={`hp-focus inline-flex min-h-[48px] items-center justify-center gap-3 border-2 border-navy px-6 text-[16px] font-bold transition-colors ${
         filled
-          ? 'bg-[#1F3A93] text-[#FFFFFF] hover:bg-[#14254F]'
-          : 'bg-[#FFFFFF] text-[#1F3A93] hover:bg-[#EEF1F9]'
+          ? 'bg-navy text-white hover:bg-deep-navy'
+          : 'bg-white text-navy hover:bg-pale-navy'
       }`}
     >
       {children}
@@ -146,7 +147,7 @@ function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
           <button
             type="button"
             onClick={() => void go('/register')}
-            className="hp-focus flex min-h-[96px] items-center justify-center rounded-full border-2 border-[#1F3A93] bg-[#FFFFFF] px-6 py-5 text-center transition-colors hover:bg-[#EEF1F9]"
+            className="hp-focus flex min-h-[96px] items-center justify-center rounded-full border-2 border-navy bg-white px-6 py-5 text-center transition-colors hover:bg-pale-navy"
           >
             <span className="hp-head text-[20px] md:text-[22px]">登録する</span>
           </button>
@@ -155,14 +156,14 @@ function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
           <FlowArrow />
         </li>
         <li className="flex flex-col md:flex-1">
-          <div className="flex min-h-[96px] border-2 border-[#1F3A93] bg-[#FFFFFF]">
-            <div className="w-3 shrink-0 border-r-2 border-[#1F3A93]" aria-hidden="true" />
+          <div className="flex min-h-[96px] border-2 border-navy bg-white">
+            <div className="w-3 shrink-0 border-r-2 border-navy" aria-hidden="true" />
             <div className="flex flex-1 items-center justify-center px-4 py-5 text-center">
               <span className="hp-head text-pretty text-[20px] leading-snug md:text-[22px]">
                 「やりたい」を押す・言い出す
               </span>
             </div>
-            <div className="w-3 shrink-0 border-l-2 border-[#1F3A93]" aria-hidden="true" />
+            <div className="w-3 shrink-0 border-l-2 border-navy" aria-hidden="true" />
           </div>
         </li>
         <li aria-hidden="true">
@@ -172,11 +173,11 @@ function Flowchart({ go }: { go: (path: string) => Promise<void> }) {
           <button
             type="button"
             onClick={() => void go('/subsidy')}
-            className="hp-focus group flex min-h-[96px] flex-col items-center justify-center gap-2 border-2 border-[#1F3A93] bg-[#FFFFFF] px-4 py-4 text-center transition-colors hover:bg-[#EEF1F9]"
+            className="hp-focus group flex min-h-[96px] flex-col items-center justify-center gap-2 border-2 border-navy bg-white px-4 py-4 text-center transition-colors hover:bg-pale-navy"
           >
             <span className="hp-head text-[20px] md:text-[22px]">集まって</span>
             <span className="flex flex-wrap items-center justify-center gap-2">
-              <span className="hp-mono bg-[#F39800] px-2 py-0.5 text-[20px] font-bold text-[#14254F] md:text-[22px]">
+              <span className="hp-mono bg-orange px-2 py-0.5 text-[20px] font-bold text-deep-navy md:text-[22px]">
                 1人1,000円
               </span>
               <span className="hp-head text-[20px] md:text-[22px]">の補助</span>
@@ -200,11 +201,11 @@ function Notices({
     return (
       <div aria-busy="true" aria-live="polite">
         <p className="sr-only">お知らせを読み込み中です</p>
-        <ul className="border-y border-[#1F3A93]">
+        <ul className="border-y border-navy">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="flex min-h-[64px] items-center gap-6 border-b border-[#1F3A93]/30 last:border-b-0">
-              <span className="h-4 w-24 animate-pulse bg-[#1F3A93]/15" />
-              <span className="h-4 flex-1 animate-pulse bg-[#1F3A93]/10" />
+            <li key={i} className="flex min-h-[64px] items-center gap-6 border-b border-navy/30 last:border-b-0">
+              <span className="h-4 w-24 animate-pulse bg-navy/15" />
+              <span className="h-4 flex-1 animate-pulse bg-navy/10" />
             </li>
           ))}
         </ul>
@@ -215,7 +216,7 @@ function Notices({
 
   if (notices === 'error') {
     return (
-      <div role="status" className="border-2 border-dashed border-[#1F3A93] px-5 py-6">
+      <div role="status" className="border-2 border-dashed border-navy px-5 py-6">
         <p className="font-bold">お知らせを読み込めませんでした。</p>
         <p className="mt-1 text-[16px] leading-relaxed">
           通信の具合かもしれません。少し時間をおいて、もう一度開いてください。
@@ -228,17 +229,17 @@ function Notices({
   const latest = notices.slice(0, 3)
 
   if (latest.length === 0) {
-    return <p className="border-y border-[#1F3A93] py-6">まだお知らせはありません。</p>
+    return <p className="border-y border-navy py-6">まだお知らせはありません。</p>
   }
 
   return (
-    <ul className="border-y border-[#1F3A93]">
+    <ul className="border-y border-navy">
       {latest.map((n) => (
-        <li key={n.id} className="border-b border-[#1F3A93]/30 last:border-b-0">
+        <li key={n.id} className="border-b border-navy/30 last:border-b-0">
           <button
             type="button"
             onClick={() => void go('/notices/' + n.id)}
-            className="hp-focus flex min-h-[64px] w-full flex-col items-start gap-1 py-4 text-left transition-colors hover:bg-[#EEF1F9] md:flex-row md:items-center md:gap-8 md:px-3"
+            className="hp-focus flex min-h-[64px] w-full flex-col items-start gap-1 py-4 text-left transition-colors hover:bg-pale-navy md:flex-row md:items-center md:gap-8 md:px-3"
           >
             <span className="hp-mono shrink-0 text-[15px] md:w-32">{n.date}</span>
             <span className="text-pretty text-[17px] font-bold leading-snug">{n.title}</span>
@@ -256,23 +257,23 @@ function Gantt({ timeline }: { timeline: HomePageProps['timeline'] }) {
   const lanes = 3
   return (
     <div className="hp-scroll -mx-5 overflow-x-auto px-5 pb-4 md:-mx-8 md:px-8" tabIndex={0} aria-label="学科の年表。横に動かして読めます">
-      <ol className="flex w-max border-l border-[#1F3A93]">
+      <ol className="flex w-max border-l border-navy">
         {timeline.map((t, i) => {
           const lane = i % lanes
           return (
             <li
               key={`${t.year}-${i}`}
-              className="flex w-[74vw] max-w-[300px] shrink-0 flex-col border-r border-[#1F3A93]/40 sm:w-[300px]"
+              className="flex w-[74vw] max-w-[300px] shrink-0 flex-col border-r border-navy/40 sm:w-[300px]"
             >
-              <div className="flex h-11 items-center border-b-2 border-[#1F3A93] px-3">
+              <div className="flex h-11 items-center border-b-2 border-navy px-3">
                 <span className="hp-mono text-[18px] font-bold">{t.year}</span>
               </div>
               <div className="relative flex flex-col gap-3 px-3 pb-5 pt-4">
                 <div className="flex flex-col gap-2" aria-hidden="true">
                   {Array.from({ length: lanes }).map((_, l) => (
-                    <div key={l} className="relative h-4 border-b border-dashed border-[#1F3A93]/25">
+                    <div key={l} className="relative h-4 border-b border-dashed border-navy/25">
                       {l === lane ? (
-                        <div className="hp-hatch absolute inset-y-0 left-0 right-6 border-2 border-[#1F3A93]" />
+                        <div className="hp-hatch absolute inset-y-0 left-0 right-6 border-2 border-navy" />
                       ) : null}
                     </div>
                   ))}
@@ -323,11 +324,11 @@ export default function HomePage(props: Props) {
   const stickyBar = showStickyBar(heroButtonVisible, signedIn)
 
   return (
-    <div className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-[#1F3A93]">
+    <div className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-navy">
       <style>{FONT_CSS}</style>
 
       <header className="relative">
-        <div className="relative h-[52svh] min-h-[320px] w-full overflow-hidden bg-[#1F3A93]">
+        <div className="relative h-[52svh] min-h-[320px] w-full overflow-hidden bg-navy">
           {heroPhoto ? (
             <img
               src={heroPhoto.src}
@@ -338,7 +339,7 @@ export default function HomePage(props: Props) {
         </div>
 
         <div className="mx-auto max-w-[1240px] px-5 md:px-8">
-          <div className="hp-rise relative -mt-24 border-2 border-[#1F3A93] bg-[#FFFFFF] md:-mt-36 md:max-w-[780px]">
+          <div className="hp-rise relative -mt-24 border-2 border-navy bg-white md:-mt-36 md:max-w-[780px]">
             <div className="px-5 pb-6 pt-6 md:px-8 md:pb-8 md:pt-8">
               <p className="text-[16px] font-bold">{siteName}</p>
               <h1 className="hp-head mt-3 text-[28px] min-[360px]:text-[34px] leading-[1.2] sm:text-[44px] md:text-[64px]">
@@ -360,20 +361,20 @@ export default function HomePage(props: Props) {
                 </button>
               </div>
             </div>
-            <dl className="grid grid-cols-2 border-t-2 border-[#1F3A93] text-[14px] md:grid-cols-4">
-              <div className="border-r border-[#1F3A93] px-3 py-2">
+            <dl className="grid grid-cols-2 border-t-2 border-navy text-[14px] md:grid-cols-4">
+              <div className="border-r border-navy px-3 py-2">
                 <dt className="font-bold">名称</dt>
                 <dd>同窓会 再始動</dd>
               </div>
-              <div className="border-[#1F3A93] px-3 py-2 md:border-r">
+              <div className="border-navy px-3 py-2 md:border-r">
                 <dt className="font-bold">対象</dt>
                 <dd>全卒業生・在学生</dd>
               </div>
-              <div className="border-r border-t border-[#1F3A93] px-3 py-2 md:border-t-0">
+              <div className="border-r border-t border-navy px-3 py-2 md:border-t-0">
                 <dt className="font-bold">会費</dt>
                 <dd>無料</dd>
               </div>
-              <div className="border-t border-[#1F3A93] px-3 py-2 md:border-t-0">
+              <div className="border-t border-navy px-3 py-2 md:border-t-0">
                 <dt className="font-bold">入力</dt>
                 <dd>メール・名前・卒業年</dd>
               </div>
@@ -414,7 +415,7 @@ export default function HomePage(props: Props) {
               {seasonPhotos.slice(0, 6).map((p) => (
                 <li key={p.src}>
                   <figure>
-                    <div className="aspect-[4/5] overflow-hidden border border-[#1F3A93] bg-[#EEF1F9]">
+                    <div className="aspect-[4/5] overflow-hidden border border-navy bg-pale-navy">
                       <img src={p.src} alt={p.caption} loading="lazy" className="h-full w-full object-cover" />
                     </div>
                     <figcaption className="mt-2 text-pretty text-[14px] leading-relaxed md:text-[15px]">
@@ -453,7 +454,7 @@ export default function HomePage(props: Props) {
                 {timelinePhotos.map((p) => (
                   <li key={p.src}>
                     <figure>
-                      <div className="aspect-[4/3] overflow-hidden border border-[#1F3A93]">
+                      <div className="aspect-[4/3] overflow-hidden border border-navy">
                         <img
                           src={p.src}
                           alt={p.caption}
@@ -472,7 +473,7 @@ export default function HomePage(props: Props) {
         ) : null}
 
         <Section id="more" title="そのほか">
-          <ul className="grid border-t border-[#1F3A93] md:grid-cols-2">
+          <ul className="grid border-t border-navy md:grid-cols-2">
             {[
               { label: '同窓会について', path: '/about' },
               { label: '集まりへの補助', path: '/subsidy' },
@@ -481,12 +482,12 @@ export default function HomePage(props: Props) {
             ].map((l, i) => (
               <li
                 key={l.path + l.label}
-                className={`border-b border-[#1F3A93] ${i % 2 === 0 ? 'md:border-r' : ''}`}
+                className={`border-b border-navy ${i % 2 === 0 ? 'md:border-r' : ''}`}
               >
                 <button
                   type="button"
                   onClick={() => void go(l.path)}
-                  className="hp-focus flex min-h-[60px] w-full items-center justify-between px-1 text-left text-[17px] font-bold transition-colors hover:bg-[#EEF1F9] md:px-4"
+                  className="hp-focus flex min-h-[60px] w-full items-center justify-between px-1 text-left text-[17px] font-bold transition-colors hover:bg-pale-navy md:px-4"
                 >
                   {l.label}
                   <span aria-hidden="true" className="hp-mono">{'→'}</span>
@@ -497,7 +498,7 @@ export default function HomePage(props: Props) {
         </Section>
       </main>
 
-      <footer className={`bg-[#1F3A93] text-[#FFFFFF] ${stickyBar ? 'pb-24' : ''}`}>
+      <footer className={`bg-navy text-white ${stickyBar ? 'pb-24' : ''}`}>
         <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
           <p className="hp-head text-[18px]">{siteName}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
@@ -505,7 +506,7 @@ export default function HomePage(props: Props) {
               <button
                 type="button"
                 onClick={() => void go('/contact')}
-                className="min-h-[44px] text-[16px] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                className="min-h-[44px] text-[16px] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 問い合わせ
               </button>
@@ -514,7 +515,7 @@ export default function HomePage(props: Props) {
               <button
                 type="button"
                 onClick={() => void go('/privacy')}
-                className="min-h-[44px] text-[16px] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                className="min-h-[44px] text-[16px] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 個人情報の扱い
               </button>
@@ -524,7 +525,7 @@ export default function HomePage(props: Props) {
       </footer>
 
       {stickyBar ? (
-        <div className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#1F3A93] bg-[#FFFFFF]">
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-navy bg-white">
           <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-2 md:px-8">
             <p className="text-[14px] font-bold leading-snug md:text-[16px]">無料・1分で終わります</p>
             <RegisterButton compact onClick={() => void go('/register')} label="登録する" />

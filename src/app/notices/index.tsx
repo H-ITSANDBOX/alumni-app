@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Page } from '../../components/ui';
 import { formatDate } from '../../format';
+import { COLORS } from '../../hp/theme';
 import { listNotices, type Notice } from '../../notices';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; notices: Notice[] };
@@ -54,7 +55,7 @@ export default function NoticeList() {
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 12, maxWidth: 720, width: '100%', alignSelf: 'center' },
   message: { fontSize: 16 },
-  item: { padding: 12, borderBottomWidth: 1, borderColor: '#ddd' },
-  date: { color: '#666', fontSize: 13 },
+  item: { padding: 12, borderBottomWidth: 1, borderColor: COLORS.rule },
+  date: { color: COLORS.note, fontSize: 13 },
   title: { fontSize: 17, fontWeight: 'bold', flexShrink: 1 },
 });

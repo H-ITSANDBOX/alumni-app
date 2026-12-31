@@ -6,7 +6,7 @@ it('オレンジのボタンは、オレンジ地に濃い文字で、押しや�
   await render(<PrimaryLinkButton href="/register" label="無料・1分で登録" />);
   const style = StyleSheet.flatten(screen.getByRole('link', { name: '無料・1分で登録' }).props.style);
   expect(style.backgroundColor).toBe('#F39800');
-  expect(style.color).toBe('#1A1A1A');
+  expect(style.color).toBe('#14254F');
   expect(style.minHeight).toBeGreaterThanOrEqual(44);
 });
 

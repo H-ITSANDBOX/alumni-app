@@ -1,9 +1,10 @@
 import '../amplify';
 import { Stack } from 'expo-router';
+import { COLORS } from '../hp/theme';
 
 export default function RootLayout() {
   return (
-    <Stack screenOptions={{ headerTintColor: '#1F3A93' }}>
+    <Stack screenOptions={{ headerTintColor: COLORS.navy }}>
       <Stack.Screen name="index" options={{ title: '同窓会アプリ', headerShown: false }} />
       <Stack.Screen name="about" options={{ title: '同窓会について' }} />
       <Stack.Screen name="subsidy" options={{ title: '集まりへの補助' }} />
