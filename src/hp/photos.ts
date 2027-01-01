@@ -5,12 +5,6 @@ import type { ImageSourcePropType } from 'react-native';
 // 2026-12-26 会長の写真から。桜と正門の1枚（campus-sakura）は顔が写っているため、顔をぼかしてから使う（元の写真はリポジトリに入れない）
 export type Photo = { source: ImageSourcePropType; caption: string };
 
-// 一番上の写真は 2026-12-26 に会長の希望で「桜と正門」（顔をぼかしたもの）へ変更
-export const HERO_PHOTO: Photo | null = {
-  source: require('../../assets/hp/campus-sakura.jpg'),
-  caption: '桜の季節の小金井キャンパス正門',
-};
-
 export const SEASON_PHOTOS: Photo[] = [
   { source: require('../../assets/hp/building-winter.jpg'), caption: '冬の夕方の校舎' },
   { source: require('../../assets/hp/gate-hakama.jpg'), caption: '卒業式の朝、袴姿で小金井キャンパスの正門へ' },
@@ -49,4 +43,13 @@ export const OLD_PHOTOS: OldPhoto[] = [
   old(require('../../assets/hp/old-12.jpg'), '建て替え前', 'ドライエリアと教室棟'),
   old(require('../../assets/hp/old-13.jpg'), '建て替え前', '学生ホール入口と掲示板'),
   old(require('../../assets/hp/old-14.jpg'), '建て替え前', '学生ホール正面に掲げられた額'),
+];
+
+// 一番上で入れ替える写真（2027-01-01 会長の希望）。画面いっぱいに広げるので、幅1200ピクセル以上の今の写真だけ
+// 昔の写真は小さいので入れない（2027-01-01 会長の決定）
+export const HERO_SLIDES: Photo[] = [
+  { source: require('../../assets/hp/campus-sakura.jpg'), caption: '桜の季節の小金井キャンパス正門' },
+  { source: require('../../assets/hp/gate-hakama.jpg'), caption: '卒業式の朝、袴姿で小金井キャンパスの正門へ' },
+  { source: require('../../assets/hp/now-crossing.jpg'), caption: 'キャンパス近くの交差点とジョナサン' },
+  { source: require('../../assets/hp/flag-alumni.jpg'), caption: '金の房がついた工学部同窓会の旗' },
 ];

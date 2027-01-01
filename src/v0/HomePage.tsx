@@ -14,6 +14,7 @@ import { History } from './home/History'
 import { More } from './home/More'
 import { Notices } from './home/Notices'
 import { Sns } from './home/Sns'
+import { Reveal } from './home/motion'
 import { StickyBar } from './home/StickyBar'
 import type { HomePageProps } from './types'
 
@@ -41,6 +42,8 @@ const FONT_CSS = `
 @media (prefers-reduced-motion: no-preference) {
   .hp-rise { animation: hp-rise 0.6s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes hp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .hp-motion .hp-reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1); }
+  .hp-motion .hp-reveal.is-in { opacity: 1; transform: none; }
 }
 `
 
@@ -52,7 +55,7 @@ export default function HomePage(props: Props) {
     aiStory,
     notices,
     timeline,
-    heroPhoto,
+    heroSlides,
     seasonPhotos,
     timelinePhotos,
     oldPhotos,
@@ -66,6 +69,11 @@ export default function HomePage(props: Props) {
 
   const heroButtonRef = useRef<HTMLButtonElement>(null)
   const [heroButtonVisible, setHeroButtonVisible] = useState(true)
+  // 欄の浮かび上がりは、画面に入ったかを調べられるときだけ使う
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (typeof IntersectionObserver !== 'undefined') rootRef.current?.classList.add('hp-motion')
+  }, [])
 
   useEffect(() => {
     const el = heroButtonRef.current
@@ -81,10 +89,10 @@ export default function HomePage(props: Props) {
   const stickyBar = showStickyBar(heroButtonVisible, signedIn)
 
   return (
-    <div className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-navy">
+    <div ref={rootRef} className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-navy">
       <style>{FONT_CSS}</style>
 
-      <Hero siteName={siteName} heroPhoto={heroPhoto} go={go} buttonRef={heroButtonRef} />
+      <Hero siteName={siteName} heroSlides={heroSlides} go={go} buttonRef={heroButtonRef} />
 
       <main>
         <div className="mx-auto max-w-[1240px] px-5 py-12 md:px-8 md:py-16">
@@ -95,16 +103,14 @@ export default function HomePage(props: Props) {
           ) : null}
         </div>
 
-        <Join go={go} />
-        <Notices notices={notices} go={go} />
-        <BoardIntro go={go} signedIn={signedIn} />
-        {show.seasonPhotos || show.oldPhotos ? (
-          <Campus seasonPhotos={seasonPhotos} oldPhotos={oldPhotos} show={show} />
-        ) : null}
-        <AiStory aiStory={aiStory} githubUrl={githubUrl} go={go} openUrl={openUrl} />
-        <Sns facebookUrl={facebookUrl} instagramUrl={show.instagram ? instagramUrl : null} openUrl={openUrl} />
-        {show.timeline ? <History timeline={timeline} timelinePhotos={timelinePhotos} /> : null}
-        <More go={go} />
+        <Reveal><Join go={go} /></Reveal>
+        <Reveal><Notices notices={notices} go={go} /></Reveal>
+        <Reveal><BoardIntro go={go} signedIn={signedIn} /></Reveal>
+        <Reveal>{show.seasonPhotos || show.oldPhotos ? <Campus seasonPhotos={seasonPhotos} oldPhotos={oldPhotos} show={show} /> : null}</Reveal>
+        <Reveal><AiStory aiStory={aiStory} githubUrl={githubUrl} go={go} openUrl={openUrl} /></Reveal>
+        <Reveal><Sns facebookUrl={facebookUrl} instagramUrl={show.instagram ? instagramUrl : null} openUrl={openUrl} /></Reveal>
+        <Reveal>{show.timeline ? <History timeline={timeline} timelinePhotos={timelinePhotos} /> : null}</Reveal>
+        <Reveal><More go={go} /></Reveal>
       </main>
 
       <Footer siteName={siteName} stickyBar={stickyBar} go={go} />

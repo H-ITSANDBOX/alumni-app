@@ -116,3 +116,80 @@ describe('v0 の部品の決まり', () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 });
+
+// 2027-01-01 会長の希望「動的に絵の入れ替えとか動くページにしたい」
+describe('トップの動き', () => {
+  const hero = read('home/Hero.tsx');
+  const motion = read('home/motion.tsx');
+
+  it('一番上は写真の一覧を6秒ごとに入れ替え、動かすかはテストした関数で決める', () => {
+    expect(hero).toMatch(/heroSlides/);
+    expect(hero).toMatch(/useAutoAdvance\([^)]*HERO_INTERVAL_MS/);
+    expect(hero).toMatch(/shouldAutoPlay\(/);
+    expect(hero).not.toMatch(/heroPhoto\b/);
+  });
+
+  it('一番上には止める・動かすのボタンがある（押したかを読み上げに伝える）', () => {
+    expect(hero).toMatch(/aria-pressed/);
+    expect(hero).toMatch(/HOME\.motionPause/);
+    expect(hero).toMatch(/HOME\.motionPlay/);
+    expect(hero).toMatch(/min-h-\[44px\]/);
+  });
+
+  it('写真をズームしない。一番上に昔の写真（焼いた写真の形）を入れない', () => {
+    expect(src).not.toMatch(/\bscale-/);
+    expect(hero).not.toMatch(/print|decade|credit/);
+  });
+
+  it('端末の「動きを減らす」設定を読み、タイマーは後片付けで止める', () => {
+    expect(motion).toMatch(/prefers-reduced-motion: reduce/);
+    expect(motion).toMatch(/clearInterval/);
+  });
+});
+
+describe('読み進めると欄が浮かび上がる', () => {
+  it('浮かび上がりは、動きを減らす設定でなく、ルートに hp-motion が付いたときだけ効く', () => {
+    const css = entry.slice(entry.indexOf('prefers-reduced-motion: no-preference'));
+    expect(css).toMatch(/\.hp-motion \.hp-reveal/);
+  });
+
+  it('hp-motion は、画面に入ったかを調べられる（IntersectionObserver がある）ときだけ付ける', () => {
+    expect(entry).toMatch(/hp-motion/);
+    expect(entry).toMatch(/typeof IntersectionObserver/);
+  });
+
+  it('下へ飛んだとき、飛ばした上の欄も出す（透明のまま残さない）', () => {
+    const motion = read('home/motion.tsx');
+    expect(motion).toMatch(/querySelectorAll\('\.hp-reveal'\)/);
+  });
+
+  it('お申し込みの流れから「もっと見る」までの欄を Reveal で包む', () => {
+    for (const name of ['Join', 'Notices', 'BoardIntro', 'Campus', 'AiStory', 'Sns', 'History', 'More']) {
+      expect(entry).toMatch(new RegExp('<Reveal>\\s*(\\{[^<]*)?<' + name + ' '));
+    }
+  });
+});
+
+describe('あの頃の写真の帯', () => {
+  const campus = read('home/Campus.tsx');
+
+  it('横に送る帯で、写真は引き伸ばさない幅（スマホ280・PC320）', () => {
+    expect(campus).toMatch(/overflow-x-auto/);
+    expect(campus).toMatch(/snap-x/);
+    expect(campus).toMatch(/w-\[280px\]/);
+    expect(campus).toMatch(/md:w-\[320px\]/);
+  });
+
+  it('4秒ごとに送り、前へ・次へ・止めるのボタンがある', () => {
+    expect(campus).toMatch(/STRIP_INTERVAL_MS/);
+    expect(campus).toMatch(/shouldAutoPlay\(/);
+    for (const key of ['stripPrev', 'stripNext', 'motionPause', 'motionPlay', 'stripMotionLabel']) {
+      expect(campus).toMatch(new RegExp('HOME\\.' + key));
+    }
+    expect(campus).toMatch(/aria-pressed/);
+  });
+
+  it('指・マウスのホイール・キーボードで触ったら、自動送りをやめる', () => {
+    for (const ev of ['onPointerDown', 'onWheel', 'onFocus']) expect(campus).toMatch(new RegExp(ev));
+  });
+});

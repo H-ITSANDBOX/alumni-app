@@ -1,22 +1,53 @@
 // 一番上の写真・見出し・登録のボタン（要点の表は置かない）
-import type { Ref } from 'react'
+// 写真は今のキャンパスの大きい写真を6秒ごとに重ねて入れ替える（昔の写真は小さいので入れない）。白い箱は写真の上に重ねたままで、写真はズームしない
+import { useState, type Ref } from 'react'
 import { HOME } from '../../hp/content'
+import { HERO_INTERVAL_MS, shouldAutoPlay } from '../../hp/slides'
+import { useAutoAdvance, usePrefersReducedMotion } from './motion'
 import type { HomePageProps } from '../types'
 import { RegisterButton, type Go } from './parts'
 
 
-type HeroProps = Pick<HomePageProps, 'siteName' | 'heroPhoto'> & { go: Go; buttonRef: Ref<HTMLButtonElement> }
+type HeroProps = Pick<HomePageProps, 'siteName' | 'heroSlides'> & { go: Go; buttonRef: Ref<HTMLButtonElement> }
 
-export function Hero({ siteName, heroPhoto, go, buttonRef }: HeroProps) {
+type Slide = HomePageProps['heroSlides'][number]
+
+// 写真は重ねて置き、今の1枚だけを見せる（切り替えは opacity。動きを減らす設定では切り替えの動きも止める）
+function SlideImage({ slide, current }: { slide: Slide; current: boolean }) {
+  return (
+    <img
+      src={slide.src}
+      alt={current ? slide.caption : ''}
+      aria-hidden={!current}
+      className={`absolute inset-0 h-full w-full object-cover object-[center_30%] transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${current ? 'opacity-100' : 'opacity-0'}`}
+    />
+  )
+}
+
+export function Hero({ siteName, heroSlides, go, buttonRef }: HeroProps) {
+  const reduced = usePrefersReducedMotion()
+  const [paused, setPaused] = useState(false)
+  const [index] = useAutoAdvance(heroSlides.length, HERO_INTERVAL_MS, shouldAutoPlay(heroSlides.length, reduced, paused))
+  const slide = heroSlides[index] ?? heroSlides[0]
+  const canMove = heroSlides.length > 1 && !reduced
+
   return (
     <header className="relative">
       <div className="relative h-[52svh] min-h-[320px] w-full overflow-hidden bg-navy">
-        {heroPhoto ? (
-          <img
-            src={heroPhoto.src}
-            alt={heroPhoto.caption}
-            className="h-full w-full object-cover object-[center_30%]"
-          />
+        {heroSlides.map((s, i) => (
+          <SlideImage key={s.src} slide={s} current={i === index} />
+        ))}
+        {canMove ? (
+          <div role="group" aria-label={HOME.heroMotionLabel} className="absolute right-3 top-3 md:right-6 md:top-6">
+            <button
+              type="button"
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+              className="hp-focus min-h-[44px] min-w-[72px] border-2 border-navy bg-white px-4 text-[15px] font-bold"
+            >
+              {paused ? HOME.motionPlay : HOME.motionPause}
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -45,9 +76,7 @@ export function Hero({ siteName, heroPhoto, go, buttonRef }: HeroProps) {
             </div>
           </div>
         </div>
-        {heroPhoto ? (
-          <p className="mt-3 text-[14px]">{HOME.heroPhotoPrefix}{heroPhoto.caption}</p>
-        ) : null}
+        {slide ? <p className="mt-3 text-[14px]">{HOME.heroPhotoPrefix}{slide.caption}</p> : null}
       </div>
     </header>
   )

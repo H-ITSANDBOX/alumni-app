@@ -135,6 +135,13 @@ export const HOME = {
   heroRegisterButton: '無料・1分で登録',
   heroLoginLink: '登録済みの方はログイン',
   heroPhotoPrefix: '写真：',
+  // 自動で動く写真（一番上・昔の写真の帯）のボタン
+  motionPause: '止める',
+  motionPlay: '動かす',
+  heroMotionLabel: '一番上の写真の入れ替え',
+  stripPrev: '前へ',
+  stripNext: '次へ',
+  stripMotionLabel: 'あの頃の写真の送り',
 
   joinTitle: 'ネットから、同窓会に加わる',
   joinNote: '流れ図で読む、新しい参加のかたち',

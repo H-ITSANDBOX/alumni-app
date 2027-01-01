@@ -10,7 +10,7 @@ export type HomePageProps = {
   aiStory: string;
   notices: { id: string; title: string; date: string }[] | 'loading' | 'error';
   timeline: { year: string; event: string }[];
-  heroPhoto: HomePhoto | null;
+  heroSlides: HomePhoto[];
   seasonPhotos: HomePhoto[];
   timelinePhotos: HomePhoto[];
   oldPhotos: HomeOldPhoto[];
