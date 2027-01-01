@@ -27,7 +27,7 @@ export function useAutoAdvance(count: number, intervalMs: number, running: boole
   return [index, setIndex]
 }
 
-// 画面に入ったら下からふわっと出す欄。一度出たら消さない
+// 画面に入ったら下からふわっと出す欄。一度出たら消さない。それより上の欄もまとめて出す
 // 透明にする CSS はルートに hp-motion が付いたとき（画面に入ったかを調べられるとき）だけ効くので、調べられない端末でも欄は見える
 export function Reveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -36,10 +36,13 @@ export function Reveal({ children }: { children: ReactNode }) {
     if (!el || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add('is-in')
-          observer.disconnect()
+        if (!entry.isIntersecting) return
+        // 下へ飛んだとき（ボタンやリンクで一気に移ったとき）、飛ばした上の欄も一緒に出す
+        for (const other of Array.from(document.querySelectorAll('.hp-reveal'))) {
+          other.classList.add('is-in')
+          if (other === el) break
         }
+        observer.disconnect()
       },
       { threshold: 0.08 },
     )

@@ -12,16 +12,16 @@ type HeroProps = Pick<HomePageProps, 'siteName' | 'heroSlides'> & { go: Go; butt
 
 type Slide = HomePageProps['heroSlides'][number]
 
-// 今の写真は広げる。昔の写真は小さいので引き伸ばさず、紺の地に白い縁の焼いた写真のように置く（下は白い箱が重なるので空ける）
+// 今の写真は広げる。昔の写真は小さいので引き伸ばさず、紺の地に白い縁の焼いた写真のように置く（下は白い箱が重なるので空ける。スマホは止めるボタンの下から）
 function SlideImage({ slide, current }: { slide: Slide; current: boolean }) {
   const layer = `absolute inset-0 transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${current ? 'opacity-100' : 'opacity-0'}`
   if (slide.kind === 'print') {
     return (
-      <div className={`${layer} flex items-start justify-center bg-deep-navy pt-6 md:pt-10`} aria-hidden={!current}>
+      <div className={`${layer} flex items-start justify-center bg-deep-navy pt-16 md:pt-10`} aria-hidden={!current}>
         <img
           src={slide.src}
           alt={current ? slide.caption : ''}
-          className="h-auto max-h-[calc(100%-140px)] w-auto max-w-[88%] border-[6px] border-white object-contain md:max-h-[calc(100%-200px)]"
+          className="h-auto max-h-[calc(100%-170px)] w-auto max-w-[88%] border-[6px] border-white object-contain md:max-h-[calc(100%-200px)]"
         />
       </div>
     )

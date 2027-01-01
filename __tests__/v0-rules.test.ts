@@ -158,6 +158,11 @@ describe('読み進めると欄が浮かび上がる', () => {
     expect(entry).toMatch(/typeof IntersectionObserver/);
   });
 
+  it('下へ飛んだとき、飛ばした上の欄も出す（透明のまま残さない）', () => {
+    const motion = read('home/motion.tsx');
+    expect(motion).toMatch(/querySelectorAll\('\.hp-reveal'\)/);
+  });
+
   it('お申し込みの流れから「もっと見る」までの欄を Reveal で包む', () => {
     for (const name of ['Join', 'Notices', 'BoardIntro', 'Campus', 'AiStory', 'Sns', 'History', 'More']) {
       expect(entry).toMatch(new RegExp('<Reveal>\\s*(\\{[^<]*)?<' + name + ' '));
