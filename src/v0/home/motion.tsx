@@ -1,5 +1,5 @@
 // トップの動きで共通に使う仕組み（動きを減らす設定・自動で送るタイマー）
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { nextIndex } from '../../hp/slides'
 
 // 端末が「動きを減らす」設定なら true。設定が変わったら追いかける
@@ -25,4 +25,30 @@ export function useAutoAdvance(count: number, intervalMs: number, running: boole
     return () => clearInterval(id)
   }, [count, intervalMs, running])
   return [index, setIndex]
+}
+
+// 画面に入ったら下からふわっと出す欄。一度出たら消さない
+// 透明にする CSS はルートに hp-motion が付いたとき（画面に入ったかを調べられるとき）だけ効くので、調べられない端末でも欄は見える
+export function Reveal({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add('is-in')
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.08 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className="hp-reveal">
+      {children}
+    </div>
+  )
 }

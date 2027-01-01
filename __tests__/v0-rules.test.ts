@@ -146,3 +146,21 @@ describe('トップの動き', () => {
     expect(motion).toMatch(/clearInterval/);
   });
 });
+
+describe('読み進めると欄が浮かび上がる', () => {
+  it('浮かび上がりは、動きを減らす設定でなく、ルートに hp-motion が付いたときだけ効く', () => {
+    const css = entry.slice(entry.indexOf('prefers-reduced-motion: no-preference'));
+    expect(css).toMatch(/\.hp-motion \.hp-reveal/);
+  });
+
+  it('hp-motion は、画面に入ったかを調べられる（IntersectionObserver がある）ときだけ付ける', () => {
+    expect(entry).toMatch(/hp-motion/);
+    expect(entry).toMatch(/typeof IntersectionObserver/);
+  });
+
+  it('お申し込みの流れから「もっと見る」までの欄を Reveal で包む', () => {
+    for (const name of ['Join', 'Notices', 'BoardIntro', 'Campus', 'AiStory', 'Sns', 'History', 'More']) {
+      expect(entry).toMatch(new RegExp('<Reveal>\\s*(\\{[^<]*)?<' + name + ' '));
+    }
+  });
+});
