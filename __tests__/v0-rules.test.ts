@@ -164,3 +164,27 @@ describe('読み進めると欄が浮かび上がる', () => {
     }
   });
 });
+
+describe('あの頃の写真の帯', () => {
+  const campus = read('home/Campus.tsx');
+
+  it('横に送る帯で、写真は引き伸ばさない幅（スマホ280・PC320）', () => {
+    expect(campus).toMatch(/overflow-x-auto/);
+    expect(campus).toMatch(/snap-x/);
+    expect(campus).toMatch(/w-\[280px\]/);
+    expect(campus).toMatch(/md:w-\[320px\]/);
+  });
+
+  it('4秒ごとに送り、前へ・次へ・止めるのボタンがある', () => {
+    expect(campus).toMatch(/STRIP_INTERVAL_MS/);
+    expect(campus).toMatch(/shouldAutoPlay\(/);
+    for (const key of ['stripPrev', 'stripNext', 'motionPause', 'motionPlay', 'stripMotionLabel']) {
+      expect(campus).toMatch(new RegExp('HOME\\.' + key));
+    }
+    expect(campus).toMatch(/aria-pressed/);
+  });
+
+  it('指・マウスのホイール・キーボードで触ったら、自動送りをやめる', () => {
+    for (const ev of ['onPointerDown', 'onWheel', 'onFocus']) expect(campus).toMatch(new RegExp(ev));
+  });
+});
