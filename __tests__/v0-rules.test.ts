@@ -136,9 +136,9 @@ describe('トップの動き', () => {
     expect(hero).toMatch(/min-h-\[44px\]/);
   });
 
-  it('写真をズームしない。昔の写真は引き伸ばさない（object-contain で置く）', () => {
+  it('写真をズームしない。一番上に昔の写真（焼いた写真の形）を入れない', () => {
     expect(src).not.toMatch(/\bscale-/);
-    expect(hero).toMatch(/object-contain/);
+    expect(hero).not.toMatch(/print|decade|credit/);
   });
 
   it('端末の「動きを減らす」設定を読み、タイマーは後片付けで止める', () => {

@@ -40,7 +40,7 @@ export default function Home() {
       aiStory={texts.aiStory}
       notices={notices}
       timeline={parseTimeline(texts.timeline)}
-      heroSlides={HERO_SLIDES.map((s) => ({ ...toHomePhoto(s), kind: s.kind, decade: s.decade, credit: s.credit }))}
+      heroSlides={HERO_SLIDES.map(toHomePhoto)}
       seasonPhotos={SEASON_PHOTOS.map(toHomePhoto)}
       timelinePhotos={TIMELINE_PHOTOS.map(toHomePhoto)}
       oldPhotos={OLD_PHOTOS.map((p) => ({ ...toHomePhoto(p), decade: p.decade, credit: p.credit }))}

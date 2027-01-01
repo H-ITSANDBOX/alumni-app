@@ -45,19 +45,11 @@ export const OLD_PHOTOS: OldPhoto[] = [
   old(require('../../assets/hp/old-14.jpg'), '建て替え前', '学生ホール正面に掲げられた額'),
 ];
 
-// 一番上で入れ替える写真（2027-01-01 会長の希望）。今の写真と昔の写真を交互に出す
-// wide：画面いっぱいに広げる（幅1200ピクセル以上の写真だけ）。print：昔の写真は小さいので引き伸ばさず、紺の地に焼いた写真のように置く
-export type HeroSlide = Photo & { kind: 'wide' | 'print'; decade?: string; credit?: string };
-
-const wide = (source: ImageSourcePropType, caption: string): HeroSlide => ({ source, caption, kind: 'wide' });
-const print = (p: OldPhoto): HeroSlide => ({ ...p, kind: 'print' });
-
-export const HERO_SLIDES: HeroSlide[] = [
-  wide(require('../../assets/hp/campus-sakura.jpg'), '桜の季節の小金井キャンパス正門'),
-  print(OLD_PHOTOS[0]),
-  wide(require('../../assets/hp/gate-hakama.jpg'), '卒業式の朝、袴姿で小金井キャンパスの正門へ'),
-  print(OLD_PHOTOS[1]),
-  wide(require('../../assets/hp/now-crossing.jpg'), 'キャンパス近くの交差点とジョナサン'),
-  print(OLD_PHOTOS[2]),
-  wide(require('../../assets/hp/flag-alumni.jpg'), '金の房がついた工学部同窓会の旗'),
+// 一番上で入れ替える写真（2027-01-01 会長の希望）。画面いっぱいに広げるので、幅1200ピクセル以上の今の写真だけ
+// 昔の写真は小さいので入れない（2027-01-01 会長の決定）
+export const HERO_SLIDES: Photo[] = [
+  { source: require('../../assets/hp/campus-sakura.jpg'), caption: '桜の季節の小金井キャンパス正門' },
+  { source: require('../../assets/hp/gate-hakama.jpg'), caption: '卒業式の朝、袴姿で小金井キャンパスの正門へ' },
+  { source: require('../../assets/hp/now-crossing.jpg'), caption: 'キャンパス近くの交差点とジョナサン' },
+  { source: require('../../assets/hp/flag-alumni.jpg'), caption: '金の房がついた工学部同窓会の旗' },
 ];

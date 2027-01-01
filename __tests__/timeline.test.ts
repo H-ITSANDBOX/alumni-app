@@ -22,9 +22,9 @@ it('出来事の中の2つ目の区切りは出来事に残す', () =>
 
 it('空の文章は空の一覧', () => expect(parseTimeline('')).toEqual([]));
 
-it('会長の写真が入っている（一番上で入れ替える7枚と、季節・今の7枚）', () => {
+it('会長の写真が入っている（一番上で入れ替える4枚と、季節・今の7枚）', () => {
   const photos = require('../src/hp/photos');
-  expect(photos.HERO_SLIDES).toHaveLength(7);
+  expect(photos.HERO_SLIDES).toHaveLength(4);
   expect(photos.SEASON_PHOTOS).toHaveLength(7);
   for (const p of [...photos.HERO_SLIDES, ...photos.SEASON_PHOTOS]) expect(p.caption.length).toBeGreaterThan(0);
 });

@@ -1,5 +1,5 @@
 // 一番上の写真・見出し・登録のボタン（要点の表は置かない）
-// 写真は今と昔を6秒ごとに重ねて入れ替える。白い箱は写真の上に重ねたままで、写真はズームしない
+// 写真は今のキャンパスの大きい写真を6秒ごとに重ねて入れ替える（昔の写真は小さいので入れない）。白い箱は写真の上に重ねたままで、写真はズームしない
 import { useState, type Ref } from 'react'
 import { HOME } from '../../hp/content'
 import { HERO_INTERVAL_MS, shouldAutoPlay } from '../../hp/slides'
@@ -12,41 +12,16 @@ type HeroProps = Pick<HomePageProps, 'siteName' | 'heroSlides'> & { go: Go; butt
 
 type Slide = HomePageProps['heroSlides'][number]
 
-// 今の写真は広げる。昔の写真は小さいので引き伸ばさず、紺の地に白い縁の焼いた写真のように置く（下は白い箱が重なるので空ける。スマホは止めるボタンの下から）
+// 写真は重ねて置き、今の1枚だけを見せる（切り替えは opacity。動きを減らす設定では切り替えの動きも止める）
 function SlideImage({ slide, current }: { slide: Slide; current: boolean }) {
-  const layer = `absolute inset-0 transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${current ? 'opacity-100' : 'opacity-0'}`
-  if (slide.kind === 'print') {
-    return (
-      <div className={`${layer} flex items-start justify-center bg-deep-navy pt-16 md:pt-10`} aria-hidden={!current}>
-        <img
-          src={slide.src}
-          alt={current ? slide.caption : ''}
-          className="h-auto max-h-[calc(100%-170px)] w-auto max-w-[88%] border-[6px] border-white object-contain md:max-h-[calc(100%-200px)]"
-        />
-      </div>
-    )
-  }
   return (
     <img
       src={slide.src}
       alt={current ? slide.caption : ''}
       aria-hidden={!current}
-      className={`${layer} h-full w-full object-cover object-[center_30%]`}
+      className={`absolute inset-0 h-full w-full object-cover object-[center_30%] transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${current ? 'opacity-100' : 'opacity-0'}`}
     />
   )
-}
-
-function Caption({ slide }: { slide: Slide }) {
-  if (slide.kind === 'print') {
-    return (
-      <p className="mt-3 text-[14px]">
-        <span className="hp-mono mr-2">{slide.decade}</span>
-        {slide.caption}
-        {slide.credit ? <span className="ml-2">{HOME.creditPrefix}{slide.credit}</span> : null}
-      </p>
-    )
-  }
-  return <p className="mt-3 text-[14px]">{HOME.heroPhotoPrefix}{slide.caption}</p>
 }
 
 export function Hero({ siteName, heroSlides, go, buttonRef }: HeroProps) {
@@ -101,7 +76,7 @@ export function Hero({ siteName, heroSlides, go, buttonRef }: HeroProps) {
             </div>
           </div>
         </div>
-        {slide ? <Caption slide={slide} /> : null}
+        {slide ? <p className="mt-3 text-[14px]">{HOME.heroPhotoPrefix}{slide.caption}</p> : null}
       </div>
     </header>
   )

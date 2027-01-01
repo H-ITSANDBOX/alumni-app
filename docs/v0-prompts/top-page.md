@@ -80,7 +80,7 @@ export type HomePageProps = {
   aiStory: string;
   notices: { id: string; title: string; date: string }[] | 'loading' | 'error';
   timeline: { year: string; event: string }[];
-  heroSlides: { src: string; caption: string; kind: 'wide' | 'print'; decade?: string; credit?: string }[];
+  heroSlides: { src: string; caption: string }[];
   seasonPhotos: { src: string; caption: string }[];
   timelinePhotos: { src: string; caption: string }[];
   facebookUrl: string;

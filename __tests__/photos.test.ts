@@ -18,19 +18,14 @@ it('並びは古い順の一覧どおり', () => {
 });
 
 describe('一番上で入れ替える写真', () => {
-  it('7枚で、先頭は桜と正門', () => {
-    expect(HERO_SLIDES).toHaveLength(7);
+  it('4枚で、先頭は桜と正門', () => {
+    expect(HERO_SLIDES).toHaveLength(4);
     expect(HERO_SLIDES[0].caption).toBe('桜の季節の小金井キャンパス正門');
   });
 
-  it('今の写真（広げる）と昔の写真（焼いた写真のように置く）が交互', () => {
-    expect(HERO_SLIDES.map((s) => s.kind)).toEqual(['wide', 'print', 'wide', 'print', 'wide', 'print', 'wide']);
-  });
-
-  it('昔の写真は全景の3枚で、年代と出典も付ける', () => {
-    const prints = HERO_SLIDES.filter((s) => s.kind === 'print');
-    expect(prints.map((s) => [s.caption, s.decade, s.credit])).toEqual(
-      OLD_PHOTOS.slice(0, 3).map((p) => [p.caption, p.decade, p.credit]),
-    );
+  // 2027-01-01 会長の決定：昔の写真は小さいので一番上には入れない
+  it('昔の写真は入れない', () => {
+    const old = OLD_PHOTOS.map((p) => p.caption);
+    for (const s of HERO_SLIDES) expect(old).not.toContain(s.caption);
   });
 });
