@@ -52,7 +52,7 @@ export default function HomePage(props: Props) {
     aiStory,
     notices,
     timeline,
-    heroPhoto,
+    heroSlides,
     seasonPhotos,
     timelinePhotos,
     oldPhotos,
@@ -84,7 +84,7 @@ export default function HomePage(props: Props) {
     <div className="hp-root h-dvh overflow-y-auto text-[16px] leading-relaxed text-navy">
       <style>{FONT_CSS}</style>
 
-      <Hero siteName={siteName} heroPhoto={heroPhoto} go={go} buttonRef={heroButtonRef} />
+      <Hero siteName={siteName} heroSlides={heroSlides} go={go} buttonRef={heroButtonRef} />
 
       <main>
         <div className="mx-auto max-w-[1240px] px-5 py-12 md:px-8 md:py-16">

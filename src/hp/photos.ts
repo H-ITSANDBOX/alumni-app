@@ -5,12 +5,6 @@ import type { ImageSourcePropType } from 'react-native';
 // 2026-12-26 会長の写真から。桜と正門の1枚（campus-sakura）は顔が写っているため、顔をぼかしてから使う（元の写真はリポジトリに入れない）
 export type Photo = { source: ImageSourcePropType; caption: string };
 
-// 一番上の写真は 2026-12-26 に会長の希望で「桜と正門」（顔をぼかしたもの）へ変更
-export const HERO_PHOTO: Photo | null = {
-  source: require('../../assets/hp/campus-sakura.jpg'),
-  caption: '桜の季節の小金井キャンパス正門',
-};
-
 export const SEASON_PHOTOS: Photo[] = [
   { source: require('../../assets/hp/building-winter.jpg'), caption: '冬の夕方の校舎' },
   { source: require('../../assets/hp/gate-hakama.jpg'), caption: '卒業式の朝、袴姿で小金井キャンパスの正門へ' },
@@ -49,4 +43,21 @@ export const OLD_PHOTOS: OldPhoto[] = [
   old(require('../../assets/hp/old-12.jpg'), '建て替え前', 'ドライエリアと教室棟'),
   old(require('../../assets/hp/old-13.jpg'), '建て替え前', '学生ホール入口と掲示板'),
   old(require('../../assets/hp/old-14.jpg'), '建て替え前', '学生ホール正面に掲げられた額'),
+];
+
+// 一番上で入れ替える写真（2027-01-01 会長の希望）。今の写真と昔の写真を交互に出す
+// wide：画面いっぱいに広げる（幅1200ピクセル以上の写真だけ）。print：昔の写真は小さいので引き伸ばさず、紺の地に焼いた写真のように置く
+export type HeroSlide = Photo & { kind: 'wide' | 'print'; decade?: string; credit?: string };
+
+const wide = (source: ImageSourcePropType, caption: string): HeroSlide => ({ source, caption, kind: 'wide' });
+const print = (p: OldPhoto): HeroSlide => ({ ...p, kind: 'print' });
+
+export const HERO_SLIDES: HeroSlide[] = [
+  wide(require('../../assets/hp/campus-sakura.jpg'), '桜の季節の小金井キャンパス正門'),
+  print(OLD_PHOTOS[0]),
+  wide(require('../../assets/hp/gate-hakama.jpg'), '卒業式の朝、袴姿で小金井キャンパスの正門へ'),
+  print(OLD_PHOTOS[1]),
+  wide(require('../../assets/hp/now-crossing.jpg'), 'キャンパス近くの交差点とジョナサン'),
+  print(OLD_PHOTOS[2]),
+  wide(require('../../assets/hp/flag-alumni.jpg'), '金の房がついた工学部同窓会の旗'),
 ];

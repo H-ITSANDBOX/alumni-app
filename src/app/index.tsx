@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import { getSession } from '../auth';
 import { formatDate } from '../format';
 import { photoSrc } from '../hp/homeSections';
-import { HERO_PHOTO, OLD_PHOTOS, SEASON_PHOTOS, TIMELINE_PHOTOS, type Photo } from '../hp/photos';
+import { HERO_SLIDES, OLD_PHOTOS, SEASON_PHOTOS, TIMELINE_PHOTOS, type Photo } from '../hp/photos';
 import { parseTimeline } from '../hp/timeline';
 import { listNotices } from '../notices';
 import { SITE } from '../site';
@@ -40,7 +40,7 @@ export default function Home() {
       aiStory={texts.aiStory}
       notices={notices}
       timeline={parseTimeline(texts.timeline)}
-      heroPhoto={HERO_PHOTO ? toHomePhoto(HERO_PHOTO) : null}
+      heroSlides={HERO_SLIDES.map((s) => ({ ...toHomePhoto(s), kind: s.kind, decade: s.decade, credit: s.credit }))}
       seasonPhotos={SEASON_PHOTOS.map(toHomePhoto)}
       timelinePhotos={TIMELINE_PHOTOS.map(toHomePhoto)}
       oldPhotos={OLD_PHOTOS.map((p) => ({ ...toHomePhoto(p), decade: p.decade, credit: p.credit }))}

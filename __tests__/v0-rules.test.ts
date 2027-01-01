@@ -116,3 +116,33 @@ describe('v0 の部品の決まり', () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 });
+
+// 2027-01-01 会長の希望「動的に絵の入れ替えとか動くページにしたい」
+describe('トップの動き', () => {
+  const hero = read('home/Hero.tsx');
+  const motion = read('home/motion.tsx');
+
+  it('一番上は写真の一覧を6秒ごとに入れ替え、動かすかはテストした関数で決める', () => {
+    expect(hero).toMatch(/heroSlides/);
+    expect(hero).toMatch(/useAutoAdvance\([^)]*HERO_INTERVAL_MS/);
+    expect(hero).toMatch(/shouldAutoPlay\(/);
+    expect(hero).not.toMatch(/heroPhoto\b/);
+  });
+
+  it('一番上には止める・動かすのボタンがある（押したかを読み上げに伝える）', () => {
+    expect(hero).toMatch(/aria-pressed/);
+    expect(hero).toMatch(/HOME\.motionPause/);
+    expect(hero).toMatch(/HOME\.motionPlay/);
+    expect(hero).toMatch(/min-h-\[44px\]/);
+  });
+
+  it('写真をズームしない。昔の写真は引き伸ばさない（object-contain で置く）', () => {
+    expect(src).not.toMatch(/\bscale-/);
+    expect(hero).toMatch(/object-contain/);
+  });
+
+  it('端末の「動きを減らす」設定を読み、タイマーは後片付けで止める', () => {
+    expect(motion).toMatch(/prefers-reduced-motion: reduce/);
+    expect(motion).toMatch(/clearInterval/);
+  });
+});

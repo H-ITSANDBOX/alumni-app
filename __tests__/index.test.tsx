@@ -89,7 +89,8 @@ it('リンク先と写真を渡す', async () => {
   expect(props().facebookUrl).toBe(SITE.facebookUrl);
   expect(props().instagramUrl).toBe(SITE.instagramUrl);
   expect(props().githubUrl).toBe(SITE.githubUrl);
-  expect(props().heroPhoto?.caption).toBe('桜の季節の小金井キャンパス正門');
+  expect(props().heroSlides[0]).toMatchObject({ caption: '桜の季節の小金井キャンパス正門', kind: 'wide' });
+  expect(props().heroSlides[1]).toMatchObject({ kind: 'print', decade: '1964年', credit: '『経営工学科の半世紀』' });
   expect(props().seasonPhotos.map((p) => p.caption)).toContain('卒業式の朝、袴姿で小金井キャンパスの正門へ');
   expect(props().seasonPhotos.map((p) => p.caption)).toContain('冬の夕方の校舎');
   expect(props().seasonPhotos).toHaveLength(7);
