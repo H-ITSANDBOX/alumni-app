@@ -31,7 +31,7 @@ function StatusMessage({ status }: { status: MemberStatus }) {
       </View>
     );
   }
-  return <Text style={ui.body}>会長の承認をお待ちください</Text>;
+  return <Text style={ui.body}>同窓会の承認をお待ちください</Text>;
 }
 
 function DeleteRegistration() {
@@ -43,7 +43,7 @@ function DeleteRegistration() {
     setBusy(true);
     try {
       if ((await deleteMyRegistration()) === 'admin') {
-        setMessage('会長のアカウントは消せません');
+        setMessage('管理用のアカウントは消せません');
         setConfirming(false);
         return;
       }

@@ -56,10 +56,11 @@ function RelatedLinks({ links }: { links: PageLink[] }) {
   );
 }
 
-// 誰でも見られるページの共通の枠。上の帯・パンくず・題と要点の表・中身と関連する項目・下の帯
+// 誰でも見られるページの共通の枠。上の帯・パンくず・題の枠・中身と関連する項目・下の帯
+// 要点の表（名称・対象・会費など）は置かない（会長の決定 2027-01-01）
 // links を渡すと、content.ts の関連する項目の代わりにそれを出す（登録の途中の画面など）
 export function PublicPage({ page, links, children }: { page: PublicPageKey; links?: PageLink[]; children: ReactNode }) {
-  const { title, lead, facts } = PUBLIC_PAGES[page];
+  const { title, lead } = PUBLIC_PAGES[page];
   const related = links ?? PUBLIC_PAGES[page].links;
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
@@ -113,7 +114,7 @@ export function PublicPage({ page, links, children }: { page: PublicPageKey; lin
           <Text style={styles.crumbSep}>{PUBLIC_CRUMB_SEP}</Text>
           <Text style={styles.crumbHere}>{title}</Text>
         </View>
-        <View style={[styles.box, wide && styles.boxWide]}>
+        <View style={styles.box}>
           <View style={[styles.boxMain, wide && styles.boxMainWide]}>
             <Text role="heading" aria-level={1} style={[styles.title, wide && styles.titleWide, width < 360 && styles.titleSmall]}>
               {title}
@@ -124,16 +125,6 @@ export function PublicPage({ page, links, children }: { page: PublicPageKey; lin
               </Text>
             ) : null}
           </View>
-          {facts.length > 0 ? (
-            <View testID="facts" style={[styles.facts, wide ? styles.factsWide : styles.factsNarrow]}>
-              {facts.map((f) => (
-                <View key={f.label} style={[styles.fact, !wide && styles.factNarrow]}>
-                  <Text style={styles.factLabel}>{f.label}</Text>
-                  <Text style={styles.factValue}>{f.value}</Text>
-                </View>
-              ))}
-            </View>
-          ) : null}
         </View>
         <View style={styles.dimension} aria-hidden>
           <View style={styles.dimensionLine} />
@@ -191,7 +182,6 @@ const styles = StyleSheet.create({
   crumbHere: { ...text, fontSize: SIZES.small, fontWeight: 'bold' },
 
   box: { borderWidth: SIZES.border, borderColor: COLORS.navy, backgroundColor: COLORS.white },
-  boxWide: { flexDirection: 'row' },
   boxMain: { paddingHorizontal: 20, paddingVertical: 24, gap: 16 },
   boxMainWide: { flex: 1, padding: 32 },
   title: { ...text, fontSize: 32, lineHeight: 40, fontWeight: '900' },
@@ -199,14 +189,6 @@ const styles = StyleSheet.create({
   titleSmall: { fontSize: 24, lineHeight: 32 }, // 幅320でも9文字の題が1行に入る
   lead: { ...text, lineHeight: 30, maxWidth: 640 },
 
-  facts: { borderColor: COLORS.navy },
-  factsNarrow: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1 },
-  factsWide: { width: 260, borderLeftWidth: SIZES.border },
-  fact: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: COLORS.navy, marginTop: -1 },
-  // スマホは2列。項目が奇数のときは最後の1つが横いっぱいになる
-  factNarrow: { flexBasis: '50%', flexGrow: 1, borderRightWidth: 1, marginRight: -1 },
-  factLabel: { ...text, fontSize: SIZES.small, fontWeight: 'bold' },
-  factValue: { ...text, ...monoFont, fontSize: SIZES.small },
 
   // 図面の寸法線
   dimension: { height: 12, marginTop: 12, borderLeftWidth: 1, borderRightWidth: 1, borderColor: COLORS.navy, justifyContent: 'center' },

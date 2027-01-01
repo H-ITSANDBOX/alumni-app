@@ -42,7 +42,7 @@ it('個人情報の扱いに、近況と掲示板のことが書いてある', (
 describe('HP の作り直しで足した文章', () => {
   it('年表の初期の内容は空（年表の欄を出さない）', () => expect(SITE_TEXT_DEFAULTS.timeline).toBe(''));
   it('いまの動きは呼びかけ', () => expect(SITE_TEXT_DEFAULTS.now).toContain('言い出しっぺ'));
-  it('AIの欄は会長と AI で作っていることを伝える', () => expect(SITE_TEXT_DEFAULTS.aiStory).toContain('会長と AI'));
+  it('AIの欄は同窓会と AI で作っていることを伝える', () => expect(SITE_TEXT_DEFAULTS.aiStory).toContain('同窓会と AI'));
   it('件数を出さない', () => {
     for (const key of ['now', 'aiStory', 'timeline'] as const) expect(SITE_TEXT_DEFAULTS[key]).not.toMatch(/[0-9０-９]+件/);
   });

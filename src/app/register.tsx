@@ -45,7 +45,7 @@ export default function Register() {
   if (step === 'done') {
     return (
       <PublicPage page="register" links={[]}>
-        <Text style={ui.body}>登録しました。会長の承認をお待ちください</Text>
+        <Text style={ui.body}>登録しました。同窓会の承認をお待ちください</Text>
         <TextLink href="/me" label="自分の情報を見る" />
       </PublicPage>
     );

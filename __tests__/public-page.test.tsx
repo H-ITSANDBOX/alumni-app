@@ -37,12 +37,11 @@ it('ログインの状態が分からないときは「登録」のまま', asyn
   expect(screen.getByRole('link', { name: '登録' })).toBeTruthy();
 });
 
-it('題・導入文・要点の表を出す', async () => {
+it('題と導入文を出し、要点の表は出さない', async () => {
   await show('subsidy');
   expect(screen.getByRole('heading', { name: '集まりへの補助' })).toBeTruthy();
   expect(screen.getByText('卒業生どうしの集まりに、同窓会から補助を出します。')).toBeTruthy();
-  expect(screen.getByTestId('facts')).toBeTruthy();
-  expect(screen.getByText('1人1,000円')).toBeTruthy();
+  expect(screen.queryByTestId('facts')).toBeNull();
   expect(screen.getByText('中身')).toBeTruthy();
 });
 
@@ -51,11 +50,6 @@ it('帯に、トップ・掲示板・お知らせ・紹介・問い合わせ・�
   for (const name of ['経営工学 同窓会', 'トップ', '掲示板', 'お知らせ', '同窓会について', '問い合わせ', '個人情報の扱い']) {
     expect(screen.getByRole('link', { name })).toBeTruthy();
   }
-});
-
-it('要点が無いページは表を出さない', async () => {
-  await show('install');
-  expect(screen.queryByTestId('facts')).toBeNull();
 });
 
 it('導入文が空のページは、導入文の欄を出さない', async () => {

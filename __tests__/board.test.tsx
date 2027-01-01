@@ -120,7 +120,7 @@ it('登録の無い会長には、入口と、登録の案内が出る', async (
 
 it.each([
   ['signedOut' as const, '掲示板は、承認された卒業生だけが見られます'],
-  ['waiting' as const, '会長の承認をお待ちください'],
+  ['waiting' as const, '同窓会の承認をお待ちください'],
 ])('使えない人（%s）には、入口を出さずに理由を出す', async (kind, message) => {
   jest.mocked(loadBoardAccess).mockResolvedValue({ kind });
   await render(<BoardEntrance />);

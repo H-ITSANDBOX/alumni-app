@@ -70,7 +70,7 @@ const open = async () => {
 
 it.each([
   ['signedOut' as const, '掲示板は、承認された卒業生だけが見られます'],
-  ['waiting' as const, '会長の承認をお待ちください'],
+  ['waiting' as const, '同窓会の承認をお待ちください'],
 ])('使えない人（%s）には、理由だけが出る', async (kind, message) => {
   jest.mocked(loadBoardAccess).mockResolvedValue({ kind });
   await render(<BoardYear />);
@@ -243,15 +243,15 @@ it('消すのは、確かめてから', async () => {
   expect(screen.getByText('いいですね！')).toBeTruthy();
 });
 
-it('通報するのは確かめてから。送ったら「会長に知らせました」と出る', async () => {
+it('通報するのは確かめてから。送ったら「同窓会に知らせました」と出る', async () => {
   jest.mocked(reportPost).mockResolvedValue();
   await open();
   await press('通報する');
-  expect(screen.getByText('この書き込みを会長に通報しますか？')).toBeTruthy();
+  expect(screen.getByText('この書き込みを同窓会に通報しますか？')).toBeTruthy();
   expect(reportPost).not.toHaveBeenCalled();
   await press('通報する');
   expect(reportPost).toHaveBeenCalledWith('b');
-  expect(await screen.findByText('会長に知らせました')).toBeTruthy();
+  expect(await screen.findByText('同窓会に知らせました')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '通報する' })).toBeNull();
 });
 

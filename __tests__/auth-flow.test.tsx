@@ -46,7 +46,7 @@ it('登録：メール → 確認コード → 自分の情報 → 承認待ち'
   await fireEvent.press(screen.getByRole('checkbox'));
   await type('知らせてもよい連絡先（なくてもかまいません）', 'LINE:yamada');
   await press('登録する');
-  expect(await screen.findByText('登録しました。会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('登録しました。同窓会の承認をお待ちください')).toBeTruthy();
   expect(saveMyMember).toHaveBeenCalledWith(
     { name: '山田 太郎', gradYear: '2008', seminar: '品質管理', isPublic: true, shareContacts: 'LINE:yamada' },
   );

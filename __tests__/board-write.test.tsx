@@ -130,7 +130,7 @@ it('返事の画面を直接開いたときは、掲示板から選び直して�
 
 it.each([
   ['signedOut' as const, '掲示板は、承認された卒業生だけが見られます'],
-  ['waiting' as const, '会長の承認をお待ちください'],
+  ['waiting' as const, '同窓会の承認をお待ちください'],
 ])('使えない人（%s）には、入力欄を出さずに理由を出す', async (kind, message) => {
   as({ kind });
   await render(<BoardWrite />);
