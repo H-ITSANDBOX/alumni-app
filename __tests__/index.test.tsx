@@ -21,7 +21,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 const texts: Record<string, string> = {
   intro: '卒業生は全員が会員です',
   now: '最初の言い出しっぺを待っています',
-  aiStory: '会長と AI で作っています',
+  aiStory: '同窓会と AI で作っています',
   timeline: '1965｜経営工学科ができる\n2008｜理工学部ができる',
 };
 const notice = (n: number) => ({ id: `n${n}`, title: `お知らせ${n}番`, body: '本文', publishedAt: `2026-12-0${n}T00:00:00.000Z` });

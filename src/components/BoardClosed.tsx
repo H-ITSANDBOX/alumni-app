@@ -10,7 +10,7 @@ export function BoardClosed({ kind }: { kind: 'signedOut' | 'waiting' }) {
     </>
   ) : (
     <>
-      <Text style={ui.body}>会長の承認をお待ちください</Text>
+      <Text style={ui.body}>同窓会の承認をお待ちください</Text>
       <TextLink href="/me" label="自分の情報を見る" />
     </>
   );

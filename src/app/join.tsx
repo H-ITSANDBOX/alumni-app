@@ -9,7 +9,7 @@ export default function Join() {
     <PublicPage page="join">
       <PublicSection title="作り方">
         <Text style={ui.body}>
-          この HP とアプリは、会長と AI が一緒に作っています。プログラムが書けなくても大丈夫です。AI に日本語で「こんな機能がほしい」と頼みながら作ります。
+          この HP とアプリは、同窓会と AI が一緒に作っています。プログラムが書けなくても大丈夫です。AI に日本語で「こんな機能がほしい」と頼みながら作ります。
         </Text>
         <Text style={ui.body}>卒業生だけでなく、在学中の学生も歓迎します。</Text>
       </PublicSection>
@@ -24,7 +24,7 @@ export default function Join() {
 
       <PublicSection title="申し込み方">
         <Text style={ui.body}>
-          問い合わせのページから、名前と、卒業年か学年をひとこと添えて送ってください。会長が確認してから、参加の案内をお送りします。
+          問い合わせのページから、名前と、卒業年か学年をひとこと添えて送ってください。同窓会が確認してから、参加の案内をお送りします。
         </Text>
         <PrimaryLinkButton href="/contact?topic=join" label="仲間になる（学生も歓迎）" />
       </PublicSection>

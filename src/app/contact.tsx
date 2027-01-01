@@ -32,7 +32,7 @@ export default function Contact() {
   if (state === 'sent') {
     return (
       <PublicPage page="contact">
-        <Text style={ui.body}>送りました。会長から返事をします</Text>
+        <Text style={ui.body}>送りました。同窓会から返事をします</Text>
         <TextLink href="/" label="トップへ戻る" />
       </PublicPage>
     );

@@ -13,7 +13,6 @@ function FlowNode({ node }: { node: (typeof HOME.joinFlow)[number] }) {
         <span className="hp-head text-[20px] md:text-[22px]">{node.title}</span>
         <span className="text-pretty text-[15px] leading-snug">{node.sub}</span>
       </div>
-      <span className="mt-2 block text-center text-[14px]">{node.label}</span>
     </li>
   )
 }
@@ -39,7 +38,7 @@ export function Join({ go }: { go: Go }) {
       <ol className="mt-10 flex flex-col items-stretch md:flex-row md:items-center">
         {HOME.joinFlow.map((node, i) => [
           i > 0 ? (
-            <li key={`arrow-${i}`} aria-hidden="true" className="md:pb-7">
+            <li key={`arrow-${i}`} aria-hidden="true">
               <FlowArrow />
             </li>
           ) : null,

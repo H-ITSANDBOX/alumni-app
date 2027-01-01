@@ -149,7 +149,7 @@ function YearList({ ownYear }: { ownYear: number | null }) {
       )}
       {list(recentDecades())}
       {summaries ? (
-        <Text style={ui.hint}>人数は、会長が承認した人です。1人か2人の年は、名前の公開を選んだ人だけを数えています</Text>
+        <Text style={ui.hint}>人数は、同窓会が承認した人です。1人か2人の年は、名前の公開を選んだ人だけを数えています</Text>
       ) : null}
     </>
   );

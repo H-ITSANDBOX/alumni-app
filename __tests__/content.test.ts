@@ -63,17 +63,8 @@ it('「0件」や％を書かない', () => {
   expect(all).not.toMatch(/0件|％|%/);
 });
 
-// 掲示板に書くと非公開の人の名前も出る。会員に全部が見えるとも読めないように、この3つで固定する
-it('個人情報の要点は、本文と食い違わない', () => {
-  expect(content.PUBLIC_PAGES.privacy.facts).toEqual([
-    { label: '会員の一覧', value: '公開を選んだ方だけ' },
-    { label: '掲示板', value: '書くと名前・卒業年・ゼミが出ます' },
-    { label: 'すべて見られる人', value: '会長' },
-  ]);
-});
-
-it('登録で入れるものに、必須のゼミも書く', () => {
-  const input = { label: '入力', value: 'メール・名前・卒業年・ゼミ' };
-  expect(content.PUBLIC_PAGES.register.facts).toContainEqual(input);
-  expect(HOME.heroFacts).toContainEqual(input);
+// 会長の決定（2027-01-01）：名称・対象・会費・入力のような要点の表は、どのページにも置かない
+it('どのページにも要点の表を置かない', () => {
+  for (const page of Object.values(content.PUBLIC_PAGES)) expect(page).not.toHaveProperty('facts');
+  expect(HOME).not.toHaveProperty('heroFacts');
 });

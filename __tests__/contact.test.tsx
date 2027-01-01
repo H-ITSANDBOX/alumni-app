@@ -30,7 +30,7 @@ it('内容が空なら、送らずに案内が出る', async () => {
 it('正しく入れると1回だけ送られ、入力欄が閉じる', async () => {
   jest.mocked(sendInquiry).mockResolvedValue();
   await fill('質問です');
-  expect(await screen.findByText('送りました。会長から返事をします')).toBeTruthy();
+  expect(await screen.findByText('送りました。同窓会から返事をします')).toBeTruthy();
   expect(sendInquiry).toHaveBeenCalledTimes(1);
   expect(sendInquiry).toHaveBeenCalledWith({ name: '佐藤', email: 'sato@example.com', body: '質問です' });
   expect(screen.queryByRole('button', { name: '送る' })).toBeNull();

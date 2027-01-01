@@ -70,14 +70,13 @@ describe('v0 の部品の決まり', () => {
     expect(src).not.toMatch(/UCL|管理図/);
   });
 
-  it('流れ図の記号の名前の注釈を出さない', () => {
-    expect(src).not.toMatch(/端子：|定義済み処理：|処理：集まり/);
+  it('流れ図の記号の名前の注釈を出さない（文言の置き場も見る）', () => {
+    const copy = readFileSync(join(__dirname, '../src/hp/content.ts'), 'utf8');
+    for (const text of [src, copy]) expect(text).not.toMatch(/端子：|定義済み処理：|処理：/);
   });
 
-  it('表の欄は「改訂」ではなく、登録で入れるものを書く', () => {
-    expect(src).not.toMatch(/改訂/);
-    expect(HOME.heroFacts).toContainEqual({ label: '入力', value: 'メール・名前・卒業年・ゼミ' });
-    expect(src).toMatch(/HOME\.heroFacts/);
+  it('一番上の白い枠の下に、要点の表（改訂・名称・対象など）を置かない', () => {
+    expect(src).not.toMatch(/改訂|heroFacts|<dl/);
   });
 
   it('掲示板の「登録して掲示板を使う」も登録へ進む（一番上・下の帯と合わせて3か所）', () => {

@@ -105,7 +105,7 @@ it('自分の情報を直して承認待ちに変わったら、下のメニュ�
   expect(await screen.findByTestId('member-nav')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('卒業研究室（ゼミ）'), 'OR');
   await fireEvent.press(screen.getByRole('button', { name: '保存する' }));
-  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('同窓会の承認をお待ちください')).toBeTruthy();
   await waitFor(() => expect(screen.queryByTestId('member-nav')).toBeNull());
 });
 
@@ -113,6 +113,6 @@ it('承認待ちの人には「承認をお待ちください」が出て、下�
   jest.mocked(loadBoardAccess).mockResolvedValue({ kind: 'waiting' });
   jest.mocked(getSession).mockResolvedValue({ signedIn: true, email: 'a@example.com', groups: [] });
   await render(<Members />);
-  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('同窓会の承認をお待ちください')).toBeTruthy();
   expect(screen.queryByTestId('member-nav')).toBeNull();
 });

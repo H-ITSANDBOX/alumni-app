@@ -38,7 +38,7 @@ export function ProfileForm({ member, onSaved }: Props) {
   return (
     <View style={ui.section}>
       {member?.status === 'approved' ? (
-        <Text style={ui.hint}>名前・卒業年・ゼミを変えると、もう一度会長の承認が必要になります</Text>
+        <Text style={ui.hint}>名前・卒業年・ゼミを変えると、もう一度同窓会の承認が必要になります</Text>
       ) : null}
       <Field label="名前" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
       <Field

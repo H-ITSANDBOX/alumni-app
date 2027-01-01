@@ -35,7 +35,7 @@ const press = (name: string) => fireEvent.press(screen.getByRole('button', { nam
 
 it('自分の情報の画面はログイン情報を取り直してから状態を出す', async () => {
   await render(<Me />);
-  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('同窓会の承認をお待ちください')).toBeTruthy();
   expect(getSession).toHaveBeenCalledWith(true);
   expect(jest.mocked(getSession).mock.invocationCallOrder[0]).toBeLessThan(
     jest.mocked(getMyMember).mock.invocationCallOrder[0],
@@ -65,7 +65,7 @@ it('自分の情報がまだ無い人には、登録の欄が出る', async () =
   jest.mocked(getMyMember).mockResolvedValue(null);
   await render(<Me />);
   expect(await screen.findByRole('button', { name: '登録する' })).toBeTruthy();
-  expect(screen.queryByText('会長の承認をお待ちください')).toBeNull();
+  expect(screen.queryByText('同窓会の承認をお待ちください')).toBeNull();
 });
 
 it('今の内容が入った欄で直して保存できる', async () => {
@@ -96,7 +96,7 @@ it('会長のアカウントは消せない', async () => {
   await screen.findByRole('button', { name: '登録を消す' });
   await press('登録を消す');
   await press('消す');
-  expect(await screen.findByText('会長のアカウントは消せません')).toBeTruthy();
+  expect(await screen.findByText('管理用のアカウントは消せません')).toBeTruthy();
   expect(router.replace).not.toHaveBeenCalled();
 });
 
@@ -104,9 +104,9 @@ it('承認済みの人には、名前などを変えると承認し直しにな�
   jest.mocked(getMyMember).mockResolvedValue({ ...me, status: 'approved' });
   jest.mocked(saveMyMember).mockResolvedValue({ ...me, name: '鈴木', status: 'pending' });
   await render(<Me />);
-  expect(await screen.findByText('名前・卒業年・ゼミを変えると、もう一度会長の承認が必要になります')).toBeTruthy();
+  expect(await screen.findByText('名前・卒業年・ゼミを変えると、もう一度同窓会の承認が必要になります')).toBeTruthy();
   await press('保存する');
-  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('同窓会の承認をお待ちください')).toBeTruthy();
 });
 
 const approved: MyMember = { ...me, status: 'approved', note: '来春に帰省します', noteUpdatedAt: '2026-12-20T03:00:00.000Z' };
@@ -124,7 +124,7 @@ it('承認済みなら、近況の欄・メールの設定・掲示板へのリ�
 
 it('承認待ちには、近況の欄もメールの設定も出ない', async () => {
   await render(<Me />);
-  await screen.findByText('会長の承認をお待ちください');
+  await screen.findByText('同窓会の承認をお待ちください');
   expect(screen.queryByLabelText('近況のひとこと')).toBeNull();
   expect(screen.queryByRole('checkbox', { name: '掲示板の新しい書き込みをメールで受け取る' })).toBeNull();
   expect(screen.queryByRole('link', { name: '卒業年の掲示板へ' })).toBeNull();

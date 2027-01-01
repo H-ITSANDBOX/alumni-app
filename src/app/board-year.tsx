@@ -79,10 +79,10 @@ function PostView({ post, isAdmin, readOnly, onDeleted }: PostViewProps) {
         <Text style={ui.date}>{formatDate(post.createdAt)}</Text>
       </View>
       <Text style={ui.body}>{post.body}</Text>
-      {reported ? <Text style={ui.message}>会長に知らせました</Text> : null}
+      {reported ? <Text style={ui.message}>同窓会に知らせました</Text> : null}
       {confirming ? (
         <ConfirmRow
-          question={confirming === 'delete' ? 'この書き込みを消しますか？' : 'この書き込みを会長に通報しますか？'}
+          question={confirming === 'delete' ? 'この書き込みを消しますか？' : 'この書き込みを同窓会に通報しますか？'}
           yes={confirming === 'delete' ? '消す' : '通報する'}
           danger={confirming === 'delete'}
           busy={busy}

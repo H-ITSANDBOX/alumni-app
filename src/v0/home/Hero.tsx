@@ -1,16 +1,9 @@
-// 一番上の写真・見出し・要点の表
+// 一番上の写真・見出し・登録のボタン（要点の表は置かない）
 import type { Ref } from 'react'
 import { HOME } from '../../hp/content'
 import type { HomePageProps } from '../types'
 import { RegisterButton, type Go } from './parts'
 
-// 要点の表の4つのます目の罫線（スマホは2列、PC は4列）
-const FACT_CELLS = [
-  'border-r border-navy px-3 py-2',
-  'border-navy px-3 py-2 md:border-r',
-  'border-r border-t border-navy px-3 py-2 md:border-t-0',
-  'border-t border-navy px-3 py-2 md:border-t-0',
-]
 
 type HeroProps = Pick<HomePageProps, 'siteName' | 'heroPhoto'> & { go: Go; buttonRef: Ref<HTMLButtonElement> }
 
@@ -51,14 +44,6 @@ export function Hero({ siteName, heroPhoto, go, buttonRef }: HeroProps) {
               </button>
             </div>
           </div>
-          <dl className="grid grid-cols-2 border-t-2 border-navy text-[14px] md:grid-cols-4">
-            {HOME.heroFacts.map((fact, i) => (
-              <div key={fact.label} className={FACT_CELLS[i]}>
-                <dt className="font-bold">{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
         {heroPhoto ? (
           <p className="mt-3 text-[14px]">{HOME.heroPhotoPrefix}{heroPhoto.caption}</p>

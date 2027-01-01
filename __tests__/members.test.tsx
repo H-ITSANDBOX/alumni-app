@@ -47,7 +47,7 @@ it('ログインしていない人には、案内とログインへのリンク�
 it('承認待ちの人には、待つ案内が出る', async () => {
   as([]);
   await render(<Members />);
-  expect(await screen.findByText('会長の承認をお待ちください')).toBeTruthy();
+  expect(await screen.findByText('同窓会の承認をお待ちください')).toBeTruthy();
   expect(listPublicMembers).not.toHaveBeenCalled();
 });
 
